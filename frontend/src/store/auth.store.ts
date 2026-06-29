@@ -12,3 +12,5 @@ export const useAuthStore = create<AuthState>((set) => ({
     set({ user: { token, name, email } }),
   clearUser: () => set({ user: null }),
 }));
+
+

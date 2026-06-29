@@ -1,6 +1,6 @@
 import express from "express";
 import {
-  CreateResume,
+  GenerateResume,
   GetResume,
   UpdateResume,
 } from "../controller/resume.controller.js";
@@ -10,7 +10,7 @@ const router = express.Router();
 router.use(AuthenticateUser);
 // Example route for resume management
 
-router.post("/create", CreateResume);
+router.post("/create", GenerateResume);
 router.get("/:id", GetResume);
 router.put("/:id", UpdateResume);
 

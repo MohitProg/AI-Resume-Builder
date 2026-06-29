@@ -1,15 +1,22 @@
-import { useAuthStore } from "@/store/auth.store";
-import React from "react";
-import { Navigate, Outlet } from "react-router-dom";
+import { Outlet, Navigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { ValidateAccount } from "@/api/auth";
 
 const RouteProtector = () => {
-  const User = useAuthStore((state) => state.user);
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["validate-account"],
+    queryFn: ValidateAccount,
+    retry: false,
+  });
 
-  console.log("RouteProtector User:", User?.token);
+  if (isLoading) {
+    return <div>Loading...</div>;
+  }
 
-  if (!User?.token) {
+  if (isError || data?.success === false) {
     return <Navigate to="/login" replace />;
   }
+
   return <Outlet />;
 };
 

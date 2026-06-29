@@ -16,12 +16,22 @@ export interface LoginData {
   password: string;
 }
 
- export const LoginData = async (data: LoginData) => {
- const response = await createApi.post("/login", data);
- return response?.data;
+export const LoginData = async (data: LoginData) => {
+  const response = await createApi.post("/login", data);
+  return response?.data;
 };
 
 export const SignupData = async (data: SignupData) => {
   const response = await createApi.post("/signup", data);
+  return response?.data;
+};
+
+export const LogoutData = async () => {
+  const response = await createApi.get("/logout");
+  return response?.data;
+};
+
+export const ValidateAccount = async () => {
+  const response = await createApi.get("/validate-account");
   return response?.data;
 };

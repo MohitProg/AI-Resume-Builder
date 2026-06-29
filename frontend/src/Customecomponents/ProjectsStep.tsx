@@ -1,14 +1,14 @@
-import type { Project } from "@/types/interface";
+import type { Project, validatonState } from "@/types/interface";
 import { AddBtn, G2, SectionCard, Span2 } from "./components";
 import { FloatField, FloatTextarea } from "./components";
 const uid = () => Math.random().toString(36).slice(2, 8);
- export function ProjectsStep({
-  items,
-  onChange,
-}: {
+
+interface Props {
   items: Project[];
   onChange: (d: Project[]) => void;
-}) {
+  errors: validatonState | undefined;
+}
+export function ProjectsStep({ items, onChange }: Props) {
   const add = () =>
     onChange([
       ...items,

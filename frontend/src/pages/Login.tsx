@@ -17,7 +17,9 @@ import { LoginData } from "@/api/auth";
 import axios from "axios";
 import toast from "react-hot-toast";
 import { useAuthStore } from "@/store/auth.store";
+import { useNavigate } from "react-router-dom";
 export const Login = () => {
+  const navigate = useNavigate();
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const { setUser, clearUser } = useAuthStore();
@@ -32,10 +34,17 @@ export const Login = () => {
     onSuccess: (data) => {
       toast.success(data?.message || "Login successful");
 
-      if (data?.user?.token && data?.user?.name && data?.user?.email) {
-        setUser(data.user.token, data.user.name, data.user.email);
+      console.log(
+        "Login successful:",
+        data?.token,
+        data?.user?.name,
+        data?.user?.email,
+      );
+      if (data?.token && data?.user?.email) {
+        setUser(data.token, "None", data.user.email);
       }
-      <Navigate to="/" replace />;
+      // <Navigate to="/" replace />;
+      navigate("/");
       setEmail("");
       setPassword("");
     },

@@ -146,3 +146,49 @@ export const SignUpUser = async (req, res) => {
     });
   }
 };
+
+export const AccountValidator = async (req, res) => {
+  try {
+    const email = req.user.email;
+
+    const user = await prisma.user.findUnique({
+      where: {
+        email: email,
+      },
+    });
+
+    if (!user) {
+      // method to extend session or refresh token can be implemented here if needed
+      return res.status(404).json({
+        success: false,
+        message: "Account is Expired",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "User is authenticated",
+    });
+  } catch (error) {
+    console.error("Error validating account:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+};
+export const LogoutUser = async (req, res) => {
+  try {
+    res.clearCookie("token", cookieparams);
+    return res.status(200).json({
+      success: true,
+      message: "Logout successful",
+    });
+  } catch (error) {
+    console.error("Error logging out user:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+};

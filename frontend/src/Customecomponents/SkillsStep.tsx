@@ -4,9 +4,14 @@ import { Badge } from "@/components/ui/badge";
 import { SKILL_CATS } from "@/types/helper";
 import { useState } from "react";
 import { SectionCard } from "./components";
+import type { validatonState } from "@/types/interface";
 
-
- export function SkillsStep({ skills, onChange }: { skills: Record<string, string[]>; onChange: (d: Record<string, string[]>) => void }) {
+interface Props {
+  skills: Record<string, string[]>;
+  onChange: (d: Record<string, string[]>) => void;
+  errors: validatonState | undefined;
+}
+export function SkillsStep({ skills, onChange }: Props) {
   const [inputs, setInputs] = useState<Record<string, string>>({});
 
   const addSkill = (cat: string) => {
@@ -50,7 +55,9 @@ import { SectionCard } from "./components";
             <div className="relative flex-1">
               <Input
                 value={inputs[cat] || ""}
-                onChange={(e) => setInputs({ ...inputs, [cat]: e.target.value })}
+                onChange={(e) =>
+                  setInputs({ ...inputs, [cat]: e.target.value })
+                }
                 onKeyDown={(e) => e.key === "Enter" && addSkill(cat)}
                 placeholder="Type and press Enter…"
                 className="bg-white/[0.04] border-white/10 rounded-xl text-sm text-slate-200 placeholder-white/25 focus:border-amber-500/60 focus-visible:ring-amber-500/20 h-10"
