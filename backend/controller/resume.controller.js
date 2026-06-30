@@ -90,6 +90,36 @@ ${userDetails?.customprompt}
   return pdfBuffer;
 };
 
+export const GetResumeHistory = async (req, res) => {
+  try {
+    const userId = req.user.id;
+
+    if (!userId) {
+      return res.status(404).json({
+        success: false,
+        message: "Please Provide UserId To Fetch Resume ",
+      });
+    }
+
+    const userResume = await prisma.resume.findMany({
+      where: {
+        userId: Number(userId),
+      },
+    });
+
+    return res.status(200).send({
+      success: true,
+      message: "Resume History Fetched",
+      data: userResume,
+    });
+  } catch (error) {
+    console.error("Error creating resume:", error);
+    return res
+      .status(500)
+      .json({ success: false, message: "Internal server error" });
+  }
+};
+
 export const GenerateResume = async (req, res) => {
   try {
     const userId = req.user.id;
@@ -105,7 +135,7 @@ export const GenerateResume = async (req, res) => {
     };
 
     const newResume = await prisma.resume.create({
-      data: { userId, content:JSON.stringify(JsonResume) },
+      data: { userId, content: JSON.stringify(JsonResume) },
     });
 
     const pdfBuffer = await generateResumePDF({

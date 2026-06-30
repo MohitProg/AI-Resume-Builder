@@ -20,13 +20,14 @@ import { ProjectsStep } from "@/Customecomponents/ProjectsStep";
 import { GenerateStep } from "@/Customecomponents/GenerateStep";
 import { PersonalStep } from "@/Customecomponents/PersonalSteps";
 import SideMenu from "@/Customecomponents/SideMenu";
+import { useCompletionStepStore } from "@/store/auth.store";
 
 export default function ResumeBuilder() {
+  const { steps, moveforwad, movebackward } = useCompletionStepStore(
+    (state) => state,
+  );
   // state for manageing important field error
   const [errors, setErrors] = useState<validatonState>();
-
-  console.log("errordatacheck", errors);
-  const [step, setStep] = useState(0);
   const [personal, setPersonal] = useState<PersonalInfo>({
     fullName: "",
     email: "",
@@ -54,7 +55,7 @@ export default function ResumeBuilder() {
 
   useEffect(() => {
     mainRef.current?.scrollTo({ top: 0, behavior: "smooth" });
-  }, [step]);
+  }, [steps]);
 
   const validate = () => {
     const newErrors: validatonState = {
@@ -122,128 +123,109 @@ export default function ResumeBuilder() {
   };
 
   const HandleMoveForward = () => {
-
-
-    console.log("validate()",validate())
+    console.log("validate()", validate());
     if (!validate()) return;
-    setStep((s) => s + 1);
+    moveforwad();
   };
 
   return (
-    <div
-      className="flex min-h-screen font-sans"
-      style={{
-        fontFamily: "'DM Sans', sans-serif",
-
-        color: "#e2e8f0",
-      }}
-    >
-      {/* ── Sidebar ──────────────────────────────────────────────────────── */}
-      <SideMenu step={step} setStep={setStep} />
-
-      {/* ── Main ─────────────────────────────────────────────────────────── */}
-      <main ref={mainRef} className="flex-1 overflow-y-auto ">
-        <form className="max-w-[760px] mx-auto px-8 pt-10 pb-20">
-          {/* Page header */}
-          <div className="mb-9">
-            <div className="flex items-center gap-3 mb-2">
-              <span className="text-2xl">{NAV_ITEMS[step].icon}</span>
-              <h1
-                className="text-[28px] font-normal text-slate-200 leading-tight"
-                style={{ fontFamily: "'DM Serif Display', serif" }}
-              >
-                {NAV_ITEMS[step].label}
-              </h1>
-            </div>
-            <p className="text-sm text-white/35 pl-10">
-              {
-                [
-                  "Tell us about yourself — this goes at the top of your resume.",
-                  "Add your academic background. Multiple entries welcome.",
-                  "List your work history, internships, or freelance work.",
-                  "Add skills grouped by category for a clean, ATS-friendly layout.",
-                  "Showcase personal or academic projects you're proud of.",
-                  "Review your details and generate a polished resume with AI.",
-                ][step]
-              }
-            </p>
+    <main ref={mainRef} className="flex-1 overflow-y-auto ">
+      <form className="max-w-[760px] mx-auto px-8 pt-10 pb-20">
+        {/* Page header */}
+        <div className="mb-9">
+          <div className="flex items-center gap-3 mb-2">
+            <span className="text-2xl">{NAV_ITEMS[steps].icon}</span>
+            <h1
+              className="text-[28px] font-normal text-slate-200 leading-tight"
+              style={{ fontFamily: "'DM Serif Display', serif" }}
+            >
+              {NAV_ITEMS[steps].label}
+            </h1>
           </div>
+          <p className="text-sm text-white/35 pl-10">
+            {
+              [
+                "Tell us about yourself — this goes at the top of your resume.",
+                "Add your academic background. Multiple entries welcome.",
+                "List your work history, internships, or freelance work.",
+                "Add skills grouped by category for a clean, ATS-friendly layout.",
+                "Showcase personal or academic projects you're proud of.",
+                "Review your details and generate a polished resume with AI.",
+              ][steps]
+            }
+          </p>
+        </div>
 
-          <div
-            key={step}
-            className="animate-in fade-in slide-in-from-bottom-2 duration-300"
-          >
-            {step === 0 && (
-              <PersonalStep
-                errors={errors}
-                data={personal}
-                onChange={setPersonal}
-              />
-            )}
-            {step === 1 && (
-              <EducationStep
-                errors={errors}
-                items={education}
-                onChange={setEducation}
-              />
-            )}
-            {step === 2 && (
-              <ExperienceStep
-                errors={errors}
-                items={experience}
-                onChange={setExperience}
-              />
-            )}
-            {step === 3 && (
-              <SkillsStep
-                errors={errors}
-                skills={skills}
-                onChange={setSkills}
-              />
-            )}
-            {step === 4 && (
-              <ProjectsStep
-                errors={errors}
-                items={projects}
-                onChange={setProjects}
-              />
-            )}
-            {step === 5 && (
-              <GenerateStep
-                personal={personal}
-                education={education}
-                experience={experience}
-                skills={skills}
-                projects={projects}
-              />
-            )}
-          </div>
+        <div
+          key={steps}
+          className="animate-in fade-in slide-in-from-bottom-2 duration-300"
+        >
+          {steps === 0 && (
+            <PersonalStep
+              errors={errors}
+              data={personal}
+              onChange={setPersonal}
+            />
+          )}
+          {steps === 1 && (
+            <EducationStep
+              errors={errors}
+              items={education}
+              onChange={setEducation}
+            />
+          )}
+          {steps === 2 && (
+            <ExperienceStep
+              errors={errors}
+              items={experience}
+              onChange={setExperience}
+            />
+          )}
+          {steps === 3 && (
+            <SkillsStep errors={errors} skills={skills} onChange={setSkills} />
+          )}
+          {steps === 4 && (
+            <ProjectsStep
+              errors={errors}
+              items={projects}
+              onChange={setProjects}
+            />
+          )}
+          {steps === 5 && (
+            <GenerateStep
+              personal={personal}
+              education={education}
+              experience={experience}
+              skills={skills}
+              projects={projects}
+            />
+          )}
+        </div>
 
-          {/* Navigation */}
-          <Separator className="bg-white/[0.06] mt-10 mb-6" />
-          <div
-            className={cn(
-              "flex items-center",
-              step === 0 ? "justify-end" : "justify-between",
-            )}
-          >
-            {step > 0 && (
-              <Button
-                variant="outline"
-                onClick={() => setStep((s) => s - 1)}
-                className="secondary-btn"
-              >
-                ← Back
-              </Button>
-            )}
-            {step < 5 && (
-              <Button onClick={HandleMoveForward} className="common-btn">
-                {step === 4 ? "Review & Generate" : "Continue"} →
-              </Button>
-            )}
-          </div>
-        </form>
-      </main>
-    </div>
+        {/* Navigation */}
+        <Separator className="bg-white/[0.06] mt-10 mb-6" />
+        <div
+          className={cn(
+            "flex items-center",
+            steps === 0 ? "justify-end" : "justify-between",
+          )}
+        >
+          {steps > 0 && (
+            <Button
+              variant="outline"
+              onClick={() => movebackward()}
+              className="secondary-btn"
+            >
+              ← Back
+            </Button>
+          )}
+          {steps < 5 && (
+            <Button onClick={HandleMoveForward} className="common-btn">
+              {steps === 4 ? "Review & Generate" : "Continue"} →
+            </Button>
+          )}
+        </div>
+      </form>
+    </main>
   );
 }

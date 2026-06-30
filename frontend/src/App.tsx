@@ -1,4 +1,5 @@
 import "./App.css";
+import Layout from "./layout";
 import RouteProtector from "./Middleware/RouteProtector";
 import Home from "./pages/Home";
 import { Login } from "./pages/Login";
@@ -14,7 +15,12 @@ function App() {
           <Route path="/signup" element={<Signup />} />
 
           <Route element={<RouteProtector />}>
-            <Route path="/" element={<Home />} />
+               <Route element={<Layout />}>
+               
+              <Route path="/" element={<Home />} />
+               </Route>
+          
+         
           </Route>
         </Routes>
       </BrowserRouter>

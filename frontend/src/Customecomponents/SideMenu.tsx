@@ -8,13 +8,18 @@ import { Plug2 } from "lucide-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { LogoutData } from "@/api/auth";
 import { toast } from "react-hot-toast";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useCompletionStepStore } from "@/store/auth.store";
 
-interface SideMenuProps {
-  step: number;
-  setStep: (step: number) => void;
-}
-const SideMenu = ({ step, setStep }: SideMenuProps) => {
+// interface SideMenuProps {
+//   step: number;
+//   setStep: (step: number) => void;
+// }
+const SideMenu = () => {
+  const { steps, moveforwad, onMoveJump } = useCompletionStepStore(
+    (state) => state,
+  );
+
   const nevigate = useNavigate();
   const { mutate, isPending, error } = useMutation({
     mutationFn: LogoutData,
@@ -28,7 +33,7 @@ const SideMenu = ({ step, setStep }: SideMenuProps) => {
     },
   });
 
-  const progress = ((step + 1) / NAV_ITEMS.length) * 100;
+  const progress = ((steps + 1) / NAV_ITEMS.length) * 100;
 
   return (
     <aside className="w-[260px]  bg-foreground shrink-0 sticky top-0 h-screen flex flex-col py-8 border-r border-white/[0.06]">
@@ -74,12 +79,12 @@ const SideMenu = ({ step, setStep }: SideMenuProps) => {
       {/* Nav */}
       <nav className="flex-1 px-3.5 flex flex-col gap-0.5 overflow-y-auto">
         {NAV_ITEMS.map((item) => {
-          const active = step === item.id;
-          const done = step > item.id;
+          const active = steps === item.id;
+          const done = steps > item.id;
           return (
             <button
               key={item.id}
-              onClick={() => setStep(item.id)}
+              onClick={() => onMoveJump(item.id)}
               className={cn(
                 "flex items-center gap-3 px-3.5 py-2.5 rounded-xl w-full text-left transition-all duration-150",
                 active
@@ -120,10 +125,19 @@ const SideMenu = ({ step, setStep }: SideMenuProps) => {
       </nav>
 
       {/* Footer note */}
-      <div className="px-7 pt-5 border-t border-white/[0.05]">
+      <div className="px-7 pt-5 border-t border-white/[0.05] space-y-4">
         <p className="text-[10px] text-white/20 leading-relaxed">
           Your data stays in your browser until you generate.
         </p>
+
+        <Link
+          to={"#"}
+          className={
+            " p-3 hover:bg-amber-500/10 text-amber-400 hover:text-white flex items-center text-sm  justify-center gap-3 px-3.5 py-2.5 rounded-xl w-full text-center  transition-all duration-150  bg-amber-500/10 border border-amber-500/20 mt-4"
+          }
+        >
+          View History
+        </Link>
 
         <Button onClick={() => mutate()} className="common-btn w-full">
           Logout <Plug2 />
