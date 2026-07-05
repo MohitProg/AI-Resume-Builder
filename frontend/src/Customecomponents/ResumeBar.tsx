@@ -1,0 +1,125 @@
+import { DeleteResume } from "@/api/resume";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import type { ResumeHistory } from "@/types/interface";
+import { Link } from "react-router-dom";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import moment from "moment";
+import {
+  FileText,
+  MoreVertical,
+  Pencil,
+  Eye,
+  Trash2,
+  Download,
+  Plus,
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { downloadPDF } from "@/types/helper";
+
+type ResumeStatus = "COMPLETED" | "DRAFT" | "INCOMPLETE";
+
+const statusConfig: Record<ResumeStatus, { label: string; className: string }> =
+  {
+    COMPLETED: {
+      label: "Complete",
+      className: "bg-emerald-400/10 text-emerald-400 border-emerald-400/20",
+    },
+    DRAFT: {
+      label: "Draft",
+      className: "bg-amber-400/10 text-amber-400 border-amber-400/20",
+    },
+    INCOMPLETE: {
+      label: "Incomplete",
+      className: "bg-white/[0.06] text-white/35 border-white/10",
+    },
+  };
+
+export function ResumeBar({ resume }: { resume: ResumeHistory }) {
+  const queryClient = useQueryClient();
+  const { mutate,isPending } = useMutation({
+    mutationFn: DeleteResume,
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["resumeHistory"],
+      });
+    },
+  });
+
+  const status = statusConfig[resume.status];
+  const pdfBuffer = resume.resumePdfBuffer;
+  const email = JSON.parse(resume.content).personal?.email || "N/A";
+  const Name = JSON.parse(resume.content).personal?.fullName || "N/A";
+
+  return (
+    <div className="group grid grid-cols-[1fr_auto_auto] gap-4 items-center bg-[#1a1a1e] border border-white/[0.07] rounded-xl px-4 py-3.5 hover:border-white/[0.13] hover:bg-[#1e1e23] transition-all duration-150">
+      {/* Left — icon + text */}
+      <div className="flex items-center gap-3 min-w-0">
+        <div className="w-8 h-8 rounded-lg bg-amber-400/10 flex items-center justify-center flex-shrink-0">
+          <FileText size={15} className="text-amber-400/70" />
+        </div>
+        <div className="min-w-0">
+          <p className="text-white text-sm font-medium truncate leading-snug">
+            {resume.title}
+          </p>
+          <p className="text-white/30 text-xs mt-0.5">
+            {email} · {moment(resume.updatedAt).format("LLL")}
+          </p>
+        </div>
+      </div>
+
+      {/* Status badge */}
+      <Badge
+        variant="outline"
+        className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-lg border w-24 justify-center ${status.className}`}
+      >
+        {status.label}
+      </Badge>
+
+      {/* Actions */}
+      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+        {/* <button className="w-7 h-7 rounded-lg flex items-center justify-center text-white/30 hover:text-amber-400 hover:bg-amber-400/[0.08] transition-all">
+          <Pencil size={13} />
+        </button> */}
+        <Link
+          to={`/resumes/${resume.id}`}
+          className="w-7 h-7 rounded-lg flex items-center justify-center text-white/30 hover:text-white/70 hover:bg-white/[0.06] transition-all"
+        >
+          <Eye size={13} />
+        </Link>
+        <DropdownMenu>
+          <DropdownMenuTrigger>
+            <button className="w-7 h-7 rounded-lg flex items-center justify-center text-white/30 hover:text-white/70 hover:bg-white/[0.06] transition-all">
+              <MoreVertical size={13} />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="end"
+            className="bg-[#222227] border-white/[0.09] text-white rounded-xl shadow-2xl shadow-black/60 min-w-[150px] p-1"
+          >
+            <DropdownMenuItem
+              onClick={() =>
+                pdfBuffer && downloadPDF({ resume: pdfBuffer, fullName: Name })
+              }
+              className="rounded-lg text-sm text-white/65 hover:text-white hover:bg-white/[0.06] cursor-pointer gap-2.5 px-3 py-2"
+            >
+              <Download size={13} /> Download PDF
+            </DropdownMenuItem>
+            <DropdownMenuSeparator className="bg-white/[0.07] my-1" />
+            <DropdownMenuItem
+              onClick={() => mutate(resume.id)}
+              className="rounded-lg text-sm text-red-400 hover:text-red-300 hover:bg-red-400/[0.08] cursor-pointer gap-2.5 px-3 py-2"
+            >
+              <Trash2 size={13} /> Delete
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </div>
+  );
+}

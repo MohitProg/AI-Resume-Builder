@@ -1,6 +1,7 @@
 import puppeteer from "puppeteer";
 import { GeminiClient } from "../utils/AI.Model/Gemini.js";
 import prisma from "../lib/prisma.js";
+import { uploadPdf } from "../helper/pdfUploader.js";
 export const generateResumePDF = async (userDetails) => {
   // console.log("User Details for Resume Generation:", userDetails);
   // Step 1: Get resume content from Gemini as HTML
@@ -87,13 +88,16 @@ ${userDetails?.customprompt}
 
   await browser.close();
 
-  return pdfBuffer;
+  const buffer = Buffer.from(pdfBuffer);
+
+  return buffer;
 };
 
 export const GetResumeHistory = async (req, res) => {
   try {
-    const userId = req.user.id;
+    const userId = req?.user?.id;
 
+    // console.log("Fetching resume history for userId:", userId, typeof userId);
     if (!userId) {
       return res.status(404).json({
         success: false,
@@ -103,7 +107,7 @@ export const GetResumeHistory = async (req, res) => {
 
     const userResume = await prisma.resume.findMany({
       where: {
-        userId: Number(userId),
+        userId: userId,
       },
     });
 
@@ -113,7 +117,7 @@ export const GetResumeHistory = async (req, res) => {
       data: userResume,
     });
   } catch (error) {
-    console.error("Error creating resume:", error);
+    // console.error("Error creating resume:", error);
     return res
       .status(500)
       .json({ success: false, message: "Internal server error" });
@@ -126,6 +130,8 @@ export const GenerateResume = async (req, res) => {
     const { personal, education, experience, skills, projects, customprompt } =
       req.body;
 
+    const title = `${personal.fullName || "resume"}-resume`;
+
     const JsonResume = {
       personal,
       education,
@@ -135,7 +141,7 @@ export const GenerateResume = async (req, res) => {
     };
 
     const newResume = await prisma.resume.create({
-      data: { userId, content: JSON.stringify(JsonResume) },
+      data: { userId, content: JSON.stringify(JsonResume), title: title, prompt: customprompt },
     });
 
     const pdfBuffer = await generateResumePDF({
@@ -147,21 +153,38 @@ export const GenerateResume = async (req, res) => {
       customprompt,
     });
 
+
+    // console.log("Generated PDF Buffer:", pdfBuffer);
+
+    const uploadedPdf = await uploadPdf(pdfBuffer);
+    // console.log("Uploaded PDF to Cloudinary:", uploadedPdf);
+
+
+
+
     await prisma.resume.update({
       where: {
         id: newResume?.id,
       },
       data: {
-        resumePdfBuffer: pdfBuffer,
+        resumePdf: uploadedPdf?.secure_url,
+        status: "COMPLETED",
       },
     });
-    // Send PDF as download
-    res.setHeader("Content-Type", "application/pdf");
-    res.setHeader(
-      "Content-Disposition",
-      `attachment; filename="${personal.fullName || "resume"}-resume.pdf"`,
-    );
-    res.send(pdfBuffer);
+
+
+    res.contentType("application/json");
+
+    return res.status(200).json({
+      success: true,
+      message: "Resume Generated Successfully",
+      data: {
+        resumeId: newResume?.id,
+        resumePdfUrl: uploadedPdf?.secure_url,
+      },
+    });
+
+
   } catch (error) {
     console.error("Error creating resume:", error);
     return res
@@ -170,22 +193,138 @@ export const GenerateResume = async (req, res) => {
   }
 };
 
-export const GetResume = async (req, res) => {
+
+
+
+export const GetResumeById = async (req, res) => {
   try {
-    // Logic for getting a resume
+    const resumeId = req.params.id;
+    const userId = req.user.id;
+
+    // console.log("Fetching resume with ID:", typeof resumeId, resumeId);
+
+    const resume = await prisma.resume.findUnique({
+      where: { id: resumeId },
+    });
+
+    // console.log("Fetched resume:", resume);
+
+    if (!resume) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Resume not found" });
+    }
+
+    if (resume.userId !== userId) {
+      return res.status(403).json({ success: false, message: "Unauthorized" });
+    }
+
+    return res
+      .status(200)
+      .json({ success: true, message: "Resume fetched", data: resume });
   } catch (error) {
-    console.error("Error getting resume:", error);
+
     return res
       .status(500)
       .json({ success: false, message: "Internal server error" });
   }
 };
 
+
 export const UpdateResume = async (req, res) => {
   try {
-    // Logic for updating a resume
+    const userId = req.user.id;
+    const resumeId = req.params.id;
+    const { personal, education, experience, skills, projects, customprompt } =
+      req.body;
+
+    const title = `${personal.fullName || "resume"}-resume`;
+
+    const JsonResume = {
+      personal,
+      education,
+      experience,
+      skills,
+      projects,
+    };
+
+    const newResume = await prisma.resume.update({
+      where: { id: resumeId },
+      data: { userId, content: JSON.stringify(JsonResume), title: title },
+    });
+
+    const pdfBuffer = await generateResumePDF({
+      personal,
+      skills,
+      experience,
+      education,
+      projects,
+      customprompt,
+    });
+
+
+    // console.log("Generated PDF Buffer:", pdfBuffer);
+
+    const uploadedPdf = await uploadPdf(pdfBuffer);
+    // console.log("Uploaded PDF to Cloudinary:", uploadedPdf);
+
+    await prisma.resume.update({
+      where: {
+        id: newResume?.id,
+      },
+      data: {
+        resumePdf: uploadedPdf?.secure_url,
+        status: "COMPLETED",
+      },
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Resume Updated Successfully",
+      data: {
+        resumeId: newResume?.id,
+
+        resumePdfUrl: uploadedPdf?.secure_url,
+      },
+    });
+
+
+
   } catch (error) {
     console.error("Error updating resume:", error);
+    return res
+      .status(500)
+      .json({ success: false, message: "Internal server error" });
+  }
+};
+
+export const DeleteResume = async (req, res) => {
+  try {
+    const resumeId = req.params.id;
+    const userId = req.user.id;
+
+    const resume = await prisma.resume.findUnique({
+      where: { id: resumeId },
+    });
+
+    if (!resume) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Resume not found" });
+    }
+
+    if (resume.userId !== userId) {
+      return res.status(403).json({ success: false, message: "Unauthorized" });
+    }
+
+    await prisma.resume.delete({
+      where: { id: resumeId },
+    });
+    return res
+      .status(200)
+      .json({ success: true, message: "Resume deleted successfully" });
+  } catch (error) {
+    console.error("Error deleting resume:", error);
     return res
       .status(500)
       .json({ success: false, message: "Internal server error" });

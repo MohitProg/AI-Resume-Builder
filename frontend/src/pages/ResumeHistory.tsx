@@ -1,0 +1,94 @@
+import React, { useEffect, useState } from "react";
+
+
+import { Plus } from "lucide-react";
+
+import { Link } from "react-router-dom";
+import {  GetResumeHistory } from "@/api/resume";
+import {  useQuery } from "@tanstack/react-query";
+import type { ResumeHistory } from "@/types/interface";
+
+import { ResumeBar } from "@/Customecomponents/ResumeBar";
+import CustomSpinner from "@/Customecomponents/CustomSpinner";
+
+export default function ResumeHistory() {
+  const [resumesdata, setResumesData] = useState<ResumeHistory[]>([]);
+
+  const { isPending, isSuccess, data ,isError} = useQuery({
+    queryKey: ["resumeHistory"],
+    queryFn: GetResumeHistory,
+  });
+
+  useEffect(() => {
+    if (isSuccess && data) {
+      setResumesData(data.data);
+    }
+  }, [isSuccess, data]);
+
+  return (
+    <div className="min-h-screen w-full bg-[#111113] text-white">
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[260px] bg-amber-500/[0.04] rounded-full blur-[120px]" />
+      </div>
+
+      <div className="relative max-w-5xl mx-auto px-6 py-10">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <div className="flex items-center gap-2 mb-5">
+              <div className="w-7 h-7 rounded-lg bg-amber-400 flex items-center justify-center text-black text-xs font-bold shadow-lg shadow-amber-400/25">
+                ✦
+              </div>
+              <span className="font-bold text-sm tracking-tight text-white/50">
+                ResumeAI
+              </span>
+            </div>
+            <h1 className="text-xl font-bold tracking-tight text-white mb-0.5">
+              Recent Resumes
+            </h1>
+            <p className="text-white/30 text-xs">
+              {resumesdata.length} resumes created
+            </p>
+          </div>
+          <Link
+            to="/new-resume"
+            className="h-9 flex items-center px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-bold text-xs shadow-lg shadow-amber-400/20 active:scale-[0.98] transition-all border-0 gap-1.5"
+          >
+            <Plus size={13} /> New Resume
+          </Link>
+        </div>
+
+        {/* Table header */}
+        <div className="grid grid-cols-[1fr_auto_auto] gap-4 px-4 mb-2">
+          <span className="text-[10px] uppercase tracking-widest text-white/20 font-medium">
+            Resume
+          </span>
+          <span className="text-[10px] uppercase tracking-widest text-white/20 font-medium w-24 text-center">
+            Status
+          </span>
+          <span className="text-[10px] uppercase tracking-widest text-white/20 font-medium w-6" />
+        </div>
+
+        {/* Rows */}
+        <div className="flex flex-col gap-2">
+          {isPending && (
+            <div className="flex flex-col items-center gap-4 py-10">
+              <CustomSpinner size="9" />
+              <p className="text-sm text-white/40">Loading resumes…</p>
+            </div>
+          )}
+
+          {resumesdata.map((resume) => (
+            <ResumeBar key={resume.id} resume={resume} />
+          ))}
+
+          {isError && (
+            <div className="flex flex-col items-center gap-4 py-10">
+              <p className="text-sm text-red-400/80">Failed to load resumes.</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

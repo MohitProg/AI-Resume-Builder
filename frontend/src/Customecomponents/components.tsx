@@ -21,7 +21,7 @@ export function FloatField({
   onChange: (v: string) => void;
   type?: string;
 }) {
-  const hasValue = value.length > 0;
+  const hasValue = value?.length > 0;
   return (
     <div className="relative w-full">
       <Input
@@ -68,7 +68,7 @@ export function FloatTextarea({
   onChange: (v: string) => void;
   rows?: number;
 }) {
-  const hasValue = value.length > 0;
+  const hasValue = value?.length > 0;
   return (
     <div className="relative w-full">
       <Textarea

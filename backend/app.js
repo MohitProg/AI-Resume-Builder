@@ -27,13 +27,7 @@ app.get("/", (req, res) => {
   res.send("Hello, World!");
 });
 
-// GeminiClient("give me image of a cat")
-//   .then((response) => {
-//     console.log("Gemini Response:", response);
-//   })
-//   .catch((error) => {
-//     console.error("Error:", error);
-//   });
+
 
 app.listen(port, () => {
   console.log(`Server is running on http://localhost:${port}`);

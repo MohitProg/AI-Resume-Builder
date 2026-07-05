@@ -38,7 +38,9 @@ export interface Skills {
 }
 
 export interface ResumeData {
+  id?:string;
   personal: PersonalInfo;
+  prompt?:string;
   education: Education[];
   experience: Experience[];
   skills: Skills;
@@ -58,4 +60,23 @@ export interface validatonState {
   experience:string;
   skills:string;
   project:string;
+}
+
+
+export interface ResumeHistoryResponse {
+  success: boolean;
+  message: string;
+  data: ResumeHistory[];
+}
+
+export interface ResumeHistory {
+  id: string;
+  userId: string;
+  title: string;
+  status: "COMPLETED" | "PENDING" | "FAILED";
+  content: string; // JSON string
+  prompt?: string;
+  resumePdfBuffer: ArrayBuffer; 
+  createdAt: string;
+  updatedAt: string;
 }

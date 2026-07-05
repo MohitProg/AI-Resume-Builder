@@ -4,38 +4,58 @@ import type {
   PersonalInfo,
   Project,
 } from "@/types/interface";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useMutation } from "@tanstack/react-query";
-import { GenerateResume } from "@/api/resume";
+import { GenerateResume, UpdateResume } from "@/api/resume";
 import { FloatField } from "./components";
+
+import CustomSpinner from "./CustomSpinner";
+
 export function GenerateStep({
   personal,
   education,
   experience,
   skills,
   projects,
+  actionSTate,
+  resumeId,
+  prompt,
+  resumeJson,
+  pdfUrl,
 }: {
   personal: PersonalInfo;
   education: Education[];
   experience: Experience[];
   skills: Record<string, string[]>;
   projects: Project[];
+  actionSTate: "new" | "edit";
+  resumeId: string | undefined;
+  prompt: string | undefined;
+  resumeJson: string | undefined;
+  pdfUrl: string | null;
 }) {
-  const { mutate } = useMutation({
+  const { mutate, isPending, isError, isSuccess } = useMutation({
     mutationFn: GenerateResume,
   });
-  const [status, setStatus] = useState<"idle" | "loading" | "done">("idle");
+
+  const {
+    mutate: updateResumeMutate,
+    isPending: updatepending,
+    isError: updateError,
+    isSuccess: updateSuccess,
+  } = useMutation({
+    mutationFn: UpdateResume,
+  });
+  const [downloading, setDownloading] = useState(false);
   const [resume, setResume] = useState("");
   // state for custom prompt
-  const [prompt, setPrompt] = useState("");
+  const [newprompt, setNewPrompt] = useState(prompt || "");
 
-  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
-  console.log("Resume data check ", resume);
+  const [newpdfUrl, setNewPdfUrl] = useState<string | null>(null);
 
   const handleGenerateResume = () => {
-    setStatus("loading");
     mutate(
       {
         personal,
@@ -43,36 +63,60 @@ export function GenerateStep({
         experience,
         skills,
         projects,
-        customprompt: prompt,
+        customprompt: newprompt,
       },
       {
         onSuccess: (data) => {
           setResume(data);
-          const blob = new Blob([data], { type: "application/pdf" });
-          const url = window.URL.createObjectURL(blob);
-          setPdfUrl(url);
-          setStatus("done");
+
+          if (data?.success) {
+            setNewPdfUrl(data?.data?.resumePdfUrl);
+          }
+          {
+          }
         },
 
         onError: (error) => {
           console.error("Error generating resume:", error);
-          setStatus("idle");
         },
       },
     );
   };
 
-  const download = () => {
-    const blob = new Blob([resume], { type: "application/pdf" });
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${personal.fullName || "resume"}_resume.pdf`; // ✅ .pdf extension
-    a.click();
+  const handleUpdateResume = () => {
+    updateResumeMutate(
+      {
+        id: resumeId, // Pass the resume ID here
+        personal,
+        education,
+        experience,
+        skills,
+        projects,
+        customprompt: newprompt,
+      },
+      {
+        onSuccess: (data) => {
+          setResume(data);
 
-    // ✅ Clean up
-    window.URL.revokeObjectURL(url);
+          if (data?.success) {
+            setNewPdfUrl(data?.data?.resumePdfUrl);
+          }
+        },
+
+        onError: (error) => {
+          console.error("Error generating resume:", error);
+        },
+      },
+    );
   };
+
+  useEffect(() => {
+    if (pdfUrl) {
+      setNewPdfUrl(pdfUrl);
+    }
+  }, [pdfUrl]);
+
+  console.log("Prompt in GenerateStep:", pdfUrl, newpdfUrl);
 
   const summaryStats = [
     { label: "Name", value: personal.fullName || "—" },
@@ -82,6 +126,28 @@ export function GenerateStep({
     { label: "Skills", value: `${Object.values(skills).flat().length} total` },
     { label: "Projects", value: `${projects.length} projects` },
   ];
+
+  const handleDownload = async (url: string, filename: string) => {
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("Failed to fetch PDF");
+
+      const blob = await response.blob();
+      const blobUrl = window.URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = `${filename}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      window.URL.revokeObjectURL(blobUrl);
+    } catch (error) {
+      console.error("Download failed:", error);
+      alert("Failed to download PDF. Please try again.");
+    }
+  };
 
   return (
     <div className="flex flex-col gap-5">
@@ -113,32 +179,36 @@ export function GenerateStep({
             <FloatField
               id="prompt"
               label="Enter Your Custom Prompt"
-              value={prompt || ""}
-              onChange={(v) => setPrompt(v)}
+              value={newprompt || ""}
+              onChange={(v) => setNewPrompt(v)}
             />
           </div>
         </CardContent>
       </Card>
 
       {/* CTA */}
-      {status === "idle" && (
+      {!isPending && !updatepending && (
         <Button
-          onClick={handleGenerateResume}
+          onClick={
+            actionSTate === "new" ? handleGenerateResume : handleUpdateResume
+          }
           size="lg"
           className="w-full bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-900 font-semibold rounded-2xl py-6 text-[15px] shadow-lg shadow-amber-500/20 transition-all duration-200 hover:shadow-amber-500/30 hover:-translate-y-0.5"
         >
-          ✦ Generate My Resume with AI
+          {actionSTate === "new"
+            ? "Generate Resume With Ai"
+            : "Update Resume With Ai"}
         </Button>
       )}
 
-      {status === "loading" && (
+      {isPending || updatepending ? (
         <div className="flex flex-col items-center gap-4 py-10">
-          <div className="w-9 h-9 rounded-full border-[3px] border-amber-500/20 border-t-amber-500 animate-spin" />
+          <CustomSpinner size="9" />
           <p className="text-sm text-white/40">AI is crafting your resume…</p>
         </div>
-      )}
+      ) : null}
 
-      {status === "done" && (
+      {isSuccess || updateSuccess || !!pdfUrl ? (
         <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between flex-wrap gap-3">
             <span className="text-sm font-medium text-emerald-400">
@@ -153,20 +223,31 @@ export function GenerateStep({
               >
                 Regenerate
               </Button>
-              <Button
-                size="sm"
-                onClick={download}
-                className="bg-amber-500 hover:bg-amber-400 text-slate-900 font-semibold rounded-xl text-xs px-4"
+              <button
+                onClick={async () => {
+                  if (!newpdfUrl) {
+                    alert("No PDF available to download.");
+                    return;
+                  }
+                  setDownloading(true);
+                  await handleDownload(
+                    newpdfUrl,
+                    personal.fullName || "resume",
+                  );
+                  setDownloading(false);
+                }}
+                disabled={downloading}
+                className="bg-amber-500 hover:bg-amber-400 text-slate-900 flex items-center font-semibold rounded-xl text-xs px-4 disabled:opacity-50"
               >
-                ⬇ Download .txt
-              </Button>
+                {downloading ? "Downloading..." : "⬇ Download .pdf"}
+              </button>
             </div>
           </div>
           <Card className="bg-white/[0.03] border-white/[0.07] rounded-2xl">
             <CardContent className="p-5">
-              {pdfUrl && (
+              {newpdfUrl && (
                 <iframe
-                  src={pdfUrl}
+                  src={newpdfUrl}
                   width="100%"
                   height="800px"
                   title="Resume Preview"
@@ -176,7 +257,7 @@ export function GenerateStep({
             </CardContent>
           </Card>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

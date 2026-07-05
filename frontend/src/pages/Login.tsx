@@ -28,7 +28,7 @@ export const Login = () => {
     mutationFn: LoginData,
     onError: (error) => {
       if (axios.isAxiosError(error)) {
-        toast.error(error.response?.data?.message || "An error occurred");
+        toast.error(error.response?.data?.message || "Some error occurred Try again later");
       }
     },
     onSuccess: (data) => {
