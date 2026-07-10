@@ -11,17 +11,31 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { UserPlus, Mail, Lock, User } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { SignupData } from "@/api/auth";
 import axios from "axios";
 import { toast } from "react-hot-toast";
-export const Signup = () => {
-  const [fullName, setFullName] = useState<string>("");
-  const [email, setEmail] = useState<string>("");
-  const [password, setPassword] = useState<string>("");
+import { z } from "zod";
+import CustomErrorMessage from "@/Customecomponents/CustomErrorMessage";
 
-  const { mutate, isPending, isSuccess, isError, error } = useMutation({
+const userSchema = z.object({
+  name: z.string().min(3, "Name must be at least 3 characters"),
+  email: z.email("Please enter a valid email"),
+  password: z.string().min(8, "Password must be at least 8 characters"),
+});
+
+export const Signup = () => {
+  const navigate = useNavigate();
+  const [formdata, setFormdata] = useState({
+    email: "",
+    password: "",
+    name: "",
+  });
+
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const { mutate, isPending } = useMutation({
     mutationFn: SignupData,
     onError: (error) => {
       if (axios.isAxiosError(error)) {
@@ -32,11 +46,33 @@ export const Signup = () => {
     onSuccess: (data) => {
       toast.success(data?.message || "Signup successful");
       console.log(data);
-      setFullName("");
-      setEmail("");
-      setPassword("");
+      navigate("/login");
     },
   });
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFormdata((prev) => ({
+      ...prev,
+      [e.target.name]: e.target.value,
+    }));
+  };
+
+  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const result = userSchema.safeParse(formdata);
+    if (!result.success) {
+      const fieldErrors: Record<string, string> = {};
+      result.error.issues.forEach((issue) => {
+        fieldErrors[issue.path[0] as string] = issue.message;
+      });
+      setErrors(fieldErrors);
+      return;
+    }
+
+    setErrors({});
+
+    mutate(formdata);
+  };
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#0d1117] p-4 text-slate-100 font-sans">
@@ -52,12 +88,7 @@ export const Signup = () => {
             Get started with ResumeAI and build your resume in minutes
           </CardDescription>
         </CardHeader>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            mutate({ name: fullName, email, password });
-          }}
-        >
+        <form onSubmit={handleSubmit}>
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label
@@ -71,12 +102,14 @@ export const Signup = () => {
                 <Input
                   id="fullName"
                   type="text"
+                  name="name"
                   placeholder="John Doe"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
+                  value={formdata?.name}
+                  onChange={handleChange}
                   className="border-slate-800 bg-[#0d1117] pl-10 py-5 text-slate-100 placeholder:text-slate-600 focus-visible:ring-amber-500 focus-visible:ring-1"
-                  required
                 />
+
+                {errors?.name && <CustomErrorMessage message={errors.name} />}
               </div>
             </div>
             <div className="space-y-2">
@@ -90,13 +123,14 @@ export const Signup = () => {
                 <Mail className="absolute left-3 top-3 h-4 w-4 text-slate-500" />
                 <Input
                   id="email"
-                  type="email"
+                  name="email"
                   placeholder="name@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  value={formdata?.email}
+                  onChange={handleChange}
                   className="border-slate-800 bg-[#0d1117] pl-10 py-5 text-slate-100 placeholder:text-slate-600 focus-visible:ring-amber-500 focus-visible:ring-1"
-                  required
                 />
+
+                {errors?.email && <CustomErrorMessage message={errors.email} />}
               </div>
             </div>
             <div className="space-y-2">
@@ -111,12 +145,15 @@ export const Signup = () => {
                 <Input
                   id="password"
                   type="password"
+                  name="password"
                   placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  value={formdata?.password}
+                  onChange={handleChange}
                   className="border-slate-800 bg-[#0d1117] pl-10 py-5 text-slate-100 placeholder:text-slate-600 focus-visible:ring-amber-500 focus-visible:ring-1"
-                  required
                 />
+                {errors?.password && (
+                  <CustomErrorMessage message={errors.password} />
+                )}
               </div>
             </div>
           </CardContent>
