@@ -9,7 +9,7 @@ const client = new GoogleGenerativeAI(process.env.GEMINI_API_KEY); // ✅ pass k
 
 export const GeminiClient = async (prompt) => {
   try {
-    const model = client.getGenerativeModel({ model: "gemini-3.5-flash" });
+    const model = client.getGenerativeModel({ model: "gemini-2.5-flash" });
     const result = await model.generateContent(prompt);
     return result.response.text(); // ✅ also add .text() here
   } catch (error) {

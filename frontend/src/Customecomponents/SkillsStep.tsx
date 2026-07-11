@@ -4,15 +4,32 @@ import { Badge } from "@/components/ui/badge";
 import { SKILL_CATS } from "@/types/helper";
 import { useState } from "react";
 import { SectionCard } from "./components";
-import type { validatonState } from "@/types/interface";
+import { z } from "zod";
+import CustomErrorMessage from "./CustomErrorMessage";
+
+export const skillsSchema = z
+  .record(
+    z.string(),
+    z.array(z.string().trim().min(1, "Skill cannot be empty")),
+  )
+  .refine(
+    (obj) =>
+      Object.keys(obj).length > 0 &&
+      Object.values(obj).some((skills) => skills.length > 0),
+    {
+      message: "Add at least one skill",
+    },
+  );
 
 interface Props {
   skills: Record<string, string[]>;
   onChange: (d: Record<string, string[]>) => void;
-  errors: validatonState | undefined;
+  errors: Record<string, string> | undefined;
 }
-export function SkillsStep({ skills, onChange }: Props) {
+export function SkillsStep({ skills, onChange, errors }: Props) {
   const [inputs, setInputs] = useState<Record<string, string>>({});
+
+  console.log("Inputsdatacheck", inputs);
 
   const addSkill = (cat: string) => {
     const v = (inputs[cat] || "").trim();
@@ -25,6 +42,9 @@ export function SkillsStep({ skills, onChange }: Props) {
 
   return (
     <div className="flex flex-col gap-4">
+      {errors && errors.errormessage && (
+        <CustomErrorMessage message={errors.errormessage} />
+      )}
       {SKILL_CATS.map((cat) => (
         <SectionCard key={cat} title={cat}>
           {/* Tags */}
@@ -60,6 +80,7 @@ export function SkillsStep({ skills, onChange }: Props) {
                 }
                 onKeyDown={(e) => e.key === "Enter" && addSkill(cat)}
                 placeholder="Type and press Enter…"
+                name={cat}
                 className="bg-white/[0.04] border-white/10 rounded-xl text-sm text-slate-200 placeholder-white/25 focus:border-amber-500/60 focus-visible:ring-amber-500/20 h-10"
               />
             </div>

@@ -5,18 +5,22 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
 import { cn } from "@/lib/utils";
-import type { Education, Experience, PersonalInfo } from "@/types/interface";
-const uid = () => Math.random().toString(36).slice(2, 8);
+
 export function FloatField({
   id,
   label,
   value,
   onChange,
   type = "text",
+  name
+
+  
 }: {
   id: string;
   label: string;
   value: string;
+  name:string
+
 
   onChange: (v: string) => void;
   type?: string;
@@ -28,6 +32,7 @@ export function FloatField({
         id={id}
         type={type}
         value={value}
+        name={name}
         onChange={(e) => onChange(e.target.value)}
         placeholder=" "
         className={cn(
@@ -61,12 +66,14 @@ export function FloatTextarea({
   value,
   onChange,
   rows = 3,
+  name
 }: {
   id: string;
   label: string;
   value: string;
   onChange: (v: string) => void;
   rows?: number;
+  name:string
 }) {
   const hasValue = value?.length > 0;
   return (
@@ -74,6 +81,7 @@ export function FloatTextarea({
       <Textarea
         id={id}
         value={value}
+        name={name}
         onChange={(e) => onChange(e.target.value)}
         placeholder=" "
         rows={rows}

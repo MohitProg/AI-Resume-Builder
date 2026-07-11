@@ -16,25 +16,29 @@ export const SKILL_CATS = [
 ];
 
 export const PdfBufferToUrl = (buffer: ArrayBuffer): string => {
-    const bytes = new Uint8Array(Object.values(buffer))
+  const bytes = new Uint8Array(Object.values(buffer));
   const blob = new Blob([bytes], { type: "application/pdf" });
   return URL.createObjectURL(blob);
 };
 
-export const downloadPDF = ({
-  resume,
-  fullName,
-}: {
-  resume: ArrayBuffer;
-  fullName?: string;
-}) => {
-  const bytes = new Uint8Array(Object.values(resume));
-  const blob = new Blob([bytes], { type: "application/pdf" });
-  const url = window.URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `${fullName || "resume"}_resume.pdf`; // ✅ .pdf extension
-  a.click();
+ export const handleDownloadpdf = async (url: string, filename: string) => {
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("Failed to fetch PDF");
 
-  window.URL.revokeObjectURL(url);
+    const blob = await response.blob();
+    const blobUrl = window.URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = blobUrl;
+    link.download = `${filename}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    window.URL.revokeObjectURL(blobUrl);
+  } catch (error) {
+    console.error("Download failed:", error);
+    alert("Failed to download PDF. Please try again.");
+  }
 };

@@ -1,29 +1,20 @@
 import React, { useEffect, useState } from "react";
 
-
-import { Plus } from "lucide-react";
+import { CircleSlash, Plus } from "lucide-react";
 
 import { Link } from "react-router-dom";
-import {  GetResumeHistory } from "@/api/resume";
-import {  useQuery } from "@tanstack/react-query";
+import { GetResumeHistory } from "@/api/resume";
+import { useQuery } from "@tanstack/react-query";
 import type { ResumeHistory } from "@/types/interface";
 
 import { ResumeBar } from "@/Customecomponents/ResumeBar";
 import CustomSpinner from "@/Customecomponents/CustomSpinner";
 
 export default function ResumeHistory() {
-  const [resumesdata, setResumesData] = useState<ResumeHistory[]>([]);
-
-  const { isPending, isSuccess, data ,isError} = useQuery({
+  const { isPending, isSuccess, data, isError } = useQuery({
     queryKey: ["resumeHistory"],
     queryFn: GetResumeHistory,
   });
-
-  useEffect(() => {
-    if (isSuccess && data) {
-      setResumesData(data.data);
-    }
-  }, [isSuccess, data]);
 
   return (
     <div className="min-h-screen w-full bg-[#111113] text-white">
@@ -47,7 +38,7 @@ export default function ResumeHistory() {
               Recent Resumes
             </h1>
             <p className="text-white/30 text-xs">
-              {resumesdata.length} resumes created
+              {data?.data?.length} resumes created
             </p>
           </div>
           <Link
@@ -73,14 +64,30 @@ export default function ResumeHistory() {
         <div className="flex flex-col gap-2">
           {isPending && (
             <div className="flex flex-col items-center gap-4 py-10">
-              <CustomSpinner size="9" />
+              <CustomSpinner size="20" />
               <p className="text-sm text-white/40">Loading resumes…</p>
             </div>
           )}
 
-          {resumesdata.map((resume) => (
-            <ResumeBar key={resume.id} resume={resume} />
-          ))}
+          {data &&
+            data?.data.map((resume: ResumeHistory) => (
+              <ResumeBar key={resume.id} resume={resume} />
+            ))}
+
+          {data && data?.data?.length === 0 && (
+            <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
+              <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-black/50">
+                <CircleSlash className="text-gray-500" />
+              </div>
+              <h3 className="text-sm font-semibold text-gray-900">
+                No data found
+              </h3>
+              <p className="mt-1 text-sm text-gray-500">
+                There's nothing here yet. Try adjusting your filters or check
+                back later.
+              </p>
+            </div>
+          )}
 
           {isError && (
             <div className="flex flex-col items-center gap-4 py-10">

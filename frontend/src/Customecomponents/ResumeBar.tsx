@@ -20,7 +20,8 @@ import {
   Plus,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { downloadPDF } from "@/types/helper";
+import { handleDownloadpdf } from "@/types/helper";
+import CustomSpinner from "./CustomSpinner";
 
 type ResumeStatus = "COMPLETED" | "DRAFT" | "INCOMPLETE";
 
@@ -42,7 +43,7 @@ const statusConfig: Record<ResumeStatus, { label: string; className: string }> =
 
 export function ResumeBar({ resume }: { resume: ResumeHistory }) {
   const queryClient = useQueryClient();
-  const { mutate,isPending } = useMutation({
+  const { mutate, isPending } = useMutation({
     mutationFn: DeleteResume,
     onSuccess: () => {
       queryClient.invalidateQueries({
@@ -51,8 +52,10 @@ export function ResumeBar({ resume }: { resume: ResumeHistory }) {
     },
   });
 
+  console.log("ResumeBar resume:", resume.resumePdf);
+
   const status = statusConfig[resume.status];
-  const pdfBuffer = resume.resumePdfBuffer;
+
   const email = JSON.parse(resume.content).personal?.email || "N/A";
   const Name = JSON.parse(resume.content).personal?.fullName || "N/A";
 
@@ -103,20 +106,23 @@ export function ResumeBar({ resume }: { resume: ResumeHistory }) {
             className="bg-[#222227] border-white/[0.09] text-white rounded-xl shadow-2xl shadow-black/60 min-w-[150px] p-1"
           >
             <DropdownMenuItem
-              onClick={() =>
-                pdfBuffer && downloadPDF({ resume: pdfBuffer, fullName: Name })
-              }
+              onClick={() => handleDownloadpdf(resume.resumePdf, Name)}
               className="rounded-lg text-sm text-white/65 hover:text-white hover:bg-white/[0.06] cursor-pointer gap-2.5 px-3 py-2"
             >
               <Download size={13} /> Download PDF
             </DropdownMenuItem>
             <DropdownMenuSeparator className="bg-white/[0.07] my-1" />
-            <DropdownMenuItem
-              onClick={() => mutate(resume.id)}
-              className="rounded-lg text-sm text-red-400 hover:text-red-300 hover:bg-red-400/[0.08] cursor-pointer gap-2.5 px-3 py-2"
-            >
-              <Trash2 size={13} /> Delete
-            </DropdownMenuItem>
+
+            {isPending ? (
+              <CustomSpinner size="18" />
+            ) : (
+              <DropdownMenuItem
+                onClick={() => mutate(resume.id)}
+                className="rounded-lg text-sm text-red-400 hover:text-red-300 hover:bg-red-400/[0.08] cursor-pointer gap-2.5 px-3 py-2"
+              >
+                <Trash2 size={13} /> Delete
+              </DropdownMenuItem>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

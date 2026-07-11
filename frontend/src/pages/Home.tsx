@@ -9,17 +9,25 @@ import type {
   Experience,
   Project,
   Skills,
-  validatonState,
 } from "@/types/interface";
 import { NAV_ITEMS } from "@/types/helper";
 
-import { EducationStep } from "../Customecomponents/EducationStep";
-import { ExperienceStep } from "../Customecomponents/ExperienceStep";
-import { SkillsStep } from "@/Customecomponents/SkillsStep";
-import { ProjectsStep } from "@/Customecomponents/ProjectsStep";
+import {
+  educationArraySchema,
+  educationSchema,
+  EducationStep,
+} from "../Customecomponents/EducationStep";
+import {
+  experienceSchema,
+  ExperienceStep,
+} from "../Customecomponents/ExperienceStep";
+import { skillsSchema, SkillsStep } from "@/Customecomponents/SkillsStep";
+import { projectSchema, ProjectsStep } from "@/Customecomponents/ProjectsStep";
 import { GenerateStep } from "@/Customecomponents/GenerateStep";
-import { PersonalStep } from "@/Customecomponents/PersonalSteps";
-import SideMenu from "@/Customecomponents/SideMenu";
+import {
+  personalInfoSchema,
+  PersonalStep,
+} from "@/Customecomponents/PersonalSteps";
 import { useCompletionStepStore } from "@/store/auth.store";
 import { useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -28,15 +36,14 @@ import CustomSpinner from "@/Customecomponents/CustomSpinner";
 
 export default function ResumeBuilder() {
   const resumeId = useLocation().pathname.split("/")[2];
-  console.log("resumeId", resumeId);
+  const pathname = useLocation().pathname;
+  console.log("pathname", pathname);
 
   const { data, isLoading, isError, isSuccess } = useQuery({
     queryKey: ["resumes", resumeId],
     queryFn: ({ queryKey }) => GetResumeById(queryKey[1]),
     enabled: !!resumeId,
   });
-
-  console.log("data", data);
 
   const [actionSTate, setActionState] = useState<"new" | "edit">("new");
   useEffect(() => {
@@ -45,10 +52,9 @@ export default function ResumeBuilder() {
     }
   }, [resumeId]);
 
-  const { steps, moveforwad, movebackward, onMoveJump } =
+  const { steps, moveforwad, movebackward, onMoveJump, clearSteps } =
     useCompletionStepStore((state) => state);
-  // state for manageing important field error
-  const [errors, setErrors] = useState<validatonState>();
+
   const [personal, setPersonal] = useState<PersonalInfo>({
     fullName: "",
     email: "",
@@ -58,82 +64,65 @@ export default function ResumeBuilder() {
     website: "",
     summary: "",
   });
+  const [errors, setErrors] = useState<Record<string, string>>();
   const [education, setEducation] = useState<Education[]>([]);
   const [experience, setExperience] = useState<Experience[]>([]);
   const [skills, setSkills] = useState<Skills>({});
   const [projects, setProjects] = useState<Project[]>([]);
   const mainRef = useRef<HTMLDivElement>(null);
 
-  const validate = () => {
-    const newErrors: validatonState = {
-      fullName: "",
-      email: "",
-      phone: "",
-      address: "",
-      linkedin: "",
-      website: "",
-      summary: "",
-      skills: "",
-      project: "",
-      education: "",
-      experience: "",
-    };
-
-    if (!personal?.fullName?.trim()) {
-      newErrors.fullName = "Full Name is Required";
-    }
-
-    if (!personal?.email?.trim()) {
-      newErrors.email = "Email is Required";
-    }
-
-    if (!personal?.phone?.trim()) {
-      newErrors.phone = "Phone Number is Required";
-    }
-
-    if (!personal?.address?.trim()) {
-      newErrors.address = "Address is Required";
-    }
-
-    if (!personal?.linkedin?.trim()) {
-      newErrors.linkedin = "LinkedIn is Required";
-    }
-
-    if (!personal?.website?.trim()) {
-      newErrors.website = "Website is Required";
-    }
-
-    if (!personal?.summary?.trim()) {
-      newErrors.summary = "Professional Summary is Required";
-    }
-
-    // if(education.length===0){
-    //   newErrors.education="Please add at least one  education"
-    // }
-
-    // if(projects.length===0){
-    //   newErrors.project="Please add at least one project"
-    // }
-
-    // if(experience.length===0){
-    //   newErrors.experience="Please add at least nne experience"
-    // };
-
-    // if(Object.values(skills).length===0){
-    //   newErrors.skills="Please Add Atleast one skills"
-    // }
-
-    setErrors(newErrors);
-    console.log(Object.values(newErrors).every((error) => error === ""));
-
-    return Object.values(newErrors).every((error) => error === "");
-  };
-
   const HandleMoveForward = () => {
-    console.log("validate()", validate());
-    if (!validate()) return;
+    console.log("stepsdatcheck", steps);
+    if (steps === 0 || steps === 1 || steps === 3 || steps === 4) {
+      const validationSchema =
+        steps === 0
+          ? personalInfoSchema
+          : steps === 1
+            ? educationArraySchema
+            : steps === 3
+              ? skillsSchema
+              : null;
+      const formData =
+        steps === 0
+          ? personal
+          : steps === 1
+            ? education
+            : steps === 3
+              ? skills
+              : null;
+
+      console.log("skillsdatacheck", formData);
+
+      if (validationSchema && formData) {
+        const result = validationSchema.safeParse(formData);
+
+        console.log("resultdatacheck", result, validationSchema);
+
+        if (!result.success) {
+          const fieldErrors: Record<string, string> = {};
+
+          console.log("fielderrosdatacheck", fieldErrors);
+
+          result.error.issues.forEach((issue) => {
+            console.log("issuedatachecks", issue);
+            if (issue.path.length === 0) {
+              fieldErrors.errormessage = issue.message;
+            } else {
+              fieldErrors[issue.path.join(".")] = issue.message;
+            }
+          });
+
+          setErrors(fieldErrors);
+          return;
+        }
+      }
+    }
+
+    setErrors({});
+
     moveforwad();
   };
+
   const progress = ((steps + 1) / NAV_ITEMS.length) * 100;
 
   useEffect(() => {
@@ -150,6 +139,12 @@ export default function ResumeBuilder() {
       setProjects(parsedData.projects);
     }
   }, [data]);
+
+  useEffect(() => {
+    if (pathname === "/new-resume") {
+      clearSteps();
+    }
+  }, [pathname]);
 
   return (
     <main

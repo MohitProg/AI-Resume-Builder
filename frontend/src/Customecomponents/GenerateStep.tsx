@@ -9,9 +9,12 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useMutation } from "@tanstack/react-query";
 import { GenerateResume, UpdateResume } from "@/api/resume";
-import { FloatField } from "./components";
+import { FloatTextarea } from "./components";
 
 import CustomSpinner from "./CustomSpinner";
+import toast from "react-hot-toast";
+import axios from "axios";
+import { handleDownloadpdf } from "@/types/helper";
 
 export function GenerateStep({
   personal,
@@ -22,7 +25,6 @@ export function GenerateStep({
   actionSTate,
   resumeId,
   prompt,
-  resumeJson,
   pdfUrl,
 }: {
   personal: PersonalInfo;
@@ -36,17 +38,55 @@ export function GenerateStep({
   resumeJson: string | undefined;
   pdfUrl: string | null;
 }) {
-  const { mutate, isPending, isError, isSuccess } = useMutation({
+  const { mutate, isPending, isSuccess } = useMutation({
     mutationFn: GenerateResume,
+
+    onSuccess: (data) => {
+      setResume(data);
+
+      if (data?.success) {
+        setNewPdfUrl(data?.data?.resumePdfUrl);
+      }
+
+      console.log("errordatacheck", data);
+    },
+
+    onError: (error) => {
+      if (axios.isAxiosError(error)) {
+        console.log("errordatacheck", error.response?.data?.message);
+        toast.error(
+          error.response?.data?.message ||
+            "Some error occurred Try again later",
+        );
+      }
+    },
   });
 
   const {
     mutate: updateResumeMutate,
     isPending: updatepending,
-    isError: updateError,
+
     isSuccess: updateSuccess,
   } = useMutation({
+    mutationKey: ["resumes", resumeId],
     mutationFn: UpdateResume,
+
+    onSuccess: (data) => {
+      setResume(data);
+
+      if (data?.success) {
+        setNewPdfUrl(data?.data?.resumePdfUrl);
+      }
+    },
+    onError: (error) => {
+      if (axios.isAxiosError(error)) {
+        console.log("errordatacheck", error.response?.data?.message);
+        toast.error(
+          error.response?.data?.message ||
+            "Some error occurred Try again later",
+        );
+      }
+    },
   });
   const [downloading, setDownloading] = useState(false);
   const [resume, setResume] = useState("");
@@ -56,58 +96,26 @@ export function GenerateStep({
   const [newpdfUrl, setNewPdfUrl] = useState<string | null>(null);
 
   const handleGenerateResume = () => {
-    mutate(
-      {
-        personal,
-        education,
-        experience,
-        skills,
-        projects,
-        customprompt: newprompt,
-      },
-      {
-        onSuccess: (data) => {
-          setResume(data);
-
-          if (data?.success) {
-            setNewPdfUrl(data?.data?.resumePdfUrl);
-          }
-          {
-          }
-        },
-
-        onError: (error) => {
-          console.error("Error generating resume:", error);
-        },
-      },
-    );
+    mutate({
+      personal,
+      education,
+      experience,
+      skills,
+      projects,
+      customprompt: newprompt,
+    });
   };
 
   const handleUpdateResume = () => {
-    updateResumeMutate(
-      {
-        id: resumeId, // Pass the resume ID here
-        personal,
-        education,
-        experience,
-        skills,
-        projects,
-        customprompt: newprompt,
-      },
-      {
-        onSuccess: (data) => {
-          setResume(data);
-
-          if (data?.success) {
-            setNewPdfUrl(data?.data?.resumePdfUrl);
-          }
-        },
-
-        onError: (error) => {
-          console.error("Error generating resume:", error);
-        },
-      },
-    );
+    updateResumeMutate({
+      id: resumeId, // Pass the resume ID here
+      personal,
+      education,
+      experience,
+      skills,
+      projects,
+      customprompt: newprompt,
+    });
   };
 
   useEffect(() => {
@@ -126,28 +134,6 @@ export function GenerateStep({
     { label: "Skills", value: `${Object.values(skills).flat().length} total` },
     { label: "Projects", value: `${projects.length} projects` },
   ];
-
-  const handleDownload = async (url: string, filename: string) => {
-    try {
-      const response = await fetch(url);
-      if (!response.ok) throw new Error("Failed to fetch PDF");
-
-      const blob = await response.blob();
-      const blobUrl = window.URL.createObjectURL(blob);
-
-      const link = document.createElement("a");
-      link.href = blobUrl;
-      link.download = `${filename}.pdf`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-
-      window.URL.revokeObjectURL(blobUrl);
-    } catch (error) {
-      console.error("Download failed:", error);
-      alert("Failed to download PDF. Please try again.");
-    }
-  };
 
   return (
     <div className="flex flex-col gap-5">
@@ -176,9 +162,11 @@ export function GenerateStep({
           </div>
 
           <div className="mt-8">
-            <FloatField
+            <FloatTextarea
+              name="prompt"
+              rows={5}
               id="prompt"
-              label="Enter Your Custom Prompt"
+              label="Enter Your Custom Prompt For Design ,style or Custome Changes"
               value={newprompt || ""}
               onChange={(v) => setNewPrompt(v)}
             />
@@ -203,7 +191,7 @@ export function GenerateStep({
 
       {isPending || updatepending ? (
         <div className="flex flex-col items-center gap-4 py-10">
-          <CustomSpinner size="9" />
+          <CustomSpinner size="20" />
           <p className="text-sm text-white/40">AI is crafting your resume…</p>
         </div>
       ) : null}
@@ -230,7 +218,7 @@ export function GenerateStep({
                     return;
                   }
                   setDownloading(true);
-                  await handleDownload(
+                  await handleDownloadpdf(
                     newpdfUrl,
                     personal.fullName || "resume",
                   );
@@ -243,16 +231,18 @@ export function GenerateStep({
               </button>
             </div>
           </div>
-          <Card className="bg-white/[0.03] border-white/[0.07] rounded-2xl">
+          <Card className="bg-white/[0.03] border-white/[0.07] rounded-2xl overflow-hidden shadow-xl shadow-black/20">
             <CardContent className="p-5">
               {newpdfUrl && (
-                <iframe
-                  src={newpdfUrl}
-                  width="100%"
-                  height="800px"
-                  title="Resume Preview"
-                  style={{ border: "none" }}
-                />
+                <div className="rounded-xl overflow-hidden border border-white/[0.08] bg-black/20 shadow-inner">
+                  <iframe
+                    src={newpdfUrl}
+                    width="100%"
+                    height="800px"
+                    title="Resume Preview"
+                    style={{ border: "none", display: "block" }}
+                  />
+                </div>
               )}
             </CardContent>
           </Card>

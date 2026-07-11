@@ -1,16 +1,32 @@
-import type { Experience, validatonState } from "@/types/interface";
+import type { Experience } from "@/types/interface";
 import { SectionCard } from "./components";
 import { FloatField, FloatTextarea } from "./components";
 import { AddBtn, G2, Span2 } from "./components";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 
+import { z } from "zod";
+export const experienceSchema = z.object({
+  id: z.string(),
+
+  company: z.string().trim().min(1, "Company name is required"),
+
+  role: z.string(),
+
+  startDate: z.string(),
+
+  endDate: z.string(),
+
+  current: z.boolean(),
+
+  description: z.string(),
+});
 const uid = () => Math.random().toString(36).slice(2, 8);
 
 interface Props {
   items: Experience[];
   onChange: (d: Experience[]) => void;
-  errors: validatonState | undefined;
+  errors: Record<string, string> | undefined;
 }
 export function ExperienceStep({ items, onChange }: Props) {
   const add = () =>

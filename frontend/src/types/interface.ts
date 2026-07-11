@@ -48,20 +48,6 @@ export interface ResumeData {
   customprompt:string
 }
 
-export interface validatonState {
-  fullName: string;
-  email: string;
-  phone: string;
-  address: string;
-  linkedin: string;
-  website: string;
-  summary: string;
-  education:string;
-  experience:string;
-  skills:string;
-  project:string;
-}
-
 
 export interface ResumeHistoryResponse {
   success: boolean;
@@ -76,7 +62,7 @@ export interface ResumeHistory {
   status: "COMPLETED" | "PENDING" | "FAILED";
   content: string; // JSON string
   prompt?: string;
-  resumePdfBuffer: ArrayBuffer; 
+  resumePdf: string 
   createdAt: string;
   updatedAt: string;
 }

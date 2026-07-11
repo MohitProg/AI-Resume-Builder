@@ -1,12 +1,25 @@
-import type { Project, validatonState } from "@/types/interface";
+import type { Project } from "@/types/interface";
 import { AddBtn, G2, SectionCard, Span2 } from "./components";
 import { FloatField, FloatTextarea } from "./components";
+import { z } from "zod";
+export const projectSchema = z.object({
+  id: z.string(),
+
+  name: z.string().trim().min(1, "Project name is required"),
+
+  description: z.string(),
+
+  link: z.string(),
+
+  tech: z.string(),
+});
+
 const uid = () => Math.random().toString(36).slice(2, 8);
 
 interface Props {
   items: Project[];
   onChange: (d: Project[]) => void;
-  errors: validatonState | undefined;
+  errors: Record<string, string> | undefined;
 }
 export function ProjectsStep({ items, onChange }: Props) {
   const add = () =>

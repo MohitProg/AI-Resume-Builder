@@ -37,7 +37,10 @@ export const Login = () => {
   const { mutate, isPending, isSuccess } = useMutation({
     mutationFn: LoginData,
     onError: (error) => {
+      console.log("errordatacheck",error)
       if (axios.isAxiosError(error)) {
+
+      
         toast.error(
           error.response?.data?.message ||
             "Some error occurred Try again later",
@@ -46,13 +49,6 @@ export const Login = () => {
     },
     onSuccess: (data) => {
       toast.success(data?.message || "Login successful");
-
-      console.log(
-        "Login successful:",
-        data?.token,
-        data?.user?.name,
-        data?.user?.email,
-      );
       if (data?.token && data?.user?.email) {
         setUser(data.token, "None", data.user.email);
       }
