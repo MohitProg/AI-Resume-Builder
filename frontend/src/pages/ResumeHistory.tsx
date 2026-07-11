@@ -74,7 +74,7 @@ export default function ResumeHistory() {
           )}
 
           {data &&
-            data?.data.map((resume: ResumeHistory) => (
+            data?.data?.map((resume: ResumeHistory) => (
               <ResumeBar key={resume.id} resume={resume} />
             ))}
 

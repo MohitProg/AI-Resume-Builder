@@ -8,12 +8,12 @@ import cors from "cors";
 import { GeminiClient } from "./utils/AI.Model/Gemini.js";
 
 const corsOptions = {
-  origin: "http://localhost:5173",
+  origin: ["http://localhost:5173", "https://ai-resume-builder-ayri.vercel.app"],
   credentials: true,
 };
 
 const app = express();
-const port = process.env.PORT||4000;
+const port = process.env.PORT || 4000;
 
 app.use(cors(corsOptions));
 app.use(express.json());
