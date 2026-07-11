@@ -56,18 +56,21 @@ export function ExperienceStep({ items, onChange }: Props) {
         >
           <G2>
             <FloatField
+              name="company"
               id={`cmp${e.id}`}
               label="Company"
               value={e.company}
               onChange={s(e.id, "company") as (v: string) => void}
             />
             <FloatField
+              name="job Title"
               id={`rol${e.id}`}
               label="Job Title"
               value={e.role}
               onChange={s(e.id, "role") as (v: string) => void}
             />
             <FloatField
+              name="Start Date"
               id={`sd${e.id}`}
               label="Start Date"
               value={e.startDate}
@@ -75,6 +78,7 @@ export function ExperienceStep({ items, onChange }: Props) {
             />
             <div className="flex flex-col gap-2">
               <FloatField
+                name="End Date"
                 id={`ed${e.id}`}
                 label="End Date"
                 value={e.current ? "Present" : e.endDate}
@@ -97,6 +101,7 @@ export function ExperienceStep({ items, onChange }: Props) {
             </div>
             <Span2>
               <FloatTextarea
+                name="description"
                 id={`desc${e.id}`}
                 label="Responsibilities & Achievements"
                 value={e.description}

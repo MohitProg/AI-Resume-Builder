@@ -40,7 +40,7 @@ enum ResumeStatus {
 model Resume {
   id        String       @id @default(auto()) @map("_id") @db.ObjectId
   userId    String       @db.ObjectId
-  title     String       @unique
+  title     String
   status    ResumeStatus @default(DRAFT)
   content   Json
   resumePdf String?

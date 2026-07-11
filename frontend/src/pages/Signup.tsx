@@ -75,21 +75,21 @@ export const Signup = () => {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#0d1117] p-4 text-slate-100 font-sans">
-      <Card className="w-full max-w-md border-slate-800 bg-[#161b22] text-slate-100 shadow-xl">
-        <CardHeader className="space-y-1 text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500">
-            <UserPlus className="h-6 w-6" />
+    <div className="flex min-h-screen items-center justify-center bg-[#0d1117] p-3 sm:p-4 text-slate-100 font-sans">
+      <Card className="w-full max-w-sm sm:max-w-md border-slate-800 bg-[#161b22] text-slate-100 shadow-xl">
+        <CardHeader className="space-y-1 text-center px-4 sm:px-6">
+          <div className="mx-auto mb-3 flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500">
+            <UserPlus className="h-5 w-5 sm:h-6 sm:w-6" />
           </div>
-          <CardTitle className="text-2xl font-bold tracking-tight">
+          <CardTitle className="text-xl sm:text-2xl font-bold tracking-tight">
             Create an Account
           </CardTitle>
-          <CardDescription className="text-slate-400">
+          <CardDescription className="text-sm text-slate-400">
             Get started with ResumeAI and build your resume in minutes
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit}>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-4 px-4 sm:px-6">
             <div className="space-y-2">
               <Label
                 htmlFor="fullName"
@@ -106,7 +106,7 @@ export const Signup = () => {
                   placeholder="John Doe"
                   value={formdata?.name}
                   onChange={handleChange}
-                  className="border-slate-800 bg-[#0d1117] pl-10 py-5 text-slate-100 placeholder:text-slate-600 focus-visible:ring-amber-500 focus-visible:ring-1"
+                  className="border-slate-800 bg-[#0d1117] pl-10 py-4 sm:py-5 text-sm sm:text-base text-slate-100 placeholder:text-slate-600 focus-visible:ring-amber-500 focus-visible:ring-1"
                 />
 
                 {errors?.name && <CustomErrorMessage message={errors.name} />}
@@ -127,7 +127,7 @@ export const Signup = () => {
                   placeholder="name@example.com"
                   value={formdata?.email}
                   onChange={handleChange}
-                  className="border-slate-800 bg-[#0d1117] pl-10 py-5 text-slate-100 placeholder:text-slate-600 focus-visible:ring-amber-500 focus-visible:ring-1"
+                  className="border-slate-800 bg-[#0d1117] pl-10 py-4 sm:py-5 text-sm sm:text-base text-slate-100 placeholder:text-slate-600 focus-visible:ring-amber-500 focus-visible:ring-1"
                 />
 
                 {errors?.email && <CustomErrorMessage message={errors.email} />}
@@ -149,7 +149,7 @@ export const Signup = () => {
                   placeholder="••••••••"
                   value={formdata?.password}
                   onChange={handleChange}
-                  className="border-slate-800 bg-[#0d1117] pl-10 py-5 text-slate-100 placeholder:text-slate-600 focus-visible:ring-amber-500 focus-visible:ring-1"
+                  className="border-slate-800 bg-[#0d1117] pl-10 py-4 sm:py-5 text-sm sm:text-base text-slate-100 placeholder:text-slate-600 focus-visible:ring-amber-500 focus-visible:ring-1"
                 />
                 {errors?.password && (
                   <CustomErrorMessage message={errors.password} />
@@ -157,11 +157,11 @@ export const Signup = () => {
               </div>
             </div>
           </CardContent>
-          <CardFooter className="flex flex-col space-y-4 mt-5">
+          <CardFooter className="flex flex-col space-y-4 mt-5 px-4 sm:px-6">
             <Button
               disabled={isPending}
               type="submit"
-              className="w-full py-5 bg-amber-500 font-semibold text-slate-950 hover:bg-amber-400 transition-colors duration-200"
+              className="w-full py-4 sm:py-5 text-sm sm:text-base bg-amber-500 font-semibold text-slate-950 hover:bg-amber-400 transition-colors duration-200"
             >
               {isPending ? "Signing up..." : "Sign Up"}
             </Button>

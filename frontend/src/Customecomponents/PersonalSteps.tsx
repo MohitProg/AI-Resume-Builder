@@ -21,7 +21,7 @@ export const personalInfoSchema = z.object({
 
   website: z.string().trim(),
 
-  summary: z.string().trim().min(12, "Summary is Required of 120 Character"),
+  summary: z.string().trim().min(40, "Summary is Required of 40 Character"),
 });
 
 export function PersonalStep({

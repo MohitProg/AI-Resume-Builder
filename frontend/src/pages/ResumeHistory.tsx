@@ -19,34 +19,38 @@ export default function ResumeHistory() {
   return (
     <div className="min-h-screen w-full bg-[#111113] text-white">
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[260px] bg-amber-500/[0.04] rounded-full blur-[120px]" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-150 h-65 bg-amber-500/[0.04] rounded-full blur-[120px]" />
       </div>
 
-      <div className="relative max-w-5xl mx-auto px-6 py-10">
+      <div className="relative lg:max-w-5xl  px-3 py-5  mx-auto lg:px-6 lg:py-10">
         {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <div className="flex items-center gap-2 mb-5">
-              <div className="w-7 h-7 rounded-lg bg-amber-400 flex items-center justify-center text-black text-xs font-bold shadow-lg shadow-amber-400/25">
-                ✦
-              </div>
-              <span className="font-bold text-sm tracking-tight text-white/50">
-                ResumeAI
-              </span>
+        <div className="flex flex-col  justify-between mb-8">
+          <div className="flex items-center gap-2 mb-5">
+            <div className="w-7 h-7 rounded-lg bg-amber-400 flex items-center justify-center text-black text-xs font-bold shadow-lg shadow-amber-400/25">
+              ✦
             </div>
-            <h1 className="text-xl font-bold tracking-tight text-white mb-0.5">
-              Recent Resumes
-            </h1>
-            <p className="text-white/30 text-xs">
-              {data?.data?.length} resumes created
-            </p>
+
+            <span className="font-bold text-sm tracking-tight text-white/50">
+              ResumeAI
+            </span>
           </div>
-          <Link
-            to="/new-resume"
-            className="h-9 flex items-center px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-bold text-xs shadow-lg shadow-amber-400/20 active:scale-[0.98] transition-all border-0 gap-1.5"
-          >
-            <Plus size={13} /> New Resume
-          </Link>
+
+          <div className="flex flex-col   lg:justify-between lg:flex-row-reverse  gap-3">
+            <Link
+              to="/new-resume"
+              className="common-btn lg:py-5 lg:h-3 flex items-center justify-center gap-4 text-center"
+            >
+              <Plus size={13} /> New Resume
+            </Link>
+            <div>
+              <h1 className=" text-md lg:text-xl font-bold tracking-tight text-white mb-0.5">
+                Recent Resumes
+              </h1>
+              <p className="text-white/30 text-xs">
+                {data?.data?.length} resumes created
+              </p>
+            </div>
+          </div>
         </div>
 
         {/* Table header */}
@@ -82,7 +86,7 @@ export default function ResumeHistory() {
               <h3 className="text-sm font-semibold text-gray-900">
                 No data found
               </h3>
-              <p className="mt-1 text-sm text-gray-500">
+              <p className="mt-1 text-xs lg:text-sm text-gray-500">
                 There's nothing here yet. Try adjusting your filters or check
                 back later.
               </p>

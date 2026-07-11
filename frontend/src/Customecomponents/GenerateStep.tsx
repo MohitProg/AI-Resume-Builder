@@ -15,6 +15,7 @@ import CustomSpinner from "./CustomSpinner";
 import toast from "react-hot-toast";
 import axios from "axios";
 import { handleDownloadpdf } from "@/types/helper";
+import { PdfPreview } from "./PdfViewer";
 
 export function GenerateStep({
   personal,
@@ -38,7 +39,7 @@ export function GenerateStep({
   resumeJson: string | undefined;
   pdfUrl: string | null;
 }) {
-  const { mutate, isPending, isSuccess } = useMutation({
+  const { mutate, isPending, isSuccess, error } = useMutation({
     mutationFn: GenerateResume,
 
     onSuccess: (data) => {
@@ -52,8 +53,9 @@ export function GenerateStep({
     },
 
     onError: (error) => {
+      console.log("errordatacheck1", error);
       if (axios.isAxiosError(error)) {
-        console.log("errordatacheck", error.response?.data?.message);
+        console.log("errordatacheck", error.response);
         toast.error(
           error.response?.data?.message ||
             "Some error occurred Try again later",
@@ -79,6 +81,7 @@ export function GenerateStep({
       }
     },
     onError: (error) => {
+      console.log("errordatacheck1", error);
       if (axios.isAxiosError(error)) {
         console.log("errordatacheck", error.response?.data?.message);
         toast.error(
@@ -88,6 +91,8 @@ export function GenerateStep({
       }
     },
   });
+
+  console.log("pdfurldata", pdfUrl);
   const [downloading, setDownloading] = useState(false);
   const [resume, setResume] = useState("");
   // state for custom prompt
@@ -135,6 +140,8 @@ export function GenerateStep({
     { label: "Projects", value: `${projects.length} projects` },
   ];
 
+  console.log("newpdfUrl", newpdfUrl);
+
   return (
     <div className="flex flex-col gap-5">
       {/* Summary card */}
@@ -166,7 +173,7 @@ export function GenerateStep({
               name="prompt"
               rows={5}
               id="prompt"
-              label="Enter Your Custom Prompt For Design ,style or Custome Changes"
+              label="Enter The Prompt"
               value={newprompt || ""}
               onChange={(v) => setNewPrompt(v)}
             />
@@ -180,8 +187,7 @@ export function GenerateStep({
           onClick={
             actionSTate === "new" ? handleGenerateResume : handleUpdateResume
           }
-          size="lg"
-          className="w-full bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-900 font-semibold rounded-2xl py-6 text-[15px] shadow-lg shadow-amber-500/20 transition-all duration-200 hover:shadow-amber-500/30 hover:-translate-y-0.5"
+          className="common-btn"
         >
           {actionSTate === "new"
             ? "Generate Resume With Ai"
@@ -202,7 +208,7 @@ export function GenerateStep({
             <span className="text-sm font-medium text-emerald-400">
               ✓ Resume generated successfully
             </span>
-            <div className="flex gap-2">
+            <div className="flex gap-2 items-center justify-between w-full">
               <Button
                 onClick={handleGenerateResume}
                 variant="outline"
@@ -211,7 +217,7 @@ export function GenerateStep({
               >
                 Regenerate
               </Button>
-              <button
+              <Button
                 onClick={async () => {
                   if (!newpdfUrl) {
                     alert("No PDF available to download.");
@@ -225,27 +231,31 @@ export function GenerateStep({
                   setDownloading(false);
                 }}
                 disabled={downloading}
-                className="bg-amber-500 hover:bg-amber-400 text-slate-900 flex items-center font-semibold rounded-xl text-xs px-4 disabled:opacity-50"
+                className="common-btn"
               >
                 {downloading ? "Downloading..." : "⬇ Download .pdf"}
-              </button>
+              </Button>
             </div>
           </div>
-          <Card className="bg-white/[0.03] border-white/[0.07] rounded-2xl overflow-hidden shadow-xl shadow-black/20">
-            <CardContent className="p-5">
-              {newpdfUrl && (
+          <div className="bg-white/[0.03] mt-2  border-white/[0.07] rounded-2xl overflow-hidden shadow-xl shadow-black/20">
+            <CardContent className="lg:p-5">
+              {updatepending || (isPending && <CustomSpinner size="20" />)}
+
+              {/* {newpdfUrl && !updatepending && !isPending && (
                 <div className="rounded-xl overflow-hidden border border-white/[0.08] bg-black/20 shadow-inner">
                   <iframe
                     src={newpdfUrl}
                     width="100%"
-                    height="800px"
                     title="Resume Preview"
+                    className="w-full h-[420px] sm:h-[550px] md:h-[650px] lg:h-[800px]"
                     style={{ border: "none", display: "block" }}
                   />
                 </div>
-              )}
+              )} */}
+
+              {newpdfUrl && <PdfPreview url={newpdfUrl} />}
             </CardContent>
-          </Card>
+          </div>
         </div>
       ) : null}
     </div>

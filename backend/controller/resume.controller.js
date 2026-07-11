@@ -21,6 +21,10 @@ export const GetResumeHistory = async (req, res) => {
       where: {
         userId: userId,
       },
+
+      orderBy: {
+        createdAt: "desc"
+      }
     });
 
     return res.status(200).send({
@@ -51,6 +55,12 @@ export const GenerateResume = async (req, res) => {
       skills,
       projects,
     };
+
+
+
+
+
+
 
     const newResume = await prisma.resume.create({
       data: { userId, content: JSON.stringify(JsonResume), title: title, prompt: customprompt },

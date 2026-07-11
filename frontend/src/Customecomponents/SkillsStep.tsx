@@ -81,13 +81,13 @@ export function SkillsStep({ skills, onChange, errors }: Props) {
                 onKeyDown={(e) => e.key === "Enter" && addSkill(cat)}
                 placeholder="Type and press Enter…"
                 name={cat}
-                className="bg-white/[0.04] border-white/10 rounded-xl text-sm text-slate-200 placeholder-white/25 focus:border-amber-500/60 focus-visible:ring-amber-500/20 h-10"
+                className="bg-white/[0.04] border-white/10 rounded-xl text-sm text-slate-200 placeholder-white/25 focus:border-amber-500/60 focus-visible:ring-amber-500/20 lg:h-10"
               />
             </div>
             <Button
               onClick={() => addSkill(cat)}
               size="sm"
-              className="bg-amber-500 hover:bg-amber-400 text-slate-900 font-semibold rounded-xl px-5 h-10 shrink-0"
+              className="bg-amber-500 hover:bg-amber-400 text-slate-900 font-semibold rounded-xl px-5 lg:h-10 shrink-0"
             >
               Add
             </Button>

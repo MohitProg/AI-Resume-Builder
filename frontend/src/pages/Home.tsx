@@ -37,7 +37,6 @@ import CustomSpinner from "@/Customecomponents/CustomSpinner";
 export default function ResumeBuilder() {
   const resumeId = useLocation().pathname.split("/")[2];
   const pathname = useLocation().pathname;
-  console.log("pathname", pathname);
 
   const { data, isLoading, isError, isSuccess } = useQuery({
     queryKey: ["resumes", resumeId],
@@ -130,7 +129,7 @@ export default function ResumeBuilder() {
   }, [steps]);
 
   useEffect(() => {
-    if (data && isSuccess) {
+    if (data && isSuccess && pathname !== "/new-resume") {
       const parsedData = JSON.parse(data.data?.content || "{}");
       setPersonal(parsedData.personal);
       setEducation(parsedData.education);
@@ -138,39 +137,55 @@ export default function ResumeBuilder() {
       setSkills(parsedData.skills);
       setProjects(parsedData.projects);
     }
-  }, [data]);
+  }, [data, isSuccess]);
 
   useEffect(() => {
     if (pathname === "/new-resume") {
+      setPersonal({
+        fullName: "",
+        email: "",
+        phone: "",
+        address: "",
+        linkedin: "",
+        website: "",
+        summary: "",
+      });
+      setEducation([]);
+      setExperience([]);
+      setSkills({});
+      setProjects([]);
+    }
+
+    if (pathname === "/new-resume" || resumeId) {
       clearSteps();
     }
-  }, [pathname]);
+  }, [pathname, resumeId]);
 
   return (
     <main
       ref={mainRef}
-      className="flex-1  grid grid-cols-3  gap-10 p-4 overflow-y-auto "
+      className="flex-1  grid grid-cols-1  lg:grid-cols-3   gap-2 lg:gap-5 p-2 lg:p-5 overflow-y-auto "
     >
       {isLoading && resumeId ? (
-        <div className="flex flex-col items-center gap-4 py-10 col-span-3 h-screen flex items-center justify-center">
-          <CustomSpinner size="9" />
+        <div className="flex flex-col items-center gap-4 py-10 col-span-3 h-screen justify-center">
+          <CustomSpinner size="20" />
           <p className="text-sm text-white/40">Loading resume data…</p>
         </div>
       ) : (
         <>
-          <form className="col-span-2 px-8 pt-10 pb-20">
+          <div className="col-span-1 lg:col-span-2  order-2 lg:order-1 px-2 pt-3 pb-5">
             {/* Page header */}
             <div className="mb-9">
-              <div className="flex items-center gap-3 mb-2">
+              <div className="flex items-center gap-3 mb-1">
                 <span className="text-2xl">{NAV_ITEMS[steps].icon}</span>
                 <h1
-                  className="text-[28px] font-normal text-slate-200 leading-tight"
+                  className="text-lg font-normal text-slate-200 leading-tight"
                   style={{ fontFamily: "'DM Serif Display', serif" }}
                 >
                   {NAV_ITEMS[steps].label}
                 </h1>
               </div>
-              <p className="text-sm text-white/35 pl-10">
+              <p className="text-xs text-white/35 pl-10">
                 {
                   [
                     "Tell us about yourself — this goes at the top of your resume.",
@@ -262,12 +277,12 @@ export default function ResumeBuilder() {
                 </Button>
               )}
             </div>
-          </form>
+          </div>
 
-          <div className="col-span-1 py-10">
-            <div className="px-7 mb-6">
+          <div className="col-span-1 order-1 lg:order-2 ">
+            <div className="px-7 mb-3 lg:mt-5">
               <div className="flex justify-between mb-2">
-                <span className="text-[10px] uppercase tracking-widest text-white/30">
+                <span className="text-[8px] uppercase tracking-widest text-white/30">
                   Progress
                 </span>
                 <span className="text-[10px] font-medium text-amber-400">
@@ -276,13 +291,13 @@ export default function ResumeBuilder() {
               </div>
               <Progress
                 value={progress}
-                className="h-[3px] bg-white/[0.07] [&>div]:bg-gradient-to-r [&>div]:from-amber-500 [&>div]:to-amber-300"
+                className="h-[2px] bg-white/[0.07] [&>div]:bg-linear-to-r [&>div]:from-amber-500 [&>div]:to-amber-300"
               />
             </div>
 
-            <Separator className="bg-white/[0.06] mb-3 mx-0" />
+            <Separator className="bg-white/[0.06] mt-6  mx-0" />
 
-            <nav className="flex-1 px-3.5 flex flex-col gap-0.5 overflow-y-auto">
+            <nav className="flex-1 px-2 hidden sm:flex  flex-col gap-0.5 overflow-y-auto">
               {NAV_ITEMS.map((item) => {
                 const active = steps === item.id;
                 const done = steps > item.id;
@@ -335,7 +350,7 @@ export default function ResumeBuilder() {
       )}
 
       {isError && (
-        <div className="flex flex-col items-center gap-4 py-10 col-span-3 h-screen flex items-center justify-center">
+        <div className="flex flex-col items-center gap-4 py-10 col-span-3 h-screen  justify-center">
           <p className="text-sm text-red-400/80">Failed to load resume data.</p>
         </div>
       )}

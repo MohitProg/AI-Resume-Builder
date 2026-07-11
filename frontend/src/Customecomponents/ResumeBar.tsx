@@ -60,18 +60,20 @@ export function ResumeBar({ resume }: { resume: ResumeHistory }) {
   const Name = JSON.parse(resume.content).personal?.fullName || "N/A";
 
   return (
-    <div className="group grid grid-cols-[1fr_auto_auto] gap-4 items-center bg-[#1a1a1e] border border-white/[0.07] rounded-xl px-4 py-3.5 hover:border-white/[0.13] hover:bg-[#1e1e23] transition-all duration-150">
+    <div className="group grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_auto_auto] gap-x-3 sm:gap-x-4 gap-y-2 items-center bg-[#1a1a1e] border border-white/[0.07] rounded-xl px-3 sm:px-4 py-3 sm:py-3.5 hover:border-white/[0.13] hover:bg-[#1e1e23] transition-all duration-150">
       {/* Left — icon + text */}
-      <div className="flex items-center gap-3 min-w-0">
-        <div className="w-8 h-8 rounded-lg bg-amber-400/10 flex items-center justify-center flex-shrink-0">
-          <FileText size={15} className="text-amber-400/70" />
+      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 col-span-1">
+        <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-amber-400/10 flex items-center justify-center flex-shrink-0">
+          <FileText size={14} className="text-amber-400/70 sm:hidden" />
+          <FileText size={15} className="text-amber-400/70 hidden sm:block" />
         </div>
         <div className="min-w-0">
           <p className="text-white text-sm font-medium truncate leading-snug">
             {resume.title}
           </p>
-          <p className="text-white/30 text-xs mt-0.5">
-            {email} · {moment(resume.updatedAt).format("LLL")}
+          <p className="text-white/30 text-[11px] sm:text-xs mt-0.5 truncate">
+            <span className="hidden sm:inline">{email} · </span>
+            {moment(resume.updatedAt).format("LLL")}
           </p>
         </div>
       </div>
@@ -79,16 +81,13 @@ export function ResumeBar({ resume }: { resume: ResumeHistory }) {
       {/* Status badge */}
       <Badge
         variant="outline"
-        className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-lg border w-24 justify-center ${status.className}`}
+        className={`text-[9px] sm:text-[10px] font-semibold px-2 sm:px-2.5 py-0.5 rounded-lg border w-auto sm:w-24 justify-center order-3 sm:order-none col-span-2 sm:col-span-1 justify-self-start sm:justify-self-auto ${status.className}`}
       >
         {status.label}
       </Badge>
 
       {/* Actions */}
-      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
-        {/* <button className="w-7 h-7 rounded-lg flex items-center justify-center text-white/30 hover:text-amber-400 hover:bg-amber-400/[0.08] transition-all">
-          <Pencil size={13} />
-        </button> */}
+      <div className="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-150 col-start-2 sm:col-start-auto row-start-1 sm:row-start-auto justify-self-end">
         <Link
           to={`/resumes/${resume.id}`}
           className="w-7 h-7 rounded-lg flex items-center justify-center text-white/30 hover:text-white/70 hover:bg-white/[0.06] transition-all"

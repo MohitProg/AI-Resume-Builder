@@ -136,11 +136,11 @@
 }
 
 @layer component {
-  .common-btn {
-    @apply bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-900 font-semibold rounded-xl px-7 py-5 text-sm shadow-lg shadow-amber-500/20 hover:shadow-amber-500/30 hover:-translate-y-px transition-all duration-150;
+.common-btn {
+    @apply bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-900 font-semibold rounded-lg sm:rounded-xl px-4 sm:px-6 lg:px-7 py-2.5 sm:py-4 lg:py-4.5 text-xs sm:text-sm shadow-lg shadow-amber-500/20 hover:shadow-amber-500/30 hover:-translate-y-px transition-all duration-150;
   }
 
   .secondary-btn {
-    @apply border-white/10 bg-transparent text-white/45 hover:bg-white/[0.04] hover:text-white/70 rounded-xl px-6 py-5 text-sm;
+    @apply border-white/10 bg-transparent text-white/45 hover:bg-white/[0.04] hover:text-white/70 rounded-lg sm:rounded-xl px-4 sm:px-5 lg:px-6 py-2.5 sm:py-4 lg:py-5 text-xs sm:text-sm;
   }
 }
