@@ -5,12 +5,9 @@ import {
   LogoutUser,
   AccountValidator,
 } from "../controller/user.controller.js";
-import { AuthenticateUser } from "../middleware/Auth.middleware.js";
+import { AuthenticateUser } from "../middleware/authmiddleware.js";
 const router = express.Router();
 
-// Example route for user registration
-
-// router.use(AuthenticateUser);
 
 router.post("/signup", SignUpUser);
 // Example route for user login

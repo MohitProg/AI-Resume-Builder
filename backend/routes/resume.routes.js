@@ -6,7 +6,7 @@ import {
   GetResumeHistory,
   UpdateResume,
 } from "../controller/resume.controller.js";
-import { AuthenticateUser } from "../middleware/Auth.middleware.js";
+import { AuthenticateUser } from "../middleware/authmiddleware.js";
 const router = express.Router();
 
 router.use(AuthenticateUser);
