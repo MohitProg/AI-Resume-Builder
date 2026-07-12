@@ -2,7 +2,7 @@ import type { ResumeData } from "@/types/interface";
 import axios from "axios";
 
 const createApi = axios.create({
-  baseURL: "http://localhost:8000/api/resume",
+  baseURL: "https://ai-resume-builder-1-w7zl.onrender.com/api/resume",
   withCredentials: true,
 });
 
