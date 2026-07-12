@@ -8,7 +8,7 @@ import cors from "cors";
 import { GeminiClient } from "./utils/AI.Model/Gemini.js";
 
 const corsOptions = {
-  origin: ["http://localhost:5173", "https://ai-resume-builder-git-main-mohitprogs-projects.vercel.app"],
+  origin: ["http://localhost:5173", "https://ai-resume-builder-git-main-mohitprogs-projects.vercel.app","https://ai-resume-builder-omega-ochre.vercel.app"],
   credentials: true,
 };
 
