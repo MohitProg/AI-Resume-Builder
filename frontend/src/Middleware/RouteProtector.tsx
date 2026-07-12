@@ -1,6 +1,7 @@
 import { Outlet, Navigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ValidateAccount } from "@/api/auth";
+import CustomSpinner from "@/Customecomponents/CustomSpinner";
 
 const RouteProtector = () => {
   const { data, isLoading, isError } = useQuery({
@@ -10,7 +11,10 @@ const RouteProtector = () => {
   });
 
   if (isLoading) {
-    return <div>Loading...</div>;
+    return <div className="h-screen w-screen flex flex-col gap-2 items-center justify-center" >
+      <CustomSpinner size="20"/>
+      <span className="text-gray-500 text-xs lg:text-sm">Please Wait... </span>
+    </div>;
   }
 
   if (isError || data?.success === false) {
