@@ -14,7 +14,7 @@ export const GeminiClient = async (prompt) => {
     return result.response.text(); // ✅ also add .text() here
   } catch (error) {
     console.error("Error generating text with Gemini:", error);
-    throw new Error("Failed to generate text with Gemini");
+    throw new Error("Failed to generate Resume with Gemini Due To High Demand");
   }
 };
 
