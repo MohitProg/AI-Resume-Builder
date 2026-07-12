@@ -45,8 +45,8 @@ const SideMenu = () => {
       <SidebarHeader className="lg:px-7 pb-4 lg:pb-8 pt-6 bg-mainbg">
         <div className="flex items-center gap-3 mb-1.5">
           <div
-            className="w-8 h-8 rounded-[10px] flex items-center justify-center text-base shrink-0 shadow-[0_2px_12px_-2px_rgba(201,169,110,0.5)]"
-            style={{ background: "linear-gradient(135deg,#ecc906,#e8c98a)" }}
+            className="w-8 h-8 rounded-[10px] flex items-center justify-center bg-amber-400  text-black shrink-0 shadow-[0_2px_12px_-2px_rgba(201,169,110,0.5)]"
+      
           >
             ✦
           </div>
@@ -137,6 +137,9 @@ const SideMenu = () => {
               Resume History
             </span>
           </Link>
+
+
+          
         </SidebarMenu>
       </SidebarContent>
 

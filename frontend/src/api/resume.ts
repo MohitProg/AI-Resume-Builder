@@ -2,14 +2,12 @@ import type { ResumeData } from "@/types/interface";
 import axios from "axios";
 
 const createApi = axios.create({
-  baseURL: "https://ai-resume-builder-1-w7zl.onrender.com/api/resume",
+  baseURL: "http://localhost:8000/api/resume",
   withCredentials: true,
 });
 
 export const GenerateResume = async (data: ResumeData) => {
-  const response = await createApi.post("/create", data, {
-    responseType: "arraybuffer",
-  });
+  const response = await createApi.post("/create", data);
   return response?.data;
 };
 
@@ -23,18 +21,12 @@ export const DeleteResume = async (id: string) => {
   return response?.data;
 };
 
-
-
 export const GetResumeById = async (id: string) => {
   const response = await createApi.get(`/${id}`);
   return response?.data;
-}
+};
 
-
-
-export const UpdateResume = async ( data: ResumeData) => {
-  const response = await createApi.put(`/${data?.id}`, data, {
-    responseType: "arraybuffer",
-  });
+export const UpdateResume = async (data: ResumeData) => {
+  const response = await createApi.put(`/${data?.id}`, data);
   return response?.data;
-}
+};
