@@ -107,10 +107,10 @@ export const GenerateResume = async (req, res) => {
 
 
   } catch (error) {
-    console.error("Error creating resume:", error);
+    console.error("Error creating resume:", error.message);
     return res
       .status(500)
-      .json({ success: false, message: "Internal server error" });
+      .json({ success: false, message: error.message });
   }
 };
 
@@ -218,7 +218,7 @@ export const UpdateResume = async (req, res) => {
     console.error("Error updating resume:", error);
     return res
       .status(500)
-      .json({ success: false, message: "Internal server error" });
+      .json({ success: false, message: error.message });
   }
 };
 
