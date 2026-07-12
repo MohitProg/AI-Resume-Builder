@@ -1,4 +1,4 @@
-import puppeteer from "puppeteer";
+
 import { GeminiClient } from "../utils/AI.Model/Gemini.js";
 import prisma from "../lib/prisma.js";
 import { deletePdf, updatePdf, uploadPdf } from "../helper/CloudinaryPdf.js";
@@ -187,9 +187,16 @@ export const UpdateResume = async (req, res) => {
 
 
 
-    const publicId = extractPublicId(newResume?.resumePdf);
-    console.log("publicIddatacheck", publicId)
-    const uploadedPdf = await updatePdf(pdfBuffer, publicId);
+
+    let uploadedPdf = null;
+    if (newResume.resumePdf) {
+
+      const publicId = extractPublicId(newResume?.resumePdf);
+      console.log("publicIddatacheck", publicId)
+      uploadedPdf = await updatePdf(pdfBuffer, publicId);
+    } else {
+      uploadedPdf = await uploadPdf(pdfBuffer);
+    }
 
 
     await prisma.resume.update({
@@ -197,7 +204,7 @@ export const UpdateResume = async (req, res) => {
         id: newResume?.id,
       },
       data: {
-        resumePdf: uploadedPdf?.secure_url,
+        resumePdf: uploadedPdf ? uploadedPdf.secure_url : "",
         status: "COMPLETED",
       },
     });
