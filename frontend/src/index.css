@@ -49,98 +49,114 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --background: #14110e;
+  --foreground: #f9f6f0;
+  --card: #1c1813;
+  --card-foreground: #f9f6f0;
+  --popover: #1f1914;
+  --popover-foreground: #f9f6f0;
+  --primary: #f59e0b;
+  --primary-foreground: #14110e;
+  --secondary: #261f18;
+  --secondary-foreground: #f9f6f0;
+  --muted: #261f18;
+  --muted-foreground: #a3907f;
+  --accent: #2c241c;
+  --accent-foreground: #fbbf24;
+  --destructive: #ef4444;
+  --destructive-foreground: #f9f6f0;
+  --border: rgba(217, 163, 67, 0.14);
+  --input: rgba(255, 255, 255, 0.08);
+  --ring: #f59e0b;
+  --chart-1: #f59e0b;
+  --chart-2: #d97706;
+  --chart-3: #b45309;
+  --chart-4: #78350f;
+  --chart-5: #451a03;
+  --radius: 0.75rem;
+  --sidebar: #120f0d;
+  --sidebar-foreground: #f9f6f0;
+  --sidebar-primary: #f59e0b;
+  --sidebar-primary-foreground: #14110e;
+  --sidebar-accent: #201a14;
+  --sidebar-accent-foreground: #fbbf24;
+  --sidebar-border: rgba(217, 163, 67, 0.12);
+  --sidebar-ring: #f59e0b;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #14110e;
+  --foreground: #f9f6f0;
+  --card: #1c1813;
+  --card-foreground: #f9f6f0;
+  --popover: #1f1914;
+  --popover-foreground: #f9f6f0;
+  --primary: #f59e0b;
+  --primary-foreground: #14110e;
+  --secondary: #261f18;
+  --secondary-foreground: #f9f6f0;
+  --muted: #261f18;
+  --muted-foreground: #a3907f;
+  --accent: #2c241c;
+  --accent-foreground: #fbbf24;
+  --destructive: #ef4444;
+  --destructive-foreground: #f9f6f0;
+  --border: rgba(217, 163, 67, 0.14);
+  --input: rgba(255, 255, 255, 0.08);
+  --ring: #f59e0b;
+  --chart-1: #f59e0b;
+  --chart-2: #d97706;
+  --chart-3: #b45309;
+  --chart-4: #78350f;
+  --chart-5: #451a03;
+  --sidebar: #120f0d;
+  --sidebar-foreground: #f9f6f0;
+  --sidebar-primary: #f59e0b;
+  --sidebar-primary-foreground: #14110e;
+  --sidebar-accent: #201a14;
+  --sidebar-accent-foreground: #fbbf24;
+  --sidebar-border: rgba(217, 163, 67, 0.12);
+  --sidebar-ring: #f59e0b;
 }
 
 @theme {
-  --color-mainbg: #0f1117;
-  --color-foreground: #090c12;
-  --color-maintext: #e2e8f0;
-  --color-secondarytext: #94a3b8;
+  --color-mainbg: #14110e;
+  --color-cardbg: #1c1813;
+  --color-cardbg-hover: #241e18;
+  --color-surface-raised: #2a221a;
+  --color-foreground: #f9f6f0;
+  --color-maintext: #f9f6f0;
+  --color-secondarytext: #b8a796;
+  --color-mutedtext: #786a5b;
+  --color-warmborder: rgba(217, 163, 67, 0.14);
+  --color-warmborder-strong: rgba(217, 163, 67, 0.3);
 }
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-mainbg text-foreground;
+    @apply bg-mainbg text-foreground antialiased selection:bg-amber-500/20 selection:text-amber-200;
+    background-color: #14110e;
+    color: #f9f6f0;
   }
   html {
     @apply font-sans;
+    background-color: #14110e;
   }
 }
 
 @layer component {
-.common-btn {
-    @apply bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-900 font-semibold rounded-lg sm:rounded-xl px-4 sm:px-6 lg:px-7 py-2.5 sm:py-4 lg:py-4.5 text-xs sm:text-sm shadow-lg shadow-amber-500/20 hover:shadow-amber-500/30 hover:-translate-y-px transition-all duration-150;
+  .common-btn {
+    @apply bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-stone-950 font-semibold rounded-lg sm:rounded-xl px-4 sm:px-6 py-2.5 sm:py-3.5 text-xs sm:text-sm transition-colors duration-150 shadow-sm cursor-pointer inline-flex items-center justify-center gap-2;
   }
 
   .secondary-btn {
-    @apply border-white/10 bg-transparent text-white/45 hover:bg-white/[0.04] hover:text-white/70 rounded-lg sm:rounded-xl px-4 sm:px-5 lg:px-6 py-2.5 sm:py-4 lg:py-5 text-xs sm:text-sm;
+    @apply border border-stone-700/70 bg-stone-900/60 text-stone-200 hover:bg-stone-800/80 hover:text-amber-300 hover:border-amber-500/30 rounded-lg sm:rounded-xl px-4 sm:px-5 py-2.5 sm:py-3.5 text-xs sm:text-sm transition-colors duration-150 cursor-pointer inline-flex items-center justify-center gap-2;
+  }
+
+  .subtle-badge {
+    @apply bg-amber-500/10 border border-amber-500/25 text-amber-300 rounded-lg px-2.5 py-1 text-xs font-medium inline-flex items-center gap-1.5;
   }
 }

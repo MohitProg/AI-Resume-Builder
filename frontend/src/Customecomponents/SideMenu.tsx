@@ -1,7 +1,16 @@
+import React, { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { History, Plug2, Plus } from "lucide-react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import {
+  FileText,
+  History,
+  LayoutTemplate,
+  LogOut,
+  Plus,
+  Upload,
+  Sparkles,
+} from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
 import { LogoutData } from "@/api/auth";
 import { toast } from "react-hot-toast";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -9,25 +18,24 @@ import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
-  SidebarGroup,
   SidebarHeader,
   SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { ResumeImportModal } from "./importer/ResumeImportModal";
+import type { ExtractedResumeData } from "./importer/resumeParser";
 
 const SideMenu = () => {
   const pathname = useLocation().pathname;
   const { isMobile, setOpenMobile } = useSidebar();
-  const nevigate = useNavigate();
-  const { mutate, isPending, error } = useMutation({
+  const navigate = useNavigate();
+  const [importModalOpen, setImportModalOpen] = useState(false);
+
+  const { mutate, isPending } = useMutation({
     mutationFn: LogoutData,
     onSuccess: (data) => {
-      console.log(data);
-
       if (data?.success) {
-        nevigate("/login");
+        navigate("/login");
         toast.success(data?.message || "Logout successful");
       }
     },
@@ -39,121 +47,190 @@ const SideMenu = () => {
     }
   };
 
+  const handleImportResume = (extracted: ExtractedResumeData) => {
+    // Store imported data in sessionStorage for Home component to pick up
+    sessionStorage.setItem("imported_resume_data", JSON.stringify(extracted));
+    window.dispatchEvent(new CustomEvent("resume-imported", { detail: extracted }));
+    navigate("/new-resume");
+    if (isMobile) setOpenMobile(false);
+    toast.success("Resume data loaded into builder!");
+  };
+
   return (
-    <Sidebar className="bg-mainbg text-slate-100  border-none border-gray-50/5">
-      {/* Logo */}
-      <SidebarHeader className="lg:px-7 pb-4 lg:pb-8 pt-6 bg-mainbg">
-        <div className="flex items-center gap-3 mb-1.5">
-          <div
-            className="w-8 h-8 rounded-[10px] flex items-center justify-center bg-amber-400  text-black shrink-0 shadow-[0_2px_12px_-2px_rgba(201,169,110,0.5)]"
-      
-          >
-            ✦
-          </div>
-          <span
-            className="text-[15px] font-semibold text-slate-200 tracking-tight"
-            style={{ fontFamily: "'DM Serif Display', serif" }}
-          >
-            ResumeAI
-          </span>
-        </div>
-        <p className="text-[11px] text-white/25 leading-relaxed pl-11">
-          Build a professional resume in minutes
-        </p>
-      </SidebarHeader>
-
-      <SidebarContent className="px-3 bg-mainbg flex-1">
-        <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-white/20 px-3.5 mb-2.5">
-          Workspace
-        </p>
-
-        <SidebarMenu className="space-y-1.5">
+    <>
+      <Sidebar className="bg-[#120f0d] text-stone-200 border-r border-[#261f18]">
+        {/* Brand Header */}
+        <SidebarHeader className="px-5 py-6 bg-[#120f0d] border-b border-[#201a14]">
           <Link
-            onClick={handleNavClick}
-            to="/new-resume"
-            className={cn(
-              "group relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl w-full text-left transition-all duration-150",
-              pathname === "/new-resume"
-                ? "bg-amber-500/10 border border-amber-500/20"
-                : "border border-transparent hover:bg-amber-500/5 hover:border-amber-500/10",
-            )}
-          >
-            {pathname === "/new-resume" && (
-              <span className="absolute left-0 top-1/2 -translate-y-1/2 h-4 w-[3px] rounded-full bg-amber-400" />
-            )}
-            <div
-              className={cn(
-                "w-5 h-5 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors",
-                pathname === "/new-resume"
-                  ? "bg-amber-400/15"
-                  : "bg-amber-400/10 group-hover:bg-amber-400/15",
-              )}
-            >
-              <Plus size={13} className="text-amber-400/80" />
-            </div>
-            <span
-              className={cn(
-                "text-[13px] font-medium transition-colors",
-                pathname === "/new-resume"
-                  ? "text-amber-300"
-                  : "text-amber-400/70 group-hover:text-amber-300",
-              )}
-            >
-              New Resume
-            </span>
-          </Link>
-
-          <Link
-            onClick={handleNavClick}
             to="/"
-            className={cn(
-              "group relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl w-full text-left transition-all duration-150",
-              pathname === "/"
-                ? "bg-amber-500/10 border border-amber-500/20"
-                : "border border-transparent hover:bg-amber-500/5 hover:border-amber-500/10",
-            )}
+            onClick={handleNavClick}
+            className="flex items-center gap-2.5 group"
           >
-            {pathname === "/" && (
-              <span className="absolute left-0 top-1/2 -translate-y-1/2 h-4 w-[3px] rounded-full bg-amber-400" />
-            )}
-            <div
-              className={cn(
-                "w-5 h-5 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors",
-                pathname === "/"
-                  ? "bg-amber-400/15"
-                  : "bg-amber-400/10 group-hover:bg-amber-400/15",
-              )}
-            >
-              <History size={13} className="text-amber-400/80" />
+            <div className="w-8 h-8 rounded-xl bg-amber-500 text-stone-950 font-bold flex items-center justify-center text-sm shadow-md shadow-amber-500/20 group-hover:bg-amber-400 transition-colors">
+              ✦
             </div>
-            <span
-              className={cn(
-                "text-[13px] font-medium transition-colors",
-                pathname === "/"
-                  ? "text-amber-300"
-                  : "text-amber-400/70 group-hover:text-amber-300",
-              )}
-            >
-              Resume History
-            </span>
+            <div>
+              <span className="text-base font-bold text-stone-100 tracking-tight block">
+                ResumeAI
+              </span>
+              <span className="text-[10px] text-amber-400/80 font-medium block">
+                Professional ATS Builder
+              </span>
+            </div>
           </Link>
+        </SidebarHeader>
 
+        {/* Workspace Menu */}
+        <SidebarContent className="px-3 py-4 bg-[#120f0d] flex-1 space-y-4">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-stone-500 px-3 mb-2">
+              Workspace
+            </p>
 
-          
-        </SidebarMenu>
-      </SidebarContent>
+            <SidebarMenu className="space-y-1">
+              {/* Dashboard / History */}
+              <Link
+                onClick={handleNavClick}
+                to="/"
+                className={cn(
+                  "group relative flex items-center gap-3 px-3 py-2.5 rounded-xl w-full text-left transition-all text-xs font-medium",
+                  pathname === "/"
+                    ? "bg-[#241e17] text-amber-300 border border-amber-500/30 font-semibold"
+                    : "text-stone-300 hover:bg-[#1a1510] hover:text-stone-100 border border-transparent",
+                )}
+              >
+                {pathname === "/" && (
+                  <span className="absolute left-0 top-1/2 -translate-y-1/2 h-4 w-[3px] rounded-full bg-amber-400" />
+                )}
+                <div
+                  className={cn(
+                    "w-6 h-6 rounded-lg flex items-center justify-center transition-colors",
+                    pathname === "/"
+                      ? "bg-amber-500/20 text-amber-400"
+                      : "bg-[#1c1813] text-stone-400 group-hover:text-amber-400 group-hover:bg-amber-500/10",
+                  )}
+                >
+                  <History size={13} />
+                </div>
+                <span>Dashboard & Resumes</span>
+              </Link>
 
-      {/* Footer */}
-      <SidebarFooter className="px-5 pt-5 pb-5 border-t border-white/[0.05] bg-mainbg space-y-4">
-        <p className="text-[10px] text-white/20 leading-relaxed px-2">
-          Your data stays in your browser until you generate.
-        </p>
+              {/* New Resume */}
+              <Link
+                onClick={handleNavClick}
+                to="/new-resume"
+                className={cn(
+                  "group relative flex items-center gap-3 px-3 py-2.5 rounded-xl w-full text-left transition-all text-xs font-medium",
+                  pathname === "/new-resume"
+                    ? "bg-[#241e17] text-amber-300 border border-amber-500/30 font-semibold"
+                    : "text-stone-300 hover:bg-[#1a1510] hover:text-stone-100 border border-transparent",
+                )}
+              >
+                {pathname === "/new-resume" && (
+                  <span className="absolute left-0 top-1/2 -translate-y-1/2 h-4 w-[3px] rounded-full bg-amber-400" />
+                )}
+                <div
+                  className={cn(
+                    "w-6 h-6 rounded-lg flex items-center justify-center transition-colors",
+                    pathname === "/new-resume"
+                      ? "bg-amber-500/20 text-amber-400"
+                      : "bg-[#1c1813] text-stone-400 group-hover:text-amber-400 group-hover:bg-amber-500/10",
+                  )}
+                >
+                  <Plus size={13} />
+                </div>
+                <span>Create New Resume</span>
+              </Link>
 
-        <Button onClick={() => mutate()} className={"common-btn"}>
-          Logout <Plug2 size={14} />
-        </Button>
-      </SidebarFooter>
-    </Sidebar>
+              {/* Browse Templates */}
+              <Link
+                onClick={handleNavClick}
+                to="/templates"
+                className={cn(
+                  "group relative flex items-center gap-3 px-3 py-2.5 rounded-xl w-full text-left transition-all text-xs font-medium",
+                  pathname === "/templates"
+                    ? "bg-[#241e17] text-amber-300 border border-amber-500/30 font-semibold"
+                    : "text-stone-300 hover:bg-[#1a1510] hover:text-stone-100 border border-transparent",
+                )}
+              >
+                {pathname === "/templates" && (
+                  <span className="absolute left-0 top-1/2 -translate-y-1/2 h-4 w-[3px] rounded-full bg-amber-400" />
+                )}
+                <div
+                  className={cn(
+                    "w-6 h-6 rounded-lg flex items-center justify-center transition-colors",
+                    pathname === "/templates"
+                      ? "bg-amber-500/20 text-amber-400"
+                      : "bg-[#1c1813] text-stone-400 group-hover:text-amber-400 group-hover:bg-amber-500/10",
+                  )}
+                >
+                  <LayoutTemplate size={13} />
+                </div>
+                <div className="flex items-center justify-between flex-1">
+                  <span>Browse Templates</span>
+                  <span className="text-[9px] bg-amber-500/15 text-amber-400 px-1.5 py-0.2 rounded font-semibold">
+                    6 ATS
+                  </span>
+                </div>
+              </Link>
+            </SidebarMenu>
+          </div>
+
+          {/* Quick Actions */}
+          <div className="pt-2 border-t border-[#201a14]">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-stone-500 px-3 mb-2">
+              Import & Tools
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setImportModalOpen(true);
+                if (isMobile) setOpenMobile(false);
+              }}
+              className="group flex items-center gap-3 px-3 py-2.5 rounded-xl w-full text-left text-xs font-medium text-stone-300 hover:text-amber-300 hover:bg-[#1a1510] border border-[#2e261f] transition-all"
+            >
+              <div className="w-6 h-6 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0">
+                <Upload size={12} />
+              </div>
+              <div className="flex-1">
+                <span className="block text-xs font-medium">Import Existing Resume</span>
+                <span className="block text-[10px] text-stone-500">PDF, JSON or Text</span>
+              </div>
+            </button>
+          </div>
+        </SidebarContent>
+
+        {/* Footer */}
+        <SidebarFooter className="p-4 border-t border-[#201a14] bg-[#120f0d] space-y-3">
+          <div className="px-2 py-1.5 rounded-lg bg-[#1a1510] border border-[#2a221a]">
+            <div className="flex items-center gap-1.5 text-[11px] text-amber-400/90 font-medium mb-0.5">
+              <Sparkles size={11} /> ATS Ready Engine
+            </div>
+            <p className="text-[10px] text-stone-500 leading-tight">
+              Gemini AI models & compliant PDF generation
+            </p>
+          </div>
+
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isPending}
+            onClick={() => mutate()}
+            className="w-full justify-center gap-2 text-xs py-2 h-9 bg-transparent border-stone-800 text-stone-400 hover:text-stone-100 hover:bg-[#201a14] rounded-xl"
+          >
+            <LogOut size={13} />
+            {isPending ? "Logging out..." : "Log Out"}
+          </Button>
+        </SidebarFooter>
+      </Sidebar>
+
+      {/* Global Import Modal */}
+      <ResumeImportModal
+        isOpen={importModalOpen}
+        onClose={() => setImportModalOpen(false)}
+        onImport={handleImportResume}
+      />
+    </>
   );
 };
 

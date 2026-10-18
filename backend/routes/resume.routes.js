@@ -5,9 +5,12 @@ import {
   GetResumeById,
   GetResumeHistory,
   UpdateResume,
+  ParseResumeText,
 } from "../controller/resume.controller.js";
 import { AuthenticateUser } from "../middleware/authmiddleware.js";
 const router = express.Router();
+
+router.post("/parse-text", ParseResumeText);
 
 router.use(AuthenticateUser);
 // Example route for resume management

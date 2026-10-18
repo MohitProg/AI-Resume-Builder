@@ -2,9 +2,11 @@ import jwt from "jsonwebtoken";
 
 export const AuthenticateUser = (req, res, next) => {
   try {
-    const token = req.cookies?.token;
-
-    // console.log("Token from cookies:", token);
+    const token =
+      req.cookies?.token ||
+      (req.headers.authorization?.startsWith("Bearer ")
+        ? req.headers.authorization.split(" ")[1]
+        : null);
 
     if (!token) {
       return res.status(401).json({
@@ -36,4 +38,25 @@ export const AuthenticateUser = (req, res, next) => {
       message: "Invalid or expired token",
     });
   }
+};
+
+export const OptionalAuthenticateUser = (req, res, next) => {
+  try {
+    const token =
+      req.cookies?.token ||
+      (req.headers.authorization?.startsWith("Bearer ")
+        ? req.headers.authorization.split(" ")[1]
+        : null);
+
+    if (token && process.env.JWT_SECRET) {
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      req.user = {
+        id: decoded.userId,
+        email: decoded.email,
+      };
+    }
+  } catch (err) {
+    // Ignore invalid token for optional auth
+  }
+  next();
 };

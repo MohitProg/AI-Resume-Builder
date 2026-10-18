@@ -89,11 +89,11 @@ export function ExperienceStep({ items, onChange }: Props) {
                   id={`cur${e.id}`}
                   checked={e.current}
                   onCheckedChange={(v) => s(e.id, "current")(!!v)}
-                  className="border-white/20 data-[state=checked]:bg-amber-500 data-[state=checked]:border-amber-500"
+                  className="border-[#44362a] data-[state=checked]:bg-amber-500 data-[state=checked]:border-amber-500 text-stone-950"
                 />
                 <Label
                   htmlFor={`cur${e.id}`}
-                  className="text-xs text-white/40 cursor-pointer"
+                  className="text-xs text-stone-400 cursor-pointer select-none"
                 >
                   Currently working here
                 </Label>
@@ -113,8 +113,8 @@ export function ExperienceStep({ items, onChange }: Props) {
         </SectionCard>
       ))}
       {items.length === 0 && (
-        <p className="text-center text-xs text-white/25 py-2">
-          Fresher? That's totally fine — skip this or add internships.
+        <p className="text-center text-xs text-stone-500 py-2">
+          Fresher? That's totally fine — skip this or add academic internships.
         </p>
       )}
       <AddBtn onClick={add} label="Add Experience" />

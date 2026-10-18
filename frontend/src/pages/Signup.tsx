@@ -75,109 +75,96 @@ export const Signup = () => {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#0d1117] p-3 sm:p-4 text-slate-100 font-sans">
-      <Card className="w-full max-w-sm sm:max-w-md border-slate-800 bg-[#161b22] text-slate-100 shadow-xl">
-        <CardHeader className="space-y-1 text-center px-4 sm:px-6">
-          <div className="mx-auto mb-3 flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500">
-            <UserPlus className="h-5 w-5 sm:h-6 sm:w-6" />
+    <div className="flex min-h-screen items-center justify-center bg-[#14110e] p-4 text-[#f9f6f0] font-sans relative">
+      <div className="w-full max-w-sm sm:max-w-md bg-[#1c1813] border border-[#2e261f] rounded-2xl shadow-2xl p-6 sm:p-8 space-y-6">
+        <div className="text-center space-y-1.5">
+          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400">
+            <UserPlus className="h-5 w-5" />
           </div>
-          <CardTitle className="text-xl sm:text-2xl font-bold tracking-tight">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-stone-100">
             Create an Account
-          </CardTitle>
-          <CardDescription className="text-sm text-slate-400">
-            Get started with ResumeAI and build your resume in minutes
-          </CardDescription>
-        </CardHeader>
-        <form onSubmit={handleSubmit}>
-          <CardContent className="space-y-4 px-4 sm:px-6">
-            <div className="space-y-2">
-              <Label
-                htmlFor="fullName"
-                className="text-sm font-medium text-slate-300"
-              >
-                Full Name
-              </Label>
-              <div className="relative">
-                <User className="absolute left-3 top-3 h-4 w-4 text-slate-500" />
-                <Input
-                  id="fullName"
-                  type="text"
-                  name="name"
-                  placeholder="John Doe"
-                  value={formdata?.name}
-                  onChange={handleChange}
-                  className="border-slate-800 bg-[#0d1117] pl-10 py-4 sm:py-5 text-sm sm:text-base text-slate-100 placeholder:text-slate-600 focus-visible:ring-amber-500 focus-visible:ring-1"
-                />
+          </h1>
+          <p className="text-xs text-stone-400">
+            Start building your ATS-optimized resume with AI today
+          </p>
+        </div>
 
-                {errors?.name && <CustomErrorMessage message={errors.name} />}
-              </div>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="fullName" className="text-xs font-medium text-stone-300">
+              Full Name
+            </Label>
+            <div className="relative">
+              <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-500" />
+              <Input
+                id="fullName"
+                type="text"
+                name="name"
+                placeholder="Alex Morgan"
+                value={formdata?.name}
+                onChange={handleChange}
+                className="border-[#332920] bg-[#15120e] pl-10 py-2.5 h-11 text-xs sm:text-sm text-stone-100 placeholder:text-stone-600 focus-visible:ring-amber-500/30 focus-visible:border-amber-500 rounded-xl"
+              />
             </div>
-            <div className="space-y-2">
-              <Label
-                htmlFor="email"
-                className="text-sm font-medium text-slate-300"
-              >
-                Email Address
-              </Label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-3 h-4 w-4 text-slate-500" />
-                <Input
-                  id="email"
-                  name="email"
-                  placeholder="name@example.com"
-                  value={formdata?.email}
-                  onChange={handleChange}
-                  className="border-slate-800 bg-[#0d1117] pl-10 py-4 sm:py-5 text-sm sm:text-base text-slate-100 placeholder:text-slate-600 focus-visible:ring-amber-500 focus-visible:ring-1"
-                />
+            {errors?.name && <CustomErrorMessage message={errors.name} />}
+          </div>
 
-                {errors?.email && <CustomErrorMessage message={errors.email} />}
-              </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="email" className="text-xs font-medium text-stone-300">
+              Email Address
+            </Label>
+            <div className="relative">
+              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-500" />
+              <Input
+                id="email"
+                name="email"
+                placeholder="name@example.com"
+                value={formdata?.email}
+                onChange={handleChange}
+                className="border-[#332920] bg-[#15120e] pl-10 py-2.5 h-11 text-xs sm:text-sm text-stone-100 placeholder:text-stone-600 focus-visible:ring-amber-500/30 focus-visible:border-amber-500 rounded-xl"
+              />
             </div>
-            <div className="space-y-2">
-              <Label
-                htmlFor="password"
-                className="text-sm font-medium text-slate-300"
-              >
-                Password
-              </Label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-3 h-4 w-4 text-slate-500" />
-                <Input
-                  id="password"
-                  type="password"
-                  name="password"
-                  placeholder="••••••••"
-                  value={formdata?.password}
-                  onChange={handleChange}
-                  className="border-slate-800 bg-[#0d1117] pl-10 py-4 sm:py-5 text-sm sm:text-base text-slate-100 placeholder:text-slate-600 focus-visible:ring-amber-500 focus-visible:ring-1"
-                />
-                {errors?.password && (
-                  <CustomErrorMessage message={errors.password} />
-                )}
-              </div>
+            {errors?.email && <CustomErrorMessage message={errors.email} />}
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="password" className="text-xs font-medium text-stone-300">
+              Password
+            </Label>
+            <div className="relative">
+              <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-500" />
+              <Input
+                id="password"
+                type="password"
+                name="password"
+                placeholder="••••••••"
+                value={formdata?.password}
+                onChange={handleChange}
+                className="border-[#332920] bg-[#15120e] pl-10 py-2.5 h-11 text-xs sm:text-sm text-stone-100 placeholder:text-stone-600 focus-visible:ring-amber-500/30 focus-visible:border-amber-500 rounded-xl"
+              />
             </div>
-          </CardContent>
-          <CardFooter className="flex flex-col space-y-4 mt-5 px-4 sm:px-6">
-            <Button
-              disabled={isPending}
-              type="submit"
-              className="w-full py-4 sm:py-5 text-sm sm:text-base bg-amber-500 font-semibold text-slate-950 hover:bg-amber-400 transition-colors duration-200"
+            {errors?.password && <CustomErrorMessage message={errors.password} />}
+          </div>
+
+          <Button
+            disabled={isPending}
+            type="submit"
+            className="common-btn w-full py-3 h-11 text-xs sm:text-sm font-semibold mt-2"
+          >
+            {isPending ? "Creating account..." : "Sign Up & Get Started"}
+          </Button>
+
+          <p className="text-center text-xs text-stone-400 pt-2">
+            Already have an account?{" "}
+            <Link
+              to="/login"
+              className="font-medium text-amber-400 hover:text-amber-300 hover:underline"
             >
-              {isPending ? "Signing up..." : "Sign Up"}
-            </Button>
-            <p className="text-center text-sm text-slate-400">
-              Already have an account?{" "}
-              <Link
-                to="/login"
-                type="button"
-                className="font-medium text-amber-500 hover:underline bg-transparent border-none cursor-pointer"
-              >
-                Log in
-              </Link>
-            </p>
-          </CardFooter>
+              Log in
+            </Link>
+          </p>
         </form>
-      </Card>
+      </div>
     </div>
   );
 };

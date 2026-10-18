@@ -5,6 +5,7 @@ import RouteProtector from "./Middleware/RouteProtector";
 import Home from "./pages/Home";
 import { Login } from "./pages/Login";
 import ResumeHistory from "./pages/ResumeHistory";
+import TemplatesPage from "./pages/TemplatesPage";
 
 import { Signup } from "./pages/Signup";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
@@ -21,6 +22,7 @@ function App() {
             <Route element={<Layout />}>
               <Route path="/new-resume" element={<Home />} />
               <Route path="/resumes/:id" element={<Home />} />
+              <Route path="/templates" element={<TemplatesPage />} />
               <Route path="/" element={<ResumeHistory />} />
             </Route>
           </Route>

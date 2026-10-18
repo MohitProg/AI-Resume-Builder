@@ -10,12 +10,37 @@ import { Button } from "@/components/ui/button";
 import { useMutation } from "@tanstack/react-query";
 import { GenerateResume, UpdateResume } from "@/api/resume";
 import { FloatTextarea } from "./components";
-
 import CustomSpinner from "./CustomSpinner";
 import toast from "react-hot-toast";
 import axios from "axios";
 import { handleDownloadpdf } from "@/types/helper";
 import { PdfPreview } from "./PdfViewer";
+import {
+  RESUME_TEMPLATES,
+  DEFAULT_TEMPLATE_ID,
+  getTemplateById,
+  type ResumeTemplate,
+} from "./templates/templateData";
+import { AiModelSelector } from "./ai/AiModelSelector";
+import {
+  DEFAULT_AI_MODEL_ID,
+  getSelectedAiModel,
+  type AiModelOption,
+} from "./ai/modelConfig";
+import {
+  GetUserAiModelPreferenceApi,
+  SaveUserAiModelPreferenceApi,
+} from "@/api/aiModel";
+import { AiEnhanceTools } from "./ai/AiEnhanceTools";
+import {
+  LayoutTemplate,
+  Sparkles,
+  Download,
+  RotateCcw,
+  CheckCircle2,
+  Cpu,
+  Layers,
+} from "lucide-react";
 
 export function GenerateStep({
   personal,
@@ -39,26 +64,43 @@ export function GenerateStep({
   resumeJson: string | undefined;
   pdfUrl: string | null;
 }) {
-  const { mutate, isPending, isSuccess, error } = useMutation({
+  // Template state
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>(() => {
+    return localStorage.getItem("resume_selected_template") || DEFAULT_TEMPLATE_ID;
+  });
+  const currentTemplate = getTemplateById(selectedTemplateId);
+
+  // AI Model state
+  const [selectedModelId, setSelectedModelId] = useState<string>(() => {
+    return localStorage.getItem("resume_selected_ai_model") || DEFAULT_AI_MODEL_ID;
+  });
+  const currentModel = getSelectedAiModel(selectedModelId);
+
+  // Template selector drawer / modal
+  const [showTemplatePicker, setShowTemplatePicker] = useState(false);
+
+  // Custom prompt state
+  const [newprompt, setNewPrompt] = useState<string>(() => {
+    if (prompt && prompt.trim()) return prompt;
+    return currentTemplate.aiPromptInstructions.trim();
+  });
+
+  const [downloading, setDownloading] = useState(false);
+  const [newpdfUrl, setNewPdfUrl] = useState<string | null>(pdfUrl || null);
+
+  const { mutate, isPending, isSuccess } = useMutation({
     mutationFn: GenerateResume,
-
     onSuccess: (data) => {
-      setResume(data);
-
       if (data?.success) {
         setNewPdfUrl(data?.data?.resumePdfUrl);
+        toast.success("Resume generated successfully!");
       }
-
-      console.log("errordatacheck", data);
     },
-
     onError: (error) => {
-      console.log("errordatacheck1", error);
+      console.error("Generate error:", error);
       if (axios.isAxiosError(error)) {
-        console.log("errordatacheck", error.response);
         toast.error(
-          error.response?.data?.message ||
-            "Some error occurred Try again later",
+          error.response?.data?.message || "Generation error. Please check your details and try again."
         );
       }
     },
@@ -67,59 +109,106 @@ export function GenerateStep({
   const {
     mutate: updateResumeMutate,
     isPending: updatepending,
-
     isSuccess: updateSuccess,
   } = useMutation({
     mutationKey: ["resumes", resumeId],
     mutationFn: UpdateResume,
-
     onSuccess: (data) => {
-      setResume(data);
-
       if (data?.success) {
         setNewPdfUrl(data?.data?.resumePdfUrl);
+        toast.success("Resume updated successfully!");
       }
     },
     onError: (error) => {
-      console.log("errordatacheck1", error);
+      console.error("Update error:", error);
       if (axios.isAxiosError(error)) {
-        console.log("errordatacheck", error.response?.data?.message);
         toast.error(
-          error.response?.data?.message ||
-            "Some error occurred Try again later",
+          error.response?.data?.message || "Failed to update resume. Try again later."
         );
       }
     },
   });
 
-  console.log("pdfurldata", pdfUrl);
-  const [downloading, setDownloading] = useState(false);
-  const [resume, setResume] = useState("");
-  // state for custom prompt
-  const [newprompt, setNewPrompt] = useState(prompt || "");
+  const handleSelectTemplate = (tmpl: ResumeTemplate) => {
+    setSelectedTemplateId(tmpl.id);
+    localStorage.setItem("resume_selected_template", tmpl.id);
 
-  const [newpdfUrl, setNewPdfUrl] = useState<string | null>(null);
+    // Merge or update template styling instructions in prompt
+    let promptBase = newprompt.trim();
+    // remove previous template instructions if present
+    const cleanPrompt = promptBase.replace(/Use the "[^"]+" template design:[\s\S]*?(?=(\n\n|\n\[|$))/g, "").trim();
+
+    const merged = `${tmpl.aiPromptInstructions.trim()}${cleanPrompt ? `\n\n${cleanPrompt}` : ""}`;
+    setNewPrompt(merged);
+    setShowTemplatePicker(false);
+    toast.success(`Template updated to "${tmpl.name}"`);
+  };
+
+  // Load user's saved model preference from database on mount
+  useEffect(() => {
+    GetUserAiModelPreferenceApi()
+      .then((res) => {
+        if (res?.data?.modelId) {
+          setSelectedModelId(res.data.modelId);
+          localStorage.setItem("resume_selected_ai_model", res.data.modelId);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleSelectModel = async (model: AiModelOption) => {
+    setSelectedModelId(model.id);
+    localStorage.setItem("resume_selected_ai_model", model.id);
+    toast.success(`Active AI Model: ${model.name}`);
+    try {
+      await SaveUserAiModelPreferenceApi({
+        modelId: model.id,
+        modelName: model.name,
+        provider: model.provider,
+        speed: model.speed,
+        isFree: model.isFree,
+        description: model.description,
+        intendedUse: model.intendedUse,
+      });
+    } catch (e) {
+      console.warn("Failed to persist model to DB:", e);
+    }
+  };
 
   const handleGenerateResume = () => {
+    let finalPrompt = newprompt.trim();
+    if (!finalPrompt.includes("[AI Engine:")) {
+      finalPrompt = `[AI Engine: ${currentModel.name} (${currentModel.provider})]\n${finalPrompt}`;
+    }
+
     mutate({
       personal,
       education,
       experience,
       skills,
       projects,
-      customprompt: newprompt,
+      customprompt: finalPrompt,
+      template: selectedTemplateId,
+      model: selectedModelId,
     });
   };
 
   const handleUpdateResume = () => {
+    let finalPrompt = newprompt.trim();
+    if (!finalPrompt.includes("[AI Engine:")) {
+      finalPrompt = `[AI Engine: ${currentModel.name} (${currentModel.provider})]\n${finalPrompt}`;
+    }
+
     updateResumeMutate({
-      id: resumeId, // Pass the resume ID here
+      id: resumeId,
       personal,
       education,
       experience,
       skills,
       projects,
-      customprompt: newprompt,
+      customprompt: finalPrompt,
+      template: selectedTemplateId,
+      model: selectedModelId,
     });
   };
 
@@ -129,51 +218,186 @@ export function GenerateStep({
     }
   }, [pdfUrl]);
 
-  console.log("Prompt in GenerateStep:", pdfUrl, newpdfUrl);
-
   const summaryStats = [
-    { label: "Name", value: personal.fullName || "—" },
-    { label: "Email", value: personal.email || "—" },
+    { label: "Candidate Name", value: personal.fullName || "—" },
+    { label: "Email Address", value: personal.email || "—" },
     { label: "Education", value: `${education.length} entries` },
     { label: "Experience", value: `${experience.length} roles` },
-    { label: "Skills", value: `${Object.values(skills).flat().length} total` },
+    { label: "Skills", value: `${Object.values(skills).flat().length} items` },
     { label: "Projects", value: `${projects.length} projects` },
   ];
 
-  console.log("newpdfUrl", newpdfUrl);
-
   return (
     <div className="flex flex-col gap-5">
+      {/* Active Template & AI Model Configuration Bar */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        {/* Selected Template Badge Card */}
+        <div className="p-3.5 rounded-2xl bg-[#1c1813] border border-[#2e261f] flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center">
+              <LayoutTemplate size={16} />
+            </div>
+            <div>
+              <div className="flex items-center gap-1.5">
+                <span className="text-[10px] font-semibold text-stone-500 uppercase tracking-wider">
+                  Resume Template
+                </span>
+                <span className="text-[9px] text-emerald-400 bg-emerald-500/10 px-1.5 py-0.2 rounded font-medium">
+                  {currentTemplate.atsScore}% ATS
+                </span>
+              </div>
+              <p className="text-xs font-semibold text-stone-100">
+                {currentTemplate.name}
+              </p>
+            </div>
+          </div>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setShowTemplatePicker(!showTemplatePicker)}
+            className="text-xs h-8 bg-[#251e18] border-[#3a2e24] text-amber-300 hover:text-stone-100 hover:bg-[#2c221a]"
+          >
+            Switch Template
+          </Button>
+        </div>
+
+        {/* Selected AI Model Badge Card */}
+        <div className="p-3.5 rounded-2xl bg-[#1c1813] border border-[#2e261f] flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center">
+              <Cpu size={16} />
+            </div>
+            <div>
+              <div className="flex items-center gap-1.5">
+                <span className="text-[10px] font-semibold text-stone-500 uppercase tracking-wider">
+                  AI Generation Model
+                </span>
+                <span className="text-[9px] text-emerald-400 bg-emerald-500/10 px-1.5 py-0.2 rounded font-medium">
+                  Verified Free
+                </span>
+              </div>
+              <p className="text-xs font-semibold text-stone-100">
+                {currentModel.name}
+              </p>
+            </div>
+          </div>
+
+          <AiModelSelector
+            selectedModelId={selectedModelId}
+            onSelectModel={handleSelectModel}
+            variant="dropdown"
+          />
+        </div>
+      </div>
+
+      {/* Template Picker Inline Panel (if user clicks Switch Template) */}
+      {showTemplatePicker && (
+        <div className="p-4 rounded-2xl bg-[#181410] border border-amber-500/40 space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Layers size={14} className="text-amber-400" />
+              <span className="text-xs font-semibold text-stone-100">
+                Select from 6 ATS-Friendly Resume Templates
+              </span>
+            </div>
+            <button
+              onClick={() => setShowTemplatePicker(false)}
+              className="text-xs text-stone-400 hover:text-stone-100"
+            >
+              ✕ Close
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            {RESUME_TEMPLATES.map((tmpl) => {
+              const isSelected = tmpl.id === selectedTemplateId;
+              return (
+                <div
+                  key={tmpl.id}
+                  onClick={() => handleSelectTemplate(tmpl)}
+                  className={`p-3 rounded-xl border text-left cursor-pointer transition-all ${
+                    isSelected
+                      ? "bg-[#28211a] border-amber-500 ring-1 ring-amber-500/50"
+                      : "bg-[#1c1813] border-[#2e261f] hover:border-amber-500/40 hover:bg-[#201a14]"
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-xs font-semibold text-stone-100">
+                      {tmpl.name}
+                    </span>
+                    <span className="text-[9px] text-emerald-400 font-medium">
+                      {tmpl.atsScore}% ATS
+                    </span>
+                  </div>
+                  <p className="text-[10px] text-stone-400 line-clamp-2 mb-1.5">
+                    {tmpl.description}
+                  </p>
+                  <span className="text-[9px] text-amber-400/80 bg-amber-500/10 px-2 py-0.5 rounded font-mono">
+                    {tmpl.badge}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Summary card */}
-      <Card className="bg-amber-500/[0.06] border-amber-500/15 rounded-2xl">
-        <CardHeader className="pb-3 pt-4 px-5">
-          <span className="text-[10px] font-semibold uppercase tracking-widest text-amber-400">
-            Resume Summary
-          </span>
+      <Card className="bg-[#1c1813] border-[#2e261f] rounded-2xl">
+        <CardHeader className="pb-3 pt-4 px-5 border-b border-[#261f18]">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-400">
+              Information Overview
+            </span>
+            <span className="text-xs text-stone-400">
+              Review before generating
+            </span>
+          </div>
         </CardHeader>
-        <CardContent className="px-5 pb-5">
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <CardContent className="px-5 pt-4 pb-5 space-y-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             {summaryStats.map((st) => (
               <div
                 key={st.label}
-                className="bg-white/[0.03] rounded-xl px-4 py-3"
+                className="bg-[#15120e] border border-[#2a221a] rounded-xl px-3.5 py-2.5"
               >
-                <p className="text-[10px] text-white/30 uppercase tracking-wider mb-1">
+                <p className="text-[10px] text-stone-500 uppercase tracking-wider mb-0.5">
                   {st.label}
                 </p>
-                <p className="text-sm font-medium text-slate-200 truncate">
+                <p className="text-xs font-semibold text-stone-200 truncate">
                   {st.value}
                 </p>
               </div>
             ))}
           </div>
 
-          <div className="mt-8">
+          {/* AI Enhancement Controls */}
+          <AiEnhanceTools
+            onApplyPromptEnhancement={(enhanced) => setNewPrompt(enhanced)}
+            currentPrompt={newprompt}
+          />
+
+          {/* Custom Prompt Box */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-semibold text-stone-300">
+                Custom Styling & Content Instructions (Passed to {currentModel.name}):
+              </label>
+              <button
+                type="button"
+                onClick={() => setNewPrompt(currentTemplate.aiPromptInstructions.trim())}
+                className="text-[11px] text-amber-400/80 hover:text-amber-300 transition-colors inline-flex items-center gap-1"
+              >
+                <RotateCcw size={10} /> Reset to template default
+              </button>
+            </div>
             <FloatTextarea
               name="prompt"
-              rows={5}
+              rows={4}
               id="prompt"
-              label="Enter The Prompt"
+              label="Custom Instructions (Styles, Colors, Target Roles)"
               value={newprompt || ""}
               onChange={(v) => setNewPrompt(v)}
             />
@@ -181,42 +405,55 @@ export function GenerateStep({
         </CardContent>
       </Card>
 
-      {/* CTA */}
+      {/* Main Generation CTA */}
       {!isPending && !updatepending && (
         <Button
           onClick={
             actionSTate === "new" ? handleGenerateResume : handleUpdateResume
           }
-          className="common-btn"
+          className="common-btn py-3.5 text-sm font-semibold w-full"
         >
+          <Sparkles size={16} />
           {actionSTate === "new"
-            ? "Generate Resume With Ai"
-            : "Update Resume With Ai"}
+            ? `Generate Resume with ${currentModel.name}`
+            : `Update Resume with ${currentModel.name}`}
         </Button>
       )}
 
-      {isPending || updatepending ? (
-        <div className="flex flex-col items-center gap-4 py-10">
-          <CustomSpinner size="20" />
-          <p className="text-sm text-white/40">AI is crafting your resume…</p>
+      {/* Loading state */}
+      {(isPending || updatepending) && (
+        <div className="flex flex-col items-center gap-3 py-10 bg-[#1c1813] border border-[#2e261f] rounded-2xl">
+          <CustomSpinner size="24" />
+          <p className="text-sm font-medium text-amber-300">
+            {currentModel.name} is formatting your ATS-friendly resume…
+          </p>
+          <p className="text-xs text-stone-500">
+            Compiling HTML structure and generating high-resolution PDF
+          </p>
         </div>
-      ) : null}
+      )}
 
-      {isSuccess || updateSuccess || !!pdfUrl ? (
+      {/* Success & PDF Viewer Section */}
+      {(isSuccess || updateSuccess || !!pdfUrl || !!newpdfUrl) && (
         <div className="flex flex-col gap-4">
-          <div className="flex items-center justify-between flex-wrap gap-3">
-            <span className="text-sm font-medium text-emerald-400">
-              ✓ Resume generated successfully
-            </span>
-            <div className="flex gap-2 items-center justify-between w-full">
+          <div className="flex items-center justify-between flex-wrap gap-3 bg-[#1c1813] p-4 rounded-2xl border border-[#2e261f]">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 size={16} className="text-emerald-400" />
+              <span className="text-xs sm:text-sm font-semibold text-stone-200">
+                Resume Generated & Hosted on Cloud
+              </span>
+            </div>
+
+            <div className="flex gap-2 items-center flex-wrap">
               <Button
-                onClick={handleGenerateResume}
+                onClick={actionSTate === "new" ? handleGenerateResume : handleUpdateResume}
                 variant="outline"
                 size="sm"
-                className="border-white/10 bg-transparent text-white/45 hover:bg-white/5 hover:text-white/70 rounded-xl text-xs"
+                className="secondary-btn text-xs py-2 h-9"
               >
-                Regenerate
+                <RotateCcw size={13} /> Regenerate
               </Button>
+
               <Button
                 onClick={async () => {
                   if (!newpdfUrl) {
@@ -231,33 +468,30 @@ export function GenerateStep({
                   setDownloading(false);
                 }}
                 disabled={downloading}
-                className="common-btn"
+                className="common-btn text-xs py-2 h-9"
               >
-                {downloading ? "Downloading..." : "⬇ Download .pdf"}
+                <Download size={13} />
+                {downloading ? "Downloading..." : "Download PDF"}
               </Button>
             </div>
           </div>
-          <div className="bg-white/[0.03] mt-2  border-white/[0.07] rounded-2xl overflow-hidden shadow-xl shadow-black/20">
-            <CardContent className="lg:p-5">
-              {updatepending || (isPending && <CustomSpinner size="20" />)}
 
-              {/* {newpdfUrl && !updatepending && !isPending && (
-                <div className="rounded-xl overflow-hidden border border-white/[0.08] bg-black/20 shadow-inner">
-                  <iframe
-                    src={newpdfUrl}
-                    width="100%"
-                    title="Resume Preview"
-                    className="w-full h-[420px] sm:h-[550px] md:h-[650px] lg:h-[800px]"
-                    style={{ border: "none", display: "block" }}
-                  />
+          {/* PDF Viewer Container */}
+          <div className="bg-[#1c1813] border border-[#2e261f] rounded-2xl overflow-hidden shadow-xl">
+            <CardContent className="p-3 sm:p-5">
+              {(updatepending || isPending) && (
+                <div className="py-20 flex justify-center">
+                  <CustomSpinner size="24" />
                 </div>
-              )} */}
+              )}
 
-              {newpdfUrl && <PdfPreview url={newpdfUrl} />}
+              {newpdfUrl && !isPending && !updatepending && (
+                <PdfPreview url={newpdfUrl} />
+              )}
             </CardContent>
           </div>
         </div>
-      ) : null}
+      )}
     </div>
   );
 }

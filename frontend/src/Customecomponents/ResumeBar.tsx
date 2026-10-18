@@ -14,66 +14,95 @@ import {
   FileText,
   MoreVertical,
   Pencil,
-  Eye,
-  Trash2,
   Download,
-  Plus,
+  Trash2,
+  ExternalLink,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { handleDownloadpdf } from "@/types/helper";
 import CustomSpinner from "./CustomSpinner";
+import toast from "react-hot-toast";
 
 type ResumeStatus = "COMPLETED" | "DRAFT" | "INCOMPLETE";
 
-const statusConfig: Record<ResumeStatus, { label: string; className: string }> =
-  {
-    COMPLETED: {
-      label: "Complete",
-      className: "bg-emerald-400/10 text-emerald-400 border-emerald-400/20",
-    },
-    DRAFT: {
-      label: "Draft",
-      className: "bg-amber-400/10 text-amber-400 border-amber-400/20",
-    },
-    INCOMPLETE: {
-      label: "Incomplete",
-      className: "bg-white/[0.06] text-white/35 border-white/10",
-    },
-  };
+const statusConfig: Record<ResumeStatus, { label: string; className: string }> = {
+  COMPLETED: {
+    label: "Ready / PDF",
+    className: "bg-emerald-500/10 text-emerald-400 border-emerald-500/25",
+  },
+  DRAFT: {
+    label: "Draft",
+    className: "bg-amber-500/10 text-amber-400 border-amber-500/25",
+  },
+  INCOMPLETE: {
+    label: "In Progress",
+    className: "bg-stone-500/10 text-stone-400 border-stone-500/20",
+  },
+};
 
 export function ResumeBar({ resume }: { resume: ResumeHistory }) {
   const queryClient = useQueryClient();
   const { mutate, isPending } = useMutation({
     mutationFn: DeleteResume,
     onSuccess: () => {
+      toast.success("Resume deleted");
       queryClient.invalidateQueries({
         queryKey: ["resumeHistory"],
       });
     },
+    onError: () => {
+      toast.error("Failed to delete resume");
+    },
   });
 
-  console.log("ResumeBar resume:", resume.resumePdf);
+  const status = statusConfig[resume.status] || statusConfig.DRAFT;
 
-  const status = statusConfig[resume.status];
-
-  const email = JSON.parse(resume.content).personal?.email || "N/A";
-  const Name = JSON.parse(resume.content).personal?.fullName || "N/A";
+  let email = "N/A";
+  let name = "Resume";
+  let aiModelName = "";
+  try {
+    const parsed = typeof resume.content === "string" ? JSON.parse(resume.content) : resume.content;
+    email = parsed?.personal?.email || "N/A";
+    name = parsed?.personal?.fullName || resume.title || "Resume";
+    aiModelName =
+      parsed?.aiModelDetails?.modelName ||
+      (parsed?.model
+        ? parsed.model.includes("2.5")
+          ? "Gemini 2.5 Flash"
+          : parsed.model.includes("2.0")
+          ? "Gemini 2.0 Flash"
+          : parsed.model.includes("pro")
+          ? "Gemini 1.5 Pro"
+          : "Gemini 1.5 Flash"
+        : "");
+  } catch (err) {
+    // fallback
+  }
 
   return (
-    <div className="group grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_auto_auto] gap-x-3 sm:gap-x-4 gap-y-2 items-center bg-[#1a1a1e] border border-white/[0.07] rounded-xl px-3 sm:px-4 py-3 sm:py-3.5 hover:border-white/[0.13] hover:bg-[#1e1e23] transition-all duration-150">
-      {/* Left — icon + text */}
-      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 col-span-1">
-        <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-amber-400/10 flex items-center justify-center flex-shrink-0">
-          <FileText size={14} className="text-amber-400/70 sm:hidden" />
-          <FileText size={15} className="text-amber-400/70 hidden sm:block" />
+    <div className="group grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_auto_auto] gap-x-3 sm:gap-x-4 gap-y-2 items-center bg-[#1c1813] border border-[#2e261f] rounded-2xl px-4 py-3.5 hover:border-amber-500/30 hover:bg-[#221c16] transition-all duration-150">
+      {/* Left — File Icon & Meta */}
+      <div className="flex items-center gap-3 min-w-0 col-span-1">
+        <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center flex-shrink-0 text-amber-400">
+          <FileText size={16} />
         </div>
         <div className="min-w-0">
-          <p className="text-white text-sm font-medium truncate leading-snug">
-            {resume.title}
-          </p>
-          <p className="text-white/30 text-[11px] sm:text-xs mt-0.5 truncate">
+          <div className="flex items-center gap-2 flex-wrap">
+            <Link
+              to={`/resumes/${resume.id}`}
+              className="text-stone-100 text-sm font-semibold truncate leading-snug hover:text-amber-300 transition-colors"
+            >
+              {resume.title || "Untitled Resume"}
+            </Link>
+            {aiModelName && (
+              <span className="inline-flex items-center gap-1 text-[9px] font-mono text-amber-400/90 bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.2 rounded-md">
+                ✦ {aiModelName}
+              </span>
+            )}
+          </div>
+          <p className="text-stone-400 text-xs mt-0.5 truncate">
             <span className="hidden sm:inline">{email} · </span>
-            {moment(resume.updatedAt).format("LLL")}
+            Updated {moment(resume.updatedAt).fromNow()}
           </p>
         </div>
       </div>
@@ -81,45 +110,75 @@ export function ResumeBar({ resume }: { resume: ResumeHistory }) {
       {/* Status badge */}
       <Badge
         variant="outline"
-        className={`text-[9px] sm:text-[10px] font-semibold px-2 sm:px-2.5 py-0.5 rounded-lg border w-auto sm:w-24 justify-center order-3 sm:order-none col-span-2 sm:col-span-1 justify-self-start sm:justify-self-auto ${status.className}`}
+        className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-lg border w-auto sm:w-24 justify-center order-3 sm:order-none col-span-2 sm:col-span-1 justify-self-start sm:justify-self-auto ${status.className}`}
       >
         {status.label}
       </Badge>
 
       {/* Actions */}
-      <div className="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-150 col-start-2 sm:col-start-auto row-start-1 sm:row-start-auto justify-self-end">
+      <div className="flex items-center gap-1.5 col-start-2 sm:col-start-auto row-start-1 sm:row-start-auto justify-self-end">
         <Link
           to={`/resumes/${resume.id}`}
-          className="w-7 h-7 rounded-lg flex items-center justify-center text-white/30 hover:text-white/70 hover:bg-white/[0.06] transition-all"
+          className="h-8 px-2.5 rounded-xl flex items-center gap-1.5 text-xs text-stone-300 bg-[#251e18] border border-[#382b20] hover:text-amber-300 hover:border-amber-500/40 hover:bg-[#2c221a] transition-all"
         >
-          <Eye size={13} />
+          <Pencil size={12} />
+          <span className="hidden sm:inline">Edit</span>
         </Link>
+
+        {resume.resumePdf && (
+          <button
+            type="button"
+            onClick={() => handleDownloadpdf(resume.resumePdf, name)}
+            title="Download PDF"
+            className="w-8 h-8 rounded-xl flex items-center justify-center text-stone-300 bg-[#251e18] border border-[#382b20] hover:text-amber-300 hover:border-amber-500/40 hover:bg-[#2c221a] transition-all"
+          >
+            <Download size={13} />
+          </button>
+        )}
+
         <DropdownMenu>
-          <DropdownMenuTrigger>
-            <button className="w-7 h-7 rounded-lg flex items-center justify-center text-white/30 hover:text-white/70 hover:bg-white/[0.06] transition-all">
-              <MoreVertical size={13} />
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              className="w-8 h-8 rounded-xl flex items-center justify-center text-stone-400 hover:text-stone-200 hover:bg-[#28211a] border border-transparent transition-all"
+            >
+              <MoreVertical size={14} />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent
             align="end"
-            className="bg-[#222227] border-white/[0.09] text-white rounded-xl shadow-2xl shadow-black/60 min-w-[150px] p-1"
+            className="bg-[#201a14] border border-[#3e3227] text-stone-200 rounded-xl shadow-2xl min-w-[160px] p-1.5 z-50"
           >
-            <DropdownMenuItem
-              onClick={() => handleDownloadpdf(resume.resumePdf, Name)}
-              className="rounded-lg text-sm text-white/65 hover:text-white hover:bg-white/[0.06] cursor-pointer gap-2.5 px-3 py-2"
-            >
-              <Download size={13} /> Download PDF
+            <DropdownMenuItem asChild>
+              <Link
+                to={`/resumes/${resume.id}`}
+                className="rounded-lg text-xs text-stone-300 hover:text-stone-100 hover:bg-[#2a221b] cursor-pointer gap-2 px-3 py-2 flex items-center"
+              >
+                <Pencil size={13} /> Edit Details
+              </Link>
             </DropdownMenuItem>
-            <DropdownMenuSeparator className="bg-white/[0.07] my-1" />
+
+            {resume.resumePdf && (
+              <DropdownMenuItem
+                onClick={() => handleDownloadpdf(resume.resumePdf, name)}
+                className="rounded-lg text-xs text-stone-300 hover:text-stone-100 hover:bg-[#2a221b] cursor-pointer gap-2 px-3 py-2 flex items-center"
+              >
+                <Download size={13} /> Download PDF
+              </DropdownMenuItem>
+            )}
+
+            <DropdownMenuSeparator className="bg-[#2e261f] my-1" />
 
             {isPending ? (
-              <CustomSpinner size="18" />
+              <div className="flex justify-center py-2">
+                <CustomSpinner size="16" />
+              </div>
             ) : (
               <DropdownMenuItem
                 onClick={() => mutate(resume.id)}
-                className="rounded-lg text-sm text-red-400 hover:text-red-300 hover:bg-red-400/[0.08] cursor-pointer gap-2.5 px-3 py-2"
+                className="rounded-lg text-xs text-red-400 hover:text-red-300 hover:bg-red-500/10 cursor-pointer gap-2 px-3 py-2 flex items-center"
               >
-                <Trash2 size={13} /> Delete
+                <Trash2 size={13} /> Delete Resume
               </DropdownMenuItem>
             )}
           </DropdownMenuContent>

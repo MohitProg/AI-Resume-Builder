@@ -38,14 +38,16 @@ export interface Skills {
 }
 
 export interface ResumeData {
-  id?:string;
+  id?: string;
   personal: PersonalInfo;
-  prompt?:string;
+  prompt?: string;
   education: Education[];
   experience: Experience[];
   skills: Skills;
   projects: Project[];
-  customprompt:string
+  customprompt: string;
+  template?: string;
+  model?: string;
 }
 
 

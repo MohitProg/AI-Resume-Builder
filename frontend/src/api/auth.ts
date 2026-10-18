@@ -1,6 +1,8 @@
 import axios from "axios";
+import { SERVER_BASE_URL } from "./config";
+
 const createApi = axios.create({
-  baseURL: `https://ai-resume-builder-1-w7zl.onrender.com/api/auth`,
+  baseURL: `${SERVER_BASE_URL}/api/auth`,
   withCredentials: true,
 });
 

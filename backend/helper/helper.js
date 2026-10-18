@@ -6,127 +6,125 @@ export function extractPublicId(url) {
   return match ? match[1] : null;
 }
 
-export const generateResumePDF = async (userDetails) => {
+export const generateResumePDF = async (userDetails, selectedModel) => {
+  const modelToUse = selectedModel || userDetails?.model || "gemini-2.5-flash";
+
   const resumeHTML = await GeminiClient(`
 You are an expert resume writer and HTML resume designer.
 
-Your task is to generate a professional, ATS-friendly, one-page resume using ONLY the information provided below.
+Your task is to generate a complete, professional, ATS-friendly resume using ALL the information provided below.
 
 =========================
 USER DATA
 =========================
 
 Personal Information:
-${JSON.stringify(userDetails.personal)}
+${JSON.stringify(userDetails?.personal || {})}
 
 Skills:
-${JSON.stringify(userDetails.skills)}
+${JSON.stringify(userDetails?.skills || {})}
 
 Experience:
-${JSON.stringify(userDetails.experience)}
+${JSON.stringify(userDetails?.experience || [])}
 
 Education:
-${JSON.stringify(userDetails.education)}
+${JSON.stringify(userDetails?.education || [])}
 
 Projects:
-${JSON.stringify(userDetails.projects)}
+${JSON.stringify(userDetails?.projects || [])}
 
 =========================
-IMPORTANT CONTENT RULES
+MANDATORY COMPLETENESS RULES (NEVER OMIT DATA)
 =========================
 
-1. Use ONLY the information provided above.
+1. CRITICAL: You MUST render and include EVERY section provided in the USER DATA above that contains data:
+   - Header / Contact Information (Candidate Name, Email, Phone, Location, LinkedIn, Website/Portfolio)
+   - Professional Summary / About Me (if provided)
+   - Work Experience (Include ALL jobs, company names, titles, employment dates, and bullet points)
+   - Education (Include ALL schools, degrees, majors, and graduation years — DO NOT OMIT EDUCATION)
+   - Skills (Include ALL skill categories: Technical Skills, Tools & Technologies, Soft Skills, Languages, etc. — DO NOT OMIT SKILLS)
+   - Projects (Include ALL projects with descriptions, tech stacks, and links — DO NOT OMIT PROJECTS)
+   - Certifications (Include if present)
+
+   DO NOT OMIT, DROP, OR SHORTEN ANY SECTION TO SAVE SPACE! Every piece of information the user entered MUST be clearly rendered in the resume HTML.
+
 2. NEVER invent, assume, exaggerate, or hallucinate any information.
 3. NEVER create fake companies, job titles, dates, certifications, achievements, percentages, or technologies.
-4. NEVER write metrics like "Improved performance by 40%" unless that exact information exists in the input.
-5. If a section is empty, omit that section completely.
-6. You may rewrite the user's content to improve grammar and professionalism, but DO NOT change its meaning.
-7. Do not add experience, projects, education, certifications, or skills that are not present in the provided data.
-8. The resume must accurately represent the user's actual information.
-
-These content rules are NEVER overridden by custom instructions. Custom instructions may change design, layout, style, or theme — never fabricated content.
+4. If a section is completely empty (e.g. empty array []), omit only that specific empty section.
+5. You may polish grammar and professionalism, but DO NOT remove entries or facts.
 
 =========================
-DEFAULT DESIGN REQUIREMENTS (use ONLY if not overridden below)
+DESIGN & PAGE FLOW RULES
 =========================
 
-- Modern and ATS-friendly.
-- Google Fonts: Playfair Display for the name, Inter for all other text.
-- Clean spacing and typography, professional appearance.
-- Font sizes: Name 28px, Section headings 14px, Body 11px.
-- Line height: 1.4 for body text, 1.2 for headings.
-- Section spacing: 16px margin-bottom between major sections.
-- Item spacing: 8px margin-bottom between individual entries (e.g. each job, each education entry).
-- Section heading padding: 4px bottom padding with a 1px border-bottom to separate from content.
-- Paragraph/bullet spacing: 4px margin-bottom between bullet points.
-- Header section: 20px margin-bottom after name/contact block before Summary starts.
-- Consistent horizontal padding: 0 (content should span the full margin-adjusted width, no extra indentation unless it's a bullet list).
-- Bullet list indentation: 18px left padding.
-
-These are DEFAULTS. If the user's custom instructions below specify a different font, color, theme, layout, tone, style, spacing, or sizing, you MUST follow the user's instructions instead of these defaults. Only use the defaults for anything the user did NOT specify.
-
-=========================
-PAGE REQUIREMENTS (always fixed, not overridable)
-=========================
-
-- Exactly one A4 page.
-- Size: 210mm x 297mm.
-- No overflow.
-- Margin: 15mm (unless the user explicitly requests a different margin).
+- Layout: Clean, high-readability ATS single-column or balanced layout.
+- Spacing & Flow:
+  - All sections must flow continuously and naturally.
+  - NEVER insert hard manual page breaks (<div style="page-break-after: always;">) that leave half-empty pages or awkward white spaces!
+  - Every job item, education item, and project item must have CSS: "break-inside: avoid; page-break-inside: avoid;" to ensure individual entries are never severed mid-sentence across page splits.
+- Typography:
+  - Candidate Name: 22px to 26px bold.
+  - Section Headings: 12px to 14px bold uppercase, with a crisp 1px border-bottom rule to cleanly distinguish sections.
+  - Job/Degree Titles: 11px to 12px bold.
+  - Body & Bullets: 10px to 11px (line-height: 1.35 to 1.4).
+  - Margin between major sections: 10px to 14px.
+  - Margin between individual entries: 6px to 8px.
+  - Bullet indentation: 16px left padding with 2px to 3px spacing between bullets.
+- Page Fitting:
+  - If the content is standard volume, the compact sizing will naturally fit onto ONE (1) clean page.
+  - If the content is extensive, it will seamlessly and naturally flow onto page 2 with zero awkward gaps or orphan headers.
 
 =========================
 HTML REQUIREMENTS
 =========================
 
 - Return ONLY valid HTML.
-- Start with:
-<!DOCTYPE html>
-
-- Include:
-<meta charset="UTF-8">
-
-- Include Google Fonts using <link>.
+- Start with: <!DOCTYPE html>
+- Include: <meta charset="UTF-8">
+- Include Google Fonts using <link> (Inter, Playfair Display).
 - Put all CSS inside a <style> tag.
-- Include:
+- Include in CSS:
 
 @page {
   size: A4;
   margin: 0;
 }
 
-@media print {
-  body {
-    margin: 0;
-  }
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: #1a1a1a;
+  background-color: #ffffff;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 
-- No markdown.
+.section-block {
+  margin-bottom: 12px;
+}
+
+.item-block, .job-item, .edu-item, .project-item {
+  break-inside: avoid;
+  page-break-inside: avoid;
+  margin-bottom: 6px;
+}
+
+- No markdown code fences (\`\`\`html).
 - No explanations.
-- No backticks.
 - No text before or after the HTML.
 
 =========================
-SECTION ORDER (default, unless custom instructions specify a different order)
+SECTION ORDER
 =========================
 
 1. Header
-2. Professional Summary (only summarize from the provided information)
-3. Experience (omit if empty)
-4. Education (omit if empty)
-5. Skills (group by the provided categories)
-6. Projects (omit if empty)
-7. Certifications (only if explicitly provided)
-
-=========================
-SUMMARY RULES
-=========================
-
-The Professional Summary must be based ONLY on the user's actual data.
-
-- Mention years of experience only if provided.
-- Mention technologies only if provided.
-- Mention domains only if provided.
-- Never claim leadership, achievements, or expertise unless supported by the input.
+2. Professional Summary
+3. Experience
+4. Education
+5. Skills
+6. Projects
+7. Certifications (if present)
 
 =========================
 CUSTOM INSTRUCTIONS (HIGHEST PRIORITY FOR STYLE/DESIGN/LAYOUT)
@@ -135,28 +133,37 @@ CUSTOM INSTRUCTIONS (HIGHEST PRIORITY FOR STYLE/DESIGN/LAYOUT)
 ${
   userDetails?.customprompt
     ? `
-The user has provided the following custom instructions. These OVERRIDE any conflicting design, font, color, theme, layout, or section-order rules above. Content rules (accuracy, no hallucination) still apply and are NEVER overridden.
+The user has provided the following custom instructions. These OVERRIDE any conflicting design, font, color, theme, layout, or section-order rules above. Content completeness and accuracy rules (never omit user data, never hallucinate) still apply and are NEVER overridden.
 
 User's custom instructions:
 ${userDetails.customprompt}
 `
     : `
-No custom instructions were provided. Use the default design requirements above exactly as specified.
+No custom instructions were provided. Use clean modern ATS styling.
 `
 }
 
-Return ONLY the HTML.
-`);
+Return ONLY the clean HTML document.
+`, modelToUse);
 
-  const browser = await puppeteer.launch();
+  // Clean any markdown wrapper if returned by AI
+  const cleanHTML = resumeHTML
+    .replace(/^```html\s*/i, "")
+    .replace(/^```\s*/i, "")
+    .replace(/```$/i, "")
+    .trim();
+
+  const browser = await puppeteer.launch({
+    args: ["--no-sandbox", "--disable-setuid-sandbox"],
+  });
   const page = await browser.newPage();
 
-  await page.setContent(resumeHTML);
+  await page.setContent(cleanHTML, { waitUntil: "networkidle0" });
 
   const pdfBuffer = await page.pdf({
     format: "A4",
     printBackground: true,
-    margin: { top: "20px", bottom: "20px", left: "20px", right: "20px" },
+    margin: { top: "14mm", bottom: "14mm", left: "14mm", right: "14mm" },
   });
 
   await browser.close();

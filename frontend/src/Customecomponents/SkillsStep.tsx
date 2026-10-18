@@ -50,18 +50,19 @@ export function SkillsStep({ skills, onChange, errors }: Props) {
           {/* Tags */}
           <div className="flex flex-wrap gap-2 mb-3 min-h-7">
             {(skills[cat] || []).length === 0 ? (
-              <span className="text-xs text-white/20">No skills added yet</span>
+              <span className="text-xs text-stone-500">No skills added yet</span>
             ) : (
               (skills[cat] || []).map((sk, i) => (
                 <Badge
                   key={i}
                   variant="outline"
-                  className="bg-amber-500/10 border-amber-500/25 text-amber-400 rounded-full px-3 py-1 text-xs font-medium gap-1.5"
+                  className="bg-amber-500/10 border-amber-500/30 text-amber-300 rounded-lg px-2.5 py-1 text-xs font-medium gap-1.5"
                 >
                   {sk}
                   <button
+                    type="button"
                     onClick={() => rm(cat, i)}
-                    className="text-amber-500/50 hover:text-red-400 transition-colors text-sm leading-none ml-1"
+                    className="text-amber-500/60 hover:text-red-400 transition-colors text-sm leading-none ml-1 cursor-pointer"
                   >
                     ×
                   </button>
@@ -79,15 +80,16 @@ export function SkillsStep({ skills, onChange, errors }: Props) {
                   setInputs({ ...inputs, [cat]: e.target.value })
                 }
                 onKeyDown={(e) => e.key === "Enter" && addSkill(cat)}
-                placeholder="Type and press Enter…"
+                placeholder="Type a skill and press Enter…"
                 name={cat}
-                className="bg-white/[0.04] border-white/10 rounded-xl text-sm text-slate-200 placeholder-white/25 focus:border-amber-500/60 focus-visible:ring-amber-500/20 lg:h-10"
+                className="bg-[#17130f] border-[#332920] rounded-xl text-sm text-stone-100 placeholder-stone-500 focus:border-amber-500 focus-visible:ring-amber-500/20 lg:h-10"
               />
             </div>
             <Button
+              type="button"
               onClick={() => addSkill(cat)}
               size="sm"
-              className="bg-amber-500 hover:bg-amber-400 text-slate-900 font-semibold rounded-xl px-5 lg:h-10 shrink-0"
+              className="bg-amber-500 hover:bg-amber-400 text-stone-950 font-semibold rounded-xl px-5 lg:h-10 shrink-0"
             >
               Add
             </Button>
