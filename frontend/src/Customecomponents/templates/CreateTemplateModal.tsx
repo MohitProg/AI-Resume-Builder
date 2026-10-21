@@ -92,33 +92,37 @@ export const CreateTemplateModal: React.FC<CreateTemplateModalProps> = ({
   const presetColors = ["#d97706", "#b45309", "#3e2723", "#0f766e", "#1e3a8a", "#4c1d95", "#831843"];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm">
-      <div className="relative w-full max-w-2xl bg-[#1c1813] border border-[#3e3227] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-sm">
+      <div className="relative w-full max-w-2xl bg-[#1c1813] border border-[#3e3227] rounded-xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[94dvh] sm:max-h-[90dvh]">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#2e261f] bg-[#14110e]">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center">
+        <div className="flex items-center justify-between gap-3 px-3.5 sm:px-5 py-3 sm:py-4 border-b border-[#2e261f] bg-[#14110e]">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center flex-shrink-0">
               <Sparkles size={16} />
             </div>
-            <div>
-              <h2 className="text-base font-semibold text-stone-100">
+            <div className="min-w-0">
+              <h2 className="text-sm sm:text-base font-semibold text-stone-100 truncate">
                 Create Your Own Resume Template
               </h2>
-              <p className="text-xs text-stone-400">
+              <p className="text-[11px] sm:text-xs text-stone-400 line-clamp-2 sm:line-clamp-none">
                 Design custom layout rules and save them directly to your database
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-stone-400 hover:text-stone-100 hover:bg-[#28211a] transition-colors"
+            aria-label="Close"
+            className="w-9 h-9 sm:w-8 sm:h-8 flex-shrink-0 rounded-lg flex items-center justify-center text-stone-400 hover:text-stone-100 hover:bg-[#28211a] transition-colors"
           >
             <X size={16} />
           </button>
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-5 overflow-y-auto flex-1 space-y-4">
+        <form
+          onSubmit={handleSubmit}
+          className="p-3.5 sm:p-5 overflow-y-auto flex-1 min-h-0 space-y-4"
+        >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <FloatField
               id="tmplName"
@@ -129,7 +133,7 @@ export const CreateTemplateModal: React.FC<CreateTemplateModalProps> = ({
             />
 
             {/* Category Select */}
-            <div className="space-y-1">
+            <div className="space-y-1 min-w-0">
               <label className="text-xs font-medium text-stone-400 block">
                 Category
               </label>
@@ -138,7 +142,7 @@ export const CreateTemplateModal: React.FC<CreateTemplateModalProps> = ({
                 onChange={(e) =>
                   setForm({ ...form, category: e.target.value as any })
                 }
-                className="w-full bg-[#15120e] border border-[#332920] rounded-xl px-3 py-2.5 text-xs text-stone-200 focus:border-amber-500 focus:outline-none"
+                className="w-full min-w-0 bg-[#15120e] border border-[#332920] rounded-xl px-3 py-2.5 text-base sm:text-xs text-stone-200 focus:border-amber-500 focus:outline-none"
               >
                 <option value="General">General / Professional</option>
                 <option value="Tech">Tech & Engineering</option>
@@ -166,22 +170,22 @@ export const CreateTemplateModal: React.FC<CreateTemplateModalProps> = ({
           />
 
           {/* Accent Color Presets */}
-          <div className="space-y-1.5 p-3 rounded-xl bg-[#15120e] border border-[#2a221a]">
-            <div className="flex items-center justify-between">
+          <div className="space-y-2 p-3 rounded-xl bg-[#15120e] border border-[#2a221a]">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
               <label className="text-xs font-medium text-stone-300 flex items-center gap-1.5">
                 <Palette size={13} className="text-amber-400" /> Choose Accent Color:
               </label>
               <span className="text-xs font-mono text-stone-400">{form.accentColor}</span>
             </div>
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-2.5 sm:gap-2 flex-wrap">
               {presetColors.map((color) => (
                 <button
                   key={color}
                   type="button"
                   onClick={() => setForm({ ...form, accentColor: color })}
-                  className={`w-7 h-7 rounded-lg transition-transform ${
-                    form.accentColor === color ? "scale-110 ring-2 ring-white" : ""
-                  }`}
+                  aria-label={`Use accent color ${color}`}
+                  className={`w-8 h-8 sm:w-7 sm:h-7 rounded-lg transition-transform ${form.accentColor === color ? "scale-110 ring-2 ring-white" : ""
+                    }`}
                   style={{ backgroundColor: color }}
                 />
               ))}
@@ -189,7 +193,7 @@ export const CreateTemplateModal: React.FC<CreateTemplateModalProps> = ({
                 type="color"
                 value={form.accentColor}
                 onChange={(e) => setForm({ ...form, accentColor: e.target.value })}
-                className="w-7 h-7 rounded-lg cursor-pointer bg-transparent border-0"
+                className="w-8 h-8 sm:w-7 sm:h-7 rounded-lg cursor-pointer bg-transparent border-0"
                 title="Custom color"
               />
             </div>
@@ -214,19 +218,19 @@ export const CreateTemplateModal: React.FC<CreateTemplateModalProps> = ({
           </div>
 
           {/* Actions */}
-          <div className="flex items-center justify-between pt-3 border-t border-[#2e261f]">
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 pt-3 border-t border-[#2e261f]">
             <Button
               type="button"
               variant="outline"
               onClick={onClose}
-              className="secondary-btn"
+              className="secondary-btn w-full sm:w-auto"
             >
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={isPending}
-              className="common-btn"
+              className="common-btn w-full sm:w-auto"
             >
               <Plus size={14} />
               {isPending ? "Saving to Database..." : "Save Template to Database"}

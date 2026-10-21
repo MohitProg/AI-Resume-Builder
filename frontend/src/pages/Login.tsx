@@ -37,13 +37,13 @@ export const Login = () => {
   const { mutate, isPending, isSuccess } = useMutation({
     mutationFn: LoginData,
     onError: (error) => {
-      console.log("errordatacheck",error)
+      console.log("errordatacheck", error)
       if (axios.isAxiosError(error)) {
 
-      
+
         toast.error(
           error.response?.data?.message ||
-            "Some error occurred Try again later",
+          "Some error occurred Try again later",
         );
       }
     },
@@ -89,13 +89,13 @@ export const Login = () => {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#14110e] p-4 text-[#f9f6f0] font-sans relative">
-      <div className="w-full max-w-sm sm:max-w-md bg-[#1c1813] border border-[#2e261f] rounded-2xl shadow-2xl p-6 sm:p-8 space-y-6">
+    <div className="flex min-h-[100dvh] w-full max-w-full items-center justify-center overflow-x-hidden bg-[#14110e] px-3 py-6 min-[420px]:p-4 text-[#f9f6f0] font-sans relative">
+      <div className="w-full max-w-md min-w-0 bg-[#1c1813] border border-[#2e261f] rounded-xl sm:rounded-2xl shadow-2xl p-5 min-[420px]:p-6 sm:p-8 space-y-5 sm:space-y-6">
         <div className="text-center space-y-1.5">
-          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400">
+          <div className="mx-auto mb-3 flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400">
             <LogIn className="h-5 w-5" />
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-stone-100">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-stone-100 break-words">
             Welcome to ResumeAI
           </h1>
           <p className="text-xs text-stone-400">
@@ -116,7 +116,7 @@ export const Login = () => {
                 placeholder="name@example.com"
                 value={formdata.email}
                 onChange={handleChange}
-                className="border-[#332920] bg-[#15120e] pl-10 py-2.5 h-11 text-xs sm:text-sm text-stone-100 placeholder:text-stone-600 focus-visible:ring-amber-500/30 focus-visible:border-amber-500 rounded-xl"
+                className="border-[#332920] bg-[#15120e] pl-10 py-2.5 h-11 text-base sm:text-sm text-stone-100 placeholder:text-stone-600 focus-visible:ring-amber-500/30 focus-visible:border-amber-500 rounded-xl"
               />
             </div>
             {errors?.email && <CustomErrorMessage message={errors.email} />}
@@ -137,7 +137,7 @@ export const Login = () => {
                 placeholder="••••••••"
                 value={formdata.password}
                 onChange={handleChange}
-                className="border-[#332920] bg-[#15120e] pl-10 py-2.5 h-11 text-xs sm:text-sm text-stone-100 placeholder:text-stone-600 focus-visible:ring-amber-500/30 focus-visible:border-amber-500 rounded-xl"
+                className="border-[#332920] bg-[#15120e] pl-10 py-2.5 h-11 text-base sm:text-sm text-stone-100 placeholder:text-stone-600 focus-visible:ring-amber-500/30 focus-visible:border-amber-500 rounded-xl"
               />
             </div>
             {errors.password && <CustomErrorMessage message={errors.password} />}
@@ -146,7 +146,7 @@ export const Login = () => {
           <Button
             disabled={isPending}
             type="submit"
-            className="common-btn w-full py-3 h-11 text-xs sm:text-sm font-semibold mt-2"
+            className="common-btn w-full py-3 h-11 text-sm font-semibold mt-2"
           >
             {isPending ? "Signing in..." : "Sign In to ResumeAI"}
           </Button>
@@ -155,7 +155,7 @@ export const Login = () => {
             Don't have an account yet?{" "}
             <Link
               to="/signup"
-              className="font-medium text-amber-400 hover:text-amber-300 hover:underline"
+              className="inline-block py-1 font-medium text-amber-400 hover:text-amber-300 hover:underline"
             >
               Sign up
             </Link>

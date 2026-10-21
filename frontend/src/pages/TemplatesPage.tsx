@@ -25,21 +25,21 @@ export default function TemplatesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#14110e] text-[#f9f6f0] p-4 sm:p-6 lg:p-8">
-      <div className="max-w-6xl mx-auto space-y-6">
+    <div className="min-h-screen min-h-[100dvh] w-full max-w-full overflow-x-hidden bg-[#14110e] text-[#f9f6f0] px-3 py-4 min-[420px]:p-4 sm:p-6 lg:p-8">
+      <div className="max-w-6xl mx-auto space-y-4 sm:space-y-6 min-w-0">
         {/* Navigation Breadcrumb / Top Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#2e261f]">
-          <div className="space-y-1">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 pb-4 border-b border-[#2e261f]">
+          <div className="space-y-1 min-w-0">
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 text-xs text-amber-400 hover:text-amber-300 transition-colors mb-1"
+              className="inline-flex items-center gap-1.5 text-xs text-amber-400 hover:text-amber-300 transition-colors mb-1 py-1"
             >
               <ArrowLeft size={13} /> Back to Dashboard
             </Link>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-stone-100">
+            <h1 className="text-lg min-[420px]:text-xl sm:text-2xl font-bold tracking-tight text-stone-100 break-words">
               Resume Templates Gallery
             </h1>
-            <p className="text-xs sm:text-sm text-stone-400">
+            <p className="text-xs sm:text-sm text-stone-400 max-w-2xl">
               Choose an ATS-friendly layout designed for your industry. Select a template and start building.
             </p>
           </div>
@@ -47,19 +47,21 @@ export default function TemplatesPage() {
           <button
             type="button"
             onClick={handleCreateWithTemplate}
-            className="common-btn"
+            className="common-btn w-full md:w-auto flex-shrink-0 justify-center whitespace-normal md:whitespace-nowrap"
           >
             <Plus size={14} /> Start Resume with Selected
           </button>
         </div>
 
         {/* Gallery */}
-        <TemplateGallery
-          selectedTemplateId={selectedId}
-          onSelectTemplate={handleSelectTemplate}
-          onProceed={handleCreateWithTemplate}
-          showProceedButton={true}
-        />
+        <div className="min-w-0">
+          <TemplateGallery
+            selectedTemplateId={selectedId}
+            onSelectTemplate={handleSelectTemplate}
+            onProceed={handleCreateWithTemplate}
+            showProceedButton={true}
+          />
+        </div>
       </div>
     </div>
   );

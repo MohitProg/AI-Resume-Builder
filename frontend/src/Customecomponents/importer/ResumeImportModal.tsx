@@ -155,26 +155,27 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm">
-      <div className="relative w-full max-w-2xl bg-[#1a1612] border border-[#3e3227] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-sm">
+      <div className="relative w-full max-w-2xl bg-[#1a1612] border border-[#3e3227] rounded-xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[94vh] max-h-[94dvh] sm:max-h-[90vh]">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#2e261f] bg-[#14110e]">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center">
+        <div className="flex items-center justify-between gap-3 px-3.5 sm:px-5 py-3 sm:py-4 border-b border-[#2e261f] bg-[#14110e]">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center flex-shrink-0">
               <Upload size={16} />
             </div>
-            <div>
-              <h2 className="text-base font-semibold text-stone-100">
+            <div className="min-w-0">
+              <h2 className="text-sm sm:text-base font-semibold text-stone-100 truncate">
                 Import Existing Resume
               </h2>
-              <p className="text-xs text-stone-400">
+              <p className="text-[11px] sm:text-xs text-stone-400 line-clamp-2 sm:line-clamp-none">
                 Extract details automatically and review before editing
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-stone-400 hover:text-stone-100 hover:bg-[#28211a] transition-colors"
+            aria-label="Close"
+            className="w-9 h-9 sm:w-8 sm:h-8 flex-shrink-0 rounded-lg flex items-center justify-center text-stone-400 hover:text-stone-100 hover:bg-[#28211a] transition-colors"
           >
             <X size={16} />
           </button>
@@ -182,37 +183,35 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
 
         {/* Tab selection */}
         {!extractedData && (
-          <div className="flex items-center gap-1 px-5 pt-3 border-b border-[#2e261f] bg-[#17130f]">
+          <div className="flex items-center gap-1 px-3.5 sm:px-5 pt-3 border-b border-[#2e261f] bg-[#17130f] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <button
               type="button"
               onClick={() => setActiveTab("upload")}
-              className={`flex items-center gap-2 px-3 py-2 text-xs font-medium border-b-2 transition-colors ${
-                activeTab === "upload"
+              className={`flex items-center gap-2 px-2.5 sm:px-3 py-2 text-xs font-medium border-b-2 transition-colors whitespace-nowrap flex-shrink-0 ${activeTab === "upload"
                   ? "border-amber-500 text-amber-400 font-semibold"
                   : "border-transparent text-stone-400 hover:text-stone-200"
-              }`}
+                }`}
             >
-              <FileText size={13} /> Upload File (.pdf, .json, .txt)
+              <FileText size={13} /> Upload File
+              <span className="hidden sm:inline">(.pdf, .json, .txt)</span>
             </button>
             <button
               type="button"
               onClick={() => setActiveTab("paste")}
-              className={`flex items-center gap-2 px-3 py-2 text-xs font-medium border-b-2 transition-colors ${
-                activeTab === "paste"
+              className={`flex items-center gap-2 px-2.5 sm:px-3 py-2 text-xs font-medium border-b-2 transition-colors whitespace-nowrap flex-shrink-0 ${activeTab === "paste"
                   ? "border-amber-500 text-amber-400 font-semibold"
                   : "border-transparent text-stone-400 hover:text-stone-200"
-              }`}
+                }`}
             >
               <ClipboardPaste size={13} /> Paste Text
             </button>
             <button
               type="button"
               onClick={() => setActiveTab("samples")}
-              className={`flex items-center gap-2 px-3 py-2 text-xs font-medium border-b-2 transition-colors ${
-                activeTab === "samples"
+              className={`flex items-center gap-2 px-2.5 sm:px-3 py-2 text-xs font-medium border-b-2 transition-colors whitespace-nowrap flex-shrink-0 ${activeTab === "samples"
                   ? "border-amber-500 text-amber-400 font-semibold"
                   : "border-transparent text-stone-400 hover:text-stone-200"
-              }`}
+                }`}
             >
               <Sparkles size={13} /> Starter Profiles
             </button>
@@ -220,24 +219,24 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
         )}
 
         {/* Body Area */}
-        <div className="p-5 overflow-y-auto flex-1 space-y-4">
+        <div className="p-3.5 sm:p-5 overflow-y-auto flex-1 min-h-0 space-y-4">
           {isProcessing ? (
-            <div className="py-16 flex flex-col items-center justify-center gap-3">
+            <div className="py-10 sm:py-16 px-2 flex flex-col items-center justify-center gap-3 text-center">
               <CustomSpinner size="24" />
               <p className="text-sm font-medium text-amber-300">
                 AI is analyzing and extracting your resume details…
               </p>
-              <p className="text-xs text-stone-400">
+              <p className="text-xs text-stone-400 max-w-sm">
                 Parsing candidate profile, work experience, education, and skill categories
               </p>
             </div>
           ) : extractedData ? (
             /* Review Extracted Data */
             <div className="space-y-4">
-              <div className="flex items-center justify-between bg-amber-500/10 border border-amber-500/25 rounded-xl p-3">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 size={16} className="text-emerald-400" />
-                  <div>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-amber-500/10 border border-amber-500/25 rounded-xl p-3">
+                <div className="flex items-start sm:items-center gap-2 min-w-0">
+                  <CheckCircle2 size={16} className="text-emerald-400 flex-shrink-0 mt-0.5 sm:mt-0" />
+                  <div className="min-w-0">
                     <p className="text-xs font-semibold text-stone-100">
                       Successfully Extracted All Resume Details
                     </p>
@@ -250,39 +249,39 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
                   variant="outline"
                   size="sm"
                   onClick={handleReset}
-                  className="text-xs h-7 px-2.5 bg-transparent border-stone-700 text-stone-300 hover:bg-[#28211a]"
+                  className="text-xs h-8 sm:h-7 px-2.5 w-full sm:w-auto flex-shrink-0 bg-transparent border-stone-700 text-stone-300 hover:bg-[#28211a]"
                 >
                   Choose Different File
                 </Button>
               </div>
 
               {/* Personal Info summary */}
-              <div className="bg-[#120f0c] p-3.5 rounded-xl border border-[#2e261f] space-y-2">
+              <div className="bg-[#120f0c] p-3 sm:p-3.5 rounded-xl border border-[#2e261f] space-y-2">
                 <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-400">
                   Personal Details
                 </span>
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div>
+                <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-2 text-xs">
+                  <div className="min-w-0">
                     <span className="text-stone-500 block text-[10px]">Full Name</span>
-                    <span className="font-semibold text-stone-100">
+                    <span className="font-semibold text-stone-100 break-words">
                       {extractedData.personal.fullName || "—"}
                     </span>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <span className="text-stone-500 block text-[10px]">Email</span>
-                    <span className="font-semibold text-stone-100">
+                    <span className="font-semibold text-stone-100 break-all">
                       {extractedData.personal.email || "—"}
                     </span>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <span className="text-stone-500 block text-[10px]">Phone</span>
-                    <span className="font-medium text-stone-200">
+                    <span className="font-medium text-stone-200 break-words">
                       {extractedData.personal.phone || "—"}
                     </span>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <span className="text-stone-500 block text-[10px]">Location</span>
-                    <span className="font-medium text-stone-200">
+                    <span className="font-medium text-stone-200 break-words">
                       {extractedData.personal.address || "—"}
                     </span>
                   </div>
@@ -292,7 +291,7 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
                     <span className="text-stone-500 block text-[10px] mb-0.5">
                       Professional Summary
                     </span>
-                    <p className="text-xs text-stone-300 line-clamp-3">
+                    <p className="text-xs text-stone-300 line-clamp-3 break-words">
                       {extractedData.personal.summary}
                     </p>
                   </div>
@@ -355,11 +354,10 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
                   processSelectedFile(file);
                 }
               }}
-              className={`border-2 border-dashed rounded-2xl p-8 flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-200 select-none ${
-                isDragging
+              className={`border-2 border-dashed rounded-xl sm:rounded-2xl p-5 sm:p-8 flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-200 select-none ${isDragging
                   ? "border-amber-400 bg-amber-500/15 scale-[1.01] shadow-xl shadow-amber-500/10 ring-2 ring-amber-500/30"
                   : "border-[#3e3227] hover:border-amber-500/50 bg-[#14110e]/60 hover:bg-[#1a1510]"
-              }`}
+                }`}
             >
               <input
                 ref={fileInputRef}
@@ -369,15 +367,14 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
                 className="hidden"
               />
               <div
-                className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-3 transition-transform duration-200 ${
-                  isDragging
+                className={`w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center mb-3 transition-transform duration-200 ${isDragging
                     ? "bg-amber-500 text-[#14110e] scale-110 shadow-lg shadow-amber-500/30 animate-pulse"
                     : "bg-amber-500/10 text-amber-400"
-                }`}
+                  }`}
               >
                 <Upload size={24} />
               </div>
-              <h3 className="font-semibold text-sm text-stone-100 mb-1">
+              <h3 className="font-semibold text-sm text-stone-100 mb-1 px-1">
                 {isDragging
                   ? "Release to drop and extract resume details!"
                   : "Drop your resume file here or click to browse"}
@@ -385,8 +382,8 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
               <p className="text-xs text-stone-400 mb-3 max-w-sm">
                 Supports PDF documents (.pdf), JSON resume exports (.json), or text files (.txt)
               </p>
-              <span className="text-[11px] text-amber-400/90 bg-amber-500/10 border border-amber-500/20 px-3 py-1 rounded-full flex items-center gap-1.5">
-                <Cpu size={12} /> Powered by Gemini AI structured extraction
+              <span className="text-[10px] sm:text-[11px] text-amber-400/90 bg-amber-500/10 border border-amber-500/20 px-3 py-1 rounded-full flex items-center justify-center gap-1.5 max-w-full">
+                <Cpu size={12} className="flex-shrink-0" /> Powered by Gemini AI structured extraction
               </span>
             </div>
           ) : activeTab === "paste" ? (
@@ -400,7 +397,7 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
                 onChange={(e) => setPastedText(e.target.value)}
                 placeholder="Paste the full text of your resume here..."
                 rows={10}
-                className="w-full bg-[#120f0c] border border-[#3e3227] rounded-xl p-3 text-xs text-stone-200 placeholder-stone-600 focus:outline-none focus:border-amber-500 resize-none font-mono"
+                className="w-full min-h-[180px] sm:min-h-0 bg-[#120f0c] border border-[#3e3227] rounded-xl p-3 text-xs text-stone-200 placeholder-stone-600 focus:outline-none focus:border-amber-500 resize-none font-mono"
               />
               <Button
                 type="button"
@@ -421,13 +418,13 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
                   <div
                     key={sample.label}
                     onClick={() => handleSelectSample(sample)}
-                    className="p-3.5 rounded-xl border border-[#3a2e24] bg-[#14110e] hover:border-amber-500/40 hover:bg-[#201a14] cursor-pointer transition-all"
+                    className="p-3 sm:p-3.5 min-w-0 rounded-xl border border-[#3a2e24] bg-[#14110e] hover:border-amber-500/40 hover:bg-[#201a14] cursor-pointer transition-all"
                   >
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-xs font-semibold text-stone-100">
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span className="text-xs font-semibold text-stone-100 truncate min-w-0">
                         {sample.label}
                       </span>
-                      <span className="text-[10px] text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded">
+                      <span className="text-[10px] text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded flex-shrink-0 max-w-[50%] truncate">
                         {sample.role}
                       </span>
                     </div>
@@ -442,12 +439,12 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
         </div>
 
         {/* Footer actions */}
-        <div className="flex items-center justify-between px-5 py-3.5 border-t border-[#2e261f] bg-[#14110e]">
+        <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 px-3.5 sm:px-5 py-3 sm:py-3.5 border-t border-[#2e261f] bg-[#14110e]">
           <Button
             type="button"
             variant="outline"
             onClick={onClose}
-            className="secondary-btn"
+            className="secondary-btn w-full sm:w-auto"
           >
             Cancel
           </Button>
@@ -456,7 +453,7 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
             <Button
               type="button"
               onClick={handleConfirmImport}
-              className="common-btn"
+              className="common-btn w-full sm:w-auto h-auto min-h-9 whitespace-normal"
             >
               Fill Details in Resume Builder <ArrowRight size={14} />
             </Button>

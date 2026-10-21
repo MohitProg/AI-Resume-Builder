@@ -60,28 +60,28 @@ export const TemplateGallery: React.FC<TemplateGalleryProps> = ({
     allTemplates.find((t) => t.id === selectedTemplateId) || allTemplates[0];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6 w-full min-w-0 max-w-full">
       {/* Header bar & actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#2e261f]">
-        <div>
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 pb-4 border-b border-[#2e261f]">
+        <div className="min-w-0">
           <div className="flex items-center gap-2 mb-1">
-            <span className="w-5 h-5 rounded-md bg-amber-500/20 text-amber-400 flex items-center justify-center text-xs">
+            <span className="w-5 h-5 rounded-md bg-amber-500/20 text-amber-400 flex items-center justify-center text-xs flex-shrink-0">
               <Sparkles size={12} />
             </span>
             <h2 className="text-base sm:text-lg font-semibold text-stone-100">
               Browse & Create Resume Templates
             </h2>
           </div>
-          <p className="text-xs text-stone-400">
+          <p className="text-xs text-stone-400 break-words">
             Selected: <span className="text-amber-400 font-semibold">{activeTemplate?.name}</span> · Templates saved in your database are automatically loaded below.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 w-full md:w-auto flex-shrink-0">
           <Button
             type="button"
             onClick={() => setIsCreateModalOpen(true)}
-            className="common-btn text-xs py-2 h-9"
+            className="common-btn text-xs py-2 h-9 w-full md:w-auto"
           >
             <Plus size={13} /> Create Your Own Template
           </Button>
@@ -95,11 +95,10 @@ export const TemplateGallery: React.FC<TemplateGalleryProps> = ({
             key={cat}
             type="button"
             onClick={() => setFilterCategory(cat)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-              filterCategory === cat
+            className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${filterCategory === cat
                 ? "bg-amber-500 text-stone-950 font-semibold shadow-sm"
                 : "bg-[#201a14] text-stone-400 hover:text-stone-200 hover:bg-[#28211a] border border-[#2e261f]"
-            }`}
+              }`}
           >
             {cat} {cat === "Custom" && dbTemplates.length > 0 && `(${dbTemplates.length})`}
           </button>
@@ -107,7 +106,7 @@ export const TemplateGallery: React.FC<TemplateGalleryProps> = ({
       </div>
 
       {/* Grid of Templates */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-5 [&>*]:min-w-0">
         {filteredTemplates.map((template) => (
           <TemplateCard
             key={template.id}
@@ -120,20 +119,20 @@ export const TemplateGallery: React.FC<TemplateGalleryProps> = ({
 
       {/* Optional bottom proceed bar */}
       {showProceedButton && onProceed && (
-        <div className="sticky bottom-4 z-20 flex items-center justify-between p-4 bg-[#1f1914] border border-amber-500/30 rounded-2xl shadow-xl shadow-black/40">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
+        <div className="sticky bottom-2 sm:bottom-4 z-20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 sm:p-4 bg-[#1f1914] border border-amber-500/30 rounded-xl sm:rounded-2xl shadow-xl shadow-black/40">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center flex-shrink-0">
               <CheckCircle2 size={16} />
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="text-xs text-stone-400">Currently Selected</p>
-              <p className="text-sm font-semibold text-stone-100">{activeTemplate?.name}</p>
+              <p className="text-sm font-semibold text-stone-100 truncate">{activeTemplate?.name}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onProceed}
-            className="common-btn"
+            className="common-btn w-full sm:w-auto flex-shrink-0 justify-center"
           >
             Continue with this Template →
           </button>
