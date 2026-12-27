@@ -1,28 +1,9 @@
 import type { PersonalInfo } from "@/types/interface";
 import { FloatField, FloatTextarea } from "./components";
 import { G2, Span2 } from "./components";
-import { z } from "zod";
 import CustomErrorMessage from "./CustomErrorMessage";
 
-export const personalInfoSchema = z.object({
-  fullName: z.string().trim().min(1, "Full name is required"),
-
-  email: z
-    .string()
-    .trim()
-    .min(1, "Email is required")
-    .email("Invalid email address"),
-
-  phone: z.string().trim().min(1, "Phone number is required"),
-
-  address: z.string().trim(),
-
-  linkedin: z.string().trim(),
-
-  website: z.string().trim(),
-
-  summary: z.string().trim().min(40, "Summary is Required of 40 Character"),
-});
+export { personalInfoSchema } from "@/lib/resumeValidation";
 
 export function PersonalStep({
   data,
@@ -35,6 +16,7 @@ export function PersonalStep({
 }) {
   const s = (k: keyof PersonalInfo) => (v: string) =>
     onChange({ ...data, [k]: v });
+  const err = (k: keyof PersonalInfo) => errors?.[k];
   return (
     <G2>
       <div className="space-y-1">
@@ -44,11 +26,11 @@ export function PersonalStep({
           label="Full Name"
           value={data.fullName}
           onChange={s("fullName")}
+          error={Boolean(err("fullName"))}
+          maxLength={120}
         />
 
-        {errors && errors.fullName && (
-          <CustomErrorMessage message={errors.fullName} />
-        )}
+        {err("fullName") && <CustomErrorMessage message={err("fullName")!} />}
       </div>
       <div className="space-y-1">
         <FloatField
@@ -57,11 +39,10 @@ export function PersonalStep({
           label="Email Address"
           value={data.email}
           onChange={s("email")}
-          // type="email"
+          error={Boolean(err("email"))}
+          maxLength={254}
         />
-        {errors && errors.email && (
-          <CustomErrorMessage message={errors.email} />
-        )}
+        {err("email") && <CustomErrorMessage message={err("email")!} />}
       </div>
 
       <div className="space-y-1">
@@ -71,54 +52,54 @@ export function PersonalStep({
           label="Phone Number"
           value={data.phone}
           onChange={s("phone")}
+          error={Boolean(err("phone"))}
+          maxLength={30}
         />
-        {errors && errors.phone && (
-          <CustomErrorMessage message={errors.phone} />
-        )}
+        {err("phone") && <CustomErrorMessage message={err("phone")!} />}
       </div>
       <div className="space-y-1">
         <FloatField
           name="address"
           id="address"
-          label="City / Location"
+          label="City / Location (optional)"
           value={data.address}
           onChange={s("address")}
+          error={Boolean(err("address"))}
+          maxLength={200}
         />
 
-        {errors && errors.address && (
-          <CustomErrorMessage message={errors.address} />
-        )}
+        {err("address") && <CustomErrorMessage message={err("address")!} />}
       </div>
 
       <div className="space-y-1">
         <FloatField
           name="linkedin"
           id="linkedin"
-          label="LinkedIn URL"
+          label="LinkedIn URL (optional)"
           value={data.linkedin}
           onChange={s("linkedin")}
+          error={Boolean(err("linkedin"))}
+          maxLength={200}
         />
-        {errors && errors.linkedin && (
-          <CustomErrorMessage message={errors.linkedin} />
-        )}
+        {err("linkedin") && <CustomErrorMessage message={err("linkedin")!} />}
       </div>
 
       <div className="space-y-1">
         <FloatField
           name="website"
           id="website"
-          label="Portfolio / Website"
+          label="Portfolio / Website (optional)"
           value={data.website}
           onChange={s("website")}
+          error={Boolean(err("website"))}
+          maxLength={200}
         />
 
-        {errors && errors.website && (
-          <CustomErrorMessage message={errors.website} />
-        )}
+        {err("website") && <CustomErrorMessage message={err("website")!} />}
       </div>
 
       <Span2>
-        <div className="space-y-1 w-full">
+        <div className="w-full space-y-1">
           <FloatTextarea
             id="summary"
             name="summary"
@@ -126,9 +107,15 @@ export function PersonalStep({
             value={data.summary}
             onChange={s("summary")}
             rows={4}
+            error={Boolean(err("summary"))}
+            maxLength={3000}
           />
-          {errors && errors.summary && (
-            <CustomErrorMessage message={errors.summary} />
+          {err("summary") ? (
+            <CustomErrorMessage message={err("summary")!} />
+          ) : (
+            <p className="pt-0.5 text-[10.5px] text-faint">
+              {data.summary.trim().length}/40 characters minimum
+            </p>
           )}
         </div>
       </Span2>

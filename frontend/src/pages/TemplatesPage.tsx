@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import { TemplateGallery } from "@/Customecomponents/templates/TemplateGallery";
 import {
-  RESUME_TEMPLATES,
   DEFAULT_TEMPLATE_ID,
   type ResumeTemplate,
 } from "@/Customecomponents/templates/templateData";
@@ -25,29 +24,30 @@ export default function TemplatesPage() {
   };
 
   return (
-    <div className="min-h-screen min-h-[100dvh] w-full max-w-full overflow-x-hidden bg-[#14110e] text-[#f9f6f0] px-3 py-4 min-[420px]:p-4 sm:p-6 lg:p-8">
-      <div className="max-w-6xl mx-auto space-y-4 sm:space-y-6 min-w-0">
-        {/* Navigation Breadcrumb / Top Bar */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 pb-4 border-b border-[#2e261f]">
-          <div className="space-y-1 min-w-0">
+    <div className="min-h-full w-full max-w-full overflow-x-hidden bg-canvas px-3 py-5 text-ink sm:px-6 sm:py-7 lg:px-8">
+      <div className="mx-auto w-full max-w-6xl min-w-0 space-y-5">
+        {/* Top Bar */}
+        <div className="flex flex-col justify-between gap-4 border-b border-line pb-5 md:flex-row md:items-end">
+          <div className="min-w-0 space-y-1.5">
             <Link
-              to="/"
-              className="inline-flex items-center gap-1.5 text-xs text-amber-400 hover:text-amber-300 transition-colors mb-1 py-1"
+              to="/dashboard"
+              className="inline-flex items-center gap-1.5 text-[12px] text-muted-text transition-colors hover:text-accent-text"
             >
               <ArrowLeft size={13} /> Back to Dashboard
             </Link>
-            <h1 className="text-lg min-[420px]:text-xl sm:text-2xl font-bold tracking-tight text-stone-100 break-words">
-              Resume Templates Gallery
+            <h1 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">
+              Resume Templates
             </h1>
-            <p className="text-xs sm:text-sm text-stone-400 max-w-2xl">
-              Choose an ATS-friendly layout designed for your industry. Select a template and start building.
+            <p className="max-w-2xl text-[13px] leading-relaxed text-muted-text">
+              Choose an ATS-friendly layout designed for your industry. Select a
+              template and start building.
             </p>
           </div>
 
           <button
             type="button"
             onClick={handleCreateWithTemplate}
-            className="common-btn w-full md:w-auto flex-shrink-0 justify-center whitespace-normal md:whitespace-nowrap"
+            className="common-btn h-10 w-full shrink-0 justify-center whitespace-normal px-4 py-0 text-[12.5px] md:w-auto md:whitespace-nowrap"
           >
             <Plus size={14} /> Start Resume with Selected
           </button>

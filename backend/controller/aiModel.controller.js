@@ -57,27 +57,37 @@ export const SaveUserAiModelPreference = async (req, res) => {
       });
     }
 
-    const { modelId, modelName, provider, speed, isFree, description, intendedUse } = req.body;
+    const modelId =
+      typeof req.body?.modelId === "string" ? req.body.modelId.trim() : "";
 
     if (!modelId) {
       return res.status(400).json({
         success: false,
-        message: "modelId is required",
+        message: "Please select an AI model",
+        fieldErrors: { modelId: "Please select an AI model" },
       });
     }
 
     const matchedCatalog = AVAILABLE_AI_MODELS.find((m) => m.modelId === modelId);
+    if (!matchedCatalog) {
+      return res.status(400).json({
+        success: false,
+        message: "Unsupported AI model",
+        fieldErrors: { modelId: "Unsupported AI model" },
+      });
+    }
 
+    // Always persist catalog metadata instead of trusting client-supplied values.
     const updatedPreference = await UserAiModel.findOneAndUpdate(
       { userId },
       {
-        modelId,
-        modelName: modelName || matchedCatalog?.modelName || modelId,
-        provider: provider || matchedCatalog?.provider || "Google AI",
-        speed: speed || matchedCatalog?.speed || "Ultra-Fast",
-        isFree: isFree !== undefined ? isFree : (matchedCatalog?.isFree ?? true),
-        description: description || matchedCatalog?.description || "",
-        intendedUse: intendedUse || matchedCatalog?.intendedUse || "",
+        modelId: matchedCatalog.modelId,
+        modelName: matchedCatalog.modelName,
+        provider: matchedCatalog.provider,
+        speed: matchedCatalog.speed,
+        isFree: matchedCatalog.isFree,
+        description: matchedCatalog.description,
+        intendedUse: matchedCatalog.intendedUse,
       },
       { upsert: true, new: true, setDefaultsOnInsert: true }
     );
@@ -88,10 +98,10 @@ export const SaveUserAiModelPreference = async (req, res) => {
       data: updatedPreference,
     });
   } catch (error) {
-    console.error("Error saving user AI model preference:", error);
+    console.error("Error saving user AI model preference:", error.message);
     return res.status(500).json({
       success: false,
-      message: error.message || "Failed to save AI model preference",
+      message: "Failed to save AI model preference",
     });
   }
 };
@@ -109,17 +119,31 @@ export const GetUserAiModelPreference = async (req, res) => {
     }
 
     let preference = await UserAiModel.findOne({ userId });
+    const defaultModel = AVAILABLE_AI_MODELS[0];
 
     if (!preference) {
       preference = {
         userId,
-        modelId: "gemini-2.5-flash",
-        modelName: "Gemini 2.5 Flash",
-        provider: "Google AI",
-        speed: "Ultra-Fast",
-        isFree: true,
-        description: "The primary high-efficiency model configured in the backend.",
-        intendedUse: "Best for end-to-end resume generation and layout formatting.",
+        modelId: defaultModel.modelId,
+        modelName: defaultModel.modelName,
+        provider: defaultModel.provider,
+        speed: defaultModel.speed,
+        isFree: defaultModel.isFree,
+        description: defaultModel.description,
+        intendedUse: defaultModel.intendedUse,
+      };
+    } else if (
+      !AVAILABLE_AI_MODELS.some((model) => model.modelId === preference.modelId)
+    ) {
+      preference = {
+        ...(preference.toObject ? preference.toObject() : preference),
+        modelId: defaultModel.modelId,
+        modelName: defaultModel.modelName,
+        provider: defaultModel.provider,
+        speed: defaultModel.speed,
+        isFree: defaultModel.isFree,
+        description: defaultModel.description,
+        intendedUse: defaultModel.intendedUse,
       };
     }
 
@@ -129,10 +153,10 @@ export const GetUserAiModelPreference = async (req, res) => {
       data: preference,
     });
   } catch (error) {
-    console.error("Error fetching user AI model preference:", error);
+    console.error("Error fetching user AI model preference:", error.message);
     return res.status(500).json({
       success: false,
-      message: error.message || "Failed to fetch AI model preference",
+      message: "Failed to fetch AI model preference",
     });
   }
 };

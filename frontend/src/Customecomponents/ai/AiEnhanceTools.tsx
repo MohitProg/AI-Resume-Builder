@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Sparkles, Briefcase, Wand2, Target, Check, RefreshCw } from "lucide-react";
+import { Sparkles, Briefcase, Wand2, Target, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface AiEnhanceToolsProps {
@@ -35,104 +35,118 @@ export const AiEnhanceTools: React.FC<AiEnhanceToolsProps> = ({
     setTargetJob("");
   };
 
+  const presets = [
+    {
+      key: "star-bullets",
+      icon: Sparkles,
+      title: "STAR Bullet Points",
+      desc: "Action verbs & measurable impact",
+      instruction: `[ACHIEVEMENT OPTIMIZATION]: Rewrite work experience bullets using the STAR method (Situation, Task, Action, Result). Start every bullet with strong active verbs (e.g., "Spearheaded", "Engineered", "Reduced", "Accelerated") and preserve all original facts accurately.`,
+    },
+    {
+      key: "ats-keywords",
+      icon: Target,
+      title: "ATS Keywords & Tags",
+      desc: "Standard headers & parser-friendly structure",
+      instruction: `[ATS STRICT COMPLIANCE]: Maximize ATS parsing readability. Ensure section titles use standard capitalization (EXPERIENCE, EDUCATION, SKILLS). Group skills cleanly by technical taxonomy with zero formatting ambiguity.`,
+    },
+  ];
+
   return (
-    <div className="space-y-3 p-4 rounded-2xl bg-[#1a1612] border border-[#2e261f]">
-      <div className="flex items-center justify-between">
+    <div className="space-y-3 rounded-xl border border-line bg-field p-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Wand2 size={14} className="text-amber-400" />
-          <span className="text-xs font-semibold text-stone-200">
-            AI Resume Enhancement Presets
+          <Wand2 size={14} className="text-accent-text" />
+          <span className="text-[12px] font-semibold text-ink-2">
+            AI Enhancement Presets
           </span>
         </div>
-        <span className="text-[10px] text-stone-400">Click to append to AI instructions</span>
+        <span className="text-[10px] text-faint">
+          Click to append to instructions
+        </span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        {/* Preset 1: Action Verbs & STAR */}
-        <button
-          type="button"
-          onClick={() =>
-            applyEnhancement(
-              "star-bullets",
-              `[ACHIEVEMENT OPTIMIZATION]: Rewrite work experience bullets using the STAR method (Situation, Task, Action, Result). Start every bullet with strong active verbs (e.g., "Spearheaded", "Engineered", "Reduced", "Accelerated") and preserve all original facts accurately.`
-            )
-          }
-          className="flex items-center gap-2 p-2.5 rounded-xl bg-[#221c16] hover:bg-[#28211a] border border-[#3a2e24] text-left transition-colors group"
-        >
-          <div className="w-6 h-6 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0">
-            {appliedTool === "star-bullets" ? <Check size={12} /> : <Sparkles size={12} />}
-          </div>
-          <div>
-            <p className="text-xs font-medium text-stone-200 group-hover:text-amber-300">
-              STAR Bullet Points
-            </p>
-            <p className="text-[10px] text-stone-500">Action verbs & quantifiable impact</p>
-          </div>
-        </button>
-
-        {/* Preset 2: ATS Keyword Polish */}
-        <button
-          type="button"
-          onClick={() =>
-            applyEnhancement(
-              "ats-keywords",
-              `[ATS STRICT COMPLIANCE]: Maximize ATS parsing readability. Ensure section titles use standard capitalization (EXPERIENCE, EDUCATION, SKILLS). Group skills cleanly by technical taxonomy with zero formatting ambiguity.`
-            )
-          }
-          className="flex items-center gap-2 p-2.5 rounded-xl bg-[#221c16] hover:bg-[#28211a] border border-[#3a2e24] text-left transition-colors group"
-        >
-          <div className="w-6 h-6 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0">
-            {appliedTool === "ats-keywords" ? <Check size={12} /> : <Target size={12} />}
-          </div>
-          <div>
-            <p className="text-xs font-medium text-stone-200 group-hover:text-amber-300">
-              ATS Keywords & Tags
-            </p>
-            <p className="text-[10px] text-stone-500">Standard headers & high parser score</p>
-          </div>
-        </button>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        {presets.map((preset) => {
+          const Icon = preset.icon;
+          const applied = appliedTool === preset.key;
+          return (
+            <button
+              key={preset.key}
+              type="button"
+              onClick={() => applyEnhancement(preset.key, preset.instruction)}
+              className="group flex items-center gap-2.5 rounded-xl border border-line bg-tint/[0.03] p-2.5 text-left transition-all hover:border-blue-400/40 hover:bg-blue-500/[0.08]"
+            >
+              <div
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors ${
+                  applied
+                    ? "bg-emerald-500/15 text-success"
+                    : "bg-blue-500/12 text-accent-text"
+                }`}
+              >
+                {applied ? <Check size={13} /> : <Icon size={13} />}
+              </div>
+              <div className="min-w-0">
+                <p className="truncate text-[11.5px] font-medium text-ink-2 group-hover:text-accent-text-soft">
+                  {preset.title}
+                </p>
+                <p className="truncate text-[10px] text-faint">
+                  {preset.desc}
+                </p>
+              </div>
+            </button>
+          );
+        })}
 
         {/* Preset 3: Job Tailoring */}
         <button
           type="button"
           onClick={() => setShowJobInput(!showJobInput)}
-          className={`flex items-center gap-2 p-2.5 rounded-xl border text-left transition-colors group ${
+          className={`group flex items-center gap-2.5 rounded-xl border p-2.5 text-left transition-all ${
             showJobInput
-              ? "bg-[#28211a] border-amber-500/50"
-              : "bg-[#221c16] hover:bg-[#28211a] border-[#3a2e24]"
+              ? "border-blue-400/45 bg-blue-500/[0.1]"
+              : "border-line bg-tint/[0.03] hover:border-blue-400/40 hover:bg-blue-500/[0.08]"
           }`}
         >
-          <div className="w-6 h-6 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0">
-            <Briefcase size={12} />
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-500/12 text-accent-text">
+            <Briefcase size={13} />
           </div>
-          <div>
-            <p className="text-xs font-medium text-stone-200 group-hover:text-amber-300">
+          <div className="min-w-0">
+            <p className="truncate text-[11.5px] font-medium text-ink-2 group-hover:text-accent-text-soft">
               Tailor to Job Role
             </p>
-            <p className="text-[10px] text-stone-500">Target a specific job title</p>
+            <p className="truncate text-[10px] text-faint">
+              Target a specific job title
+            </p>
           </div>
         </button>
       </div>
 
       {/* Target Job Input Box */}
       {showJobInput && (
-        <div className="p-3 bg-[#120f0c] rounded-xl border border-amber-500/30 space-y-2 mt-2">
-          <label className="text-xs font-medium text-stone-300 block">
+        <div className="animate-fade space-y-2 rounded-xl border border-blue-400/30 bg-surface p-3">
+          <label className="block text-[11.5px] font-medium text-ink-3">
             Target Job Title or Requirements:
           </label>
-          <div className="flex gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row">
             <input
               type="text"
               value={targetJob}
               onChange={(e) => setTargetJob(e.target.value)}
-              placeholder="e.g. Senior Full Stack Engineer, Cloud Architect, Product Designer..."
-              className="flex-1 bg-[#1a1612] border border-[#3e3227] rounded-lg px-3 py-1.5 text-xs text-stone-100 placeholder-stone-500 focus:outline-none focus:border-amber-500"
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleApplyJobTailoring();
+                }
+              }}
+              placeholder="e.g. Senior Full Stack Engineer, Cloud Architect…"
+              className="field-base h-9 flex-1 px-3 text-[12px]"
             />
             <Button
               type="button"
               onClick={handleApplyJobTailoring}
               disabled={!targetJob.trim()}
-              className="bg-amber-500 text-stone-950 font-semibold text-xs px-3 py-1.5 h-auto rounded-lg hover:bg-amber-400"
+              className="h-9 shrink-0 rounded-lg bg-blue-600 px-3.5 text-[12px] font-semibold text-on-accent hover:bg-blue-700"
             >
               Apply Tailoring
             </Button>

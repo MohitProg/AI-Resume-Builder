@@ -19,49 +19,50 @@ export function PdfPreview({ url }: { url: string }) {
   const [scale, setScale] = useState(1);
 
   return (
-    <div className="rounded-xl overflow-hidden border border-white/[0.08] bg-black/20 shadow-inner">
-      {/* Custom toolbar — matches your dark theme */}
-      <div className="flex items-center justify-between px-3 sm:px-4 py-2.5 border-b border-white/[0.08] bg-white/[0.02]">
-        <div className="flex items-center gap-1.5">
+    <div className="overflow-hidden rounded-xl border border-line bg-inset shadow-inner">
+      {/* Custom toolbar */}
+      <div className="flex items-center justify-between border-b border-line bg-tint/[0.025] px-3 py-2">
+        <div className="flex items-center gap-1">
           <button
             onClick={() => setPageNumber((p) => Math.max(1, p - 1))}
             disabled={pageNumber <= 1}
-            className="w-7 h-7 rounded-lg flex items-center justify-center text-white/50 hover:text-white hover:bg-white/[0.06] disabled:opacity-30 transition-all"
+            className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-text transition-all hover:bg-tint/[0.065] hover:text-ink disabled:opacity-30"
           >
             <ChevronLeft size={14} />
           </button>
-          <span className="text-xs text-white/50 px-1 tabular-nums">
+          <span className="px-1 text-[11px] tabular-nums text-muted-text">
             {pageNumber} / {numPages || "-"}
           </span>
           <button
             onClick={() => setPageNumber((p) => Math.min(numPages, p + 1))}
             disabled={pageNumber >= numPages}
-            className="w-7 h-7 rounded-lg flex items-center justify-center text-white/50 hover:text-white hover:bg-white/[0.06] disabled:opacity-30 transition-all"
+            className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-text transition-all hover:bg-tint/[0.065] hover:text-ink disabled:opacity-30"
           >
             <ChevronRight size={14} />
           </button>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1">
           <button
             onClick={() => setScale((s) => Math.max(0.5, s - 0.1))}
-            className="w-7 h-7 rounded-lg flex items-center justify-center text-white/50 hover:text-white hover:bg-white/[0.06] transition-all"
+            className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-text transition-all hover:bg-tint/[0.065] hover:text-ink"
           >
             <ZoomOut size={14} />
           </button>
-          <span className="text-xs text-white/50 w-10 text-center tabular-nums">
+          <span className="w-10 text-center text-[11px] tabular-nums text-muted-text">
             {Math.round(scale * 100)}%
           </span>
           <button
             onClick={() => setScale((s) => Math.min(2, s + 0.1))}
-            className="w-7 h-7 rounded-lg flex items-center justify-center text-white/50 hover:text-white hover:bg-white/[0.06] transition-all"
+            className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-text transition-all hover:bg-tint/[0.065] hover:text-ink"
           >
             <ZoomIn size={14} />
           </button>
+          <span className="mx-1 h-4 w-px bg-tint/10" />
           <a
             href={url}
             download
-            className="w-7 h-7 rounded-lg flex items-center justify-center text-white/50 hover:text-white hover:bg-white/[0.06] transition-all"
+            className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-text transition-all hover:bg-tint/[0.065] hover:text-accent-text"
           >
             <Download size={14} />
           </a>
@@ -69,15 +70,17 @@ export function PdfPreview({ url }: { url: string }) {
       </div>
 
       {/* PDF render area */}
-      <div className="flex justify-center overflow-auto bg-[#0a0a0a] p-4 h-[420px] sm:h-[550px] md:h-[650px] lg:h-[800px]">
+      <div className="flex h-[420px] justify-center overflow-auto bg-inset p-3 sm:h-[540px] sm:p-4 lg:h-[640px]">
         <Document
           file={url}
           onLoadSuccess={({ numPages }) => setNumPages(numPages)}
           loading={
-            <div className="text-white/30 text-sm py-20">Loading PDF...</div>
+            <div className="py-20 text-[12px] text-faint">
+              Loading PDF...
+            </div>
           }
           error={
-            <div className="text-red-400/70 text-sm py-20">
+            <div className="py-20 text-[12px] text-danger">
               Failed to load PDF
             </div>
           }

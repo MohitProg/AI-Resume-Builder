@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { Plus, Upload, LayoutTemplate, Search, FileText, Sparkles, FolderOpen } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { GetResumeHistory } from "@/api/resume";
@@ -44,49 +44,75 @@ export default function ResumeHistoryPage() {
 
   const stats = useMemo(() => {
     const total = resumes.length;
-    const completed = resumes.filter((r) => r.status === "COMPLETED" || !!r.resumePdf).length;
+    const completed = resumes.filter(
+      (r) => r.status === "COMPLETED" || !!r.resumePdf,
+    ).length;
     const drafts = total - completed;
     return { total, completed, drafts };
   }, [resumes]);
 
+  const statCards = [
+    {
+      label: "Total Resumes",
+      value: stats.total,
+      caption: "In your workspace",
+      icon: FileText,
+      tone: "text-accent-text bg-blue-500/12 border-blue-400/25",
+      valueTone: "text-ink",
+    },
+    {
+      label: "Ready / PDF",
+      value: stats.completed,
+      caption: "PDF generated",
+      icon: Sparkles,
+      tone: "text-success bg-emerald-500/10 border-emerald-500/20",
+      valueTone: "text-success",
+    },
+    {
+      label: "Drafts in Progress",
+      value: stats.drafts,
+      caption: "Waiting to finish",
+      icon: FolderOpen,
+      tone: "text-warning bg-sky-500/12 border-sky-400/25",
+      valueTone: "text-warning",
+    },
+  ];
+
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-[#14110e] text-[#f9f6f0] px-3 py-4 sm:p-6 lg:p-8 xl:p-10">
-      <div className="w-full max-w-5xl 2xl:max-w-6xl mx-auto space-y-4 sm:space-y-6">
-        {/* Top Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 sm:pb-6 border-b border-[#2e261f]">
+    <div className="w-full min-h-full overflow-x-hidden bg-canvas px-3 py-5 text-ink sm:px-6 sm:py-7 lg:px-8">
+      <div className="mx-auto w-full max-w-6xl space-y-5">
+        {/* Page Header */}
+        <div className="flex flex-col justify-between gap-4 border-b border-line pb-5 lg:flex-row lg:items-end">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 mb-1">
-              <span className="shrink-0 w-6 h-6 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center text-xs font-bold">
-                ✦
-              </span>
-              <h1 className="text-lg sm:text-xl lg:text-2xl font-bold tracking-tight text-stone-100 truncate">
-                Resume Dashboard
-              </h1>
-            </div>
-            <p className="text-xs sm:text-sm text-stone-400 leading-relaxed">
-              Manage your resumes, download PDFs, or create a tailored version with AI.
+            <span className="eyebrow text-accent-text">Workspace</span>
+            <h1 className="mt-1.5 text-xl font-bold tracking-tight text-ink sm:text-2xl">
+              Resume Dashboard
+            </h1>
+            <p className="mt-1 text-[13px] leading-relaxed text-muted-text">
+              Manage your resumes, download PDFs, or create a tailored version
+              with AI.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-2.5 sm:flex-wrap w-full md:w-auto">
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
             <button
               type="button"
               onClick={() => setIsImportModalOpen(true)}
-              className="secondary-btn text-xs justify-center w-full sm:w-auto min-h-[40px]"
+              className="secondary-btn h-10 w-full justify-center px-3.5 py-0 text-[12px] sm:w-auto"
             >
               <Upload size={13} /> Import Resume
             </button>
 
             <Link
               to="/templates"
-              className="secondary-btn text-xs justify-center w-full sm:w-auto min-h-[40px]"
+              className="secondary-btn h-10 w-full justify-center px-3.5 py-0 text-[12px] sm:w-auto"
             >
               <LayoutTemplate size={13} /> Templates
             </Link>
 
             <Link
               to="/new-resume"
-              className="common-btn text-xs justify-center col-span-2 sm:col-span-1 w-full sm:w-auto min-h-[40px]"
+              className="common-btn col-span-2 h-10 w-full justify-center px-4 py-0 text-[12px] sm:col-span-1 sm:w-auto"
             >
               <Plus size={14} /> New Resume
             </Link>
@@ -94,69 +120,61 @@ export default function ResumeHistoryPage() {
         </div>
 
         {/* Quick Stats Grid */}
-        <div className="grid grid-cols-3 gap-2 sm:gap-3.5">
-          <div className="bg-[#1c1813] border border-[#2e261f] rounded-xl sm:rounded-2xl p-3 sm:p-4 flex flex-col-reverse sm:flex-row items-start sm:items-center justify-between gap-2 min-w-0">
-            <div className="min-w-0">
-              <p className="text-[10px] sm:text-xs text-stone-400 font-medium leading-tight">Total Resumes</p>
-              <p className="text-xl sm:text-2xl font-bold text-stone-100 mt-0.5 sm:mt-1">{stats.total}</p>
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3">
+          {statCards.map((stat) => (
+            <div
+              key={stat.label}
+              className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-4"
+            >
+              <div className="min-w-0">
+                <p className="truncate text-[11px] font-medium text-faint">
+                  {stat.label}
+                </p>
+                <p
+                  className={`mt-1 text-2xl font-bold leading-none tracking-tight ${stat.valueTone}`}
+                >
+                  {stat.value}
+                </p>
+                <p className="mt-1.5 text-[10.5px] text-fainter">
+                  {stat.caption}
+                </p>
+              </div>
+              <div
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${stat.tone}`}
+              >
+                <stat.icon size={17} />
+              </div>
             </div>
-            <div className="shrink-0 w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
-              <FileText className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
-            </div>
-          </div>
-
-          <div className="bg-[#1c1813] border border-[#2e261f] rounded-xl sm:rounded-2xl p-3 sm:p-4 flex flex-col-reverse sm:flex-row items-start sm:items-center justify-between gap-2 min-w-0">
-            <div className="min-w-0">
-              <p className="text-[10px] sm:text-xs text-stone-400 font-medium leading-tight">
-                <span className="sm:hidden">Ready</span>
-                <span className="hidden sm:inline">Ready / Completed</span>
-              </p>
-              <p className="text-xl sm:text-2xl font-bold text-emerald-400 mt-0.5 sm:mt-1">{stats.completed}</p>
-            </div>
-            <div className="shrink-0 w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
-              <Sparkles className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
-            </div>
-          </div>
-
-          <div className="bg-[#1c1813] border border-[#2e261f] rounded-xl sm:rounded-2xl p-3 sm:p-4 flex flex-col-reverse sm:flex-row items-start sm:items-center justify-between gap-2 min-w-0">
-            <div className="min-w-0">
-              <p className="text-[10px] sm:text-xs text-stone-400 font-medium leading-tight">
-                <span className="sm:hidden">Drafts</span>
-                <span className="hidden sm:inline">Drafts in Progress</span>
-              </p>
-              <p className="text-xl sm:text-2xl font-bold text-amber-400 mt-0.5 sm:mt-1">{stats.drafts}</p>
-            </div>
-            <div className="shrink-0 w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
-              <FolderOpen className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
-            </div>
-          </div>
+          ))}
         </div>
 
         {/* Filter and Search Bar */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1 sm:pt-2">
-          {/* Search Input */}
-          <div className="relative w-full md:flex-1 md:max-w-sm">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-500" />
+        <div className="flex flex-col gap-2.5 md:flex-row md:items-center md:justify-between">
+          <div className="relative w-full md:max-w-sm md:flex-1">
+            <Search
+              size={14}
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-faint"
+            />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search resumes by title or keyword…"
-              className="w-full bg-[#1c1813] border border-[#2e261f] focus:border-amber-500 rounded-xl pl-9 pr-3 py-2.5 sm:py-2 text-base sm:text-xs text-stone-100 placeholder-stone-500 outline-none transition-colors"
+              className="field-base h-10 pl-9 pr-3 text-base sm:text-[13px]"
             />
           </div>
 
-          {/* Status Tabs */}
-          <div className="grid grid-cols-3 md:flex items-center gap-1.5 w-full md:w-auto">
+          <div className="grid w-full grid-cols-3 items-center gap-1 rounded-xl border border-line bg-surface p-1 md:flex md:w-auto">
             {(["ALL", "COMPLETED", "DRAFT"] as const).map((tab) => (
               <button
                 key={tab}
                 type="button"
                 onClick={() => setStatusFilter(tab)}
-                className={`px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium transition-colors text-center ${statusFilter === tab
-                  ? "bg-amber-500 text-stone-950 font-semibold"
-                  : "bg-[#1c1813] text-stone-400 hover:text-stone-200 border border-[#2e261f]"
-                  }`}
+                className={`rounded-lg px-3 py-1.5 text-center text-[12px] font-medium transition-all ${
+                  statusFilter === tab
+                    ? "bg-blue-600 font-semibold text-on-accent shadow-sm"
+                    : "text-muted-text hover:bg-tint/[0.045] hover:text-ink-2"
+                }`}
               >
                 {tab === "ALL" ? "All" : tab === "COMPLETED" ? "Ready" : "Drafts"}
               </button>
@@ -164,38 +182,40 @@ export default function ResumeHistoryPage() {
           </div>
         </div>
 
-        {/* Resumes List Header (hidden on phones where rows stack) */}
-        <div className="hidden sm:grid grid-cols-[1fr_auto_auto] gap-4 px-4 text-[10px] uppercase tracking-wider text-stone-500 font-semibold">
+        {/* Resumes List Header */}
+        <div className="hidden grid-cols-[minmax(0,1fr)_110px_auto] gap-4 px-4 pb-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-fainter sm:grid">
           <span>Resume Document</span>
-          <span className="w-24 text-center">Status</span>
-          <span className="w-16 text-right">Actions</span>
+          <span className="text-center">Status</span>
+          <span className="w-[104px] text-right">Actions</span>
         </div>
 
         {/* Resumes List Content */}
-        <div className="space-y-2 sm:space-y-2.5">
+        <div className="space-y-2">
           {isPending && (
-            <div className="flex flex-col items-center justify-center gap-3 py-12 sm:py-16 bg-[#1a1612] rounded-2xl border border-[#2e261f]">
+            <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-line bg-surface py-14">
               <CustomSpinner size="24" />
-              <p className="text-xs text-stone-400">Loading your resumes…</p>
+              <p className="text-xs text-muted-text">Loading your resumes…</p>
             </div>
           )}
 
-          {!isPending && filteredResumes.length > 0 && (
+          {!isPending &&
+            filteredResumes.length > 0 &&
             filteredResumes.map((resume) => (
               <ResumeBar key={resume.id} resume={resume} />
-            ))
-          )}
+            ))}
 
           {!isPending && filteredResumes.length === 0 && (
-            <div className="flex flex-col items-center justify-center py-12 sm:py-16 px-4 bg-[#1a1612] rounded-2xl border border-[#2e261f] text-center space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
-                <FileText size={22} />
+            <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-line-2 bg-field px-4 py-12 text-center sm:py-16">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-blue-400/25 bg-blue-500/12 text-accent-text">
+                <FileText size={21} />
               </div>
               <div className="max-w-md">
-                <h3 className="text-sm font-semibold text-stone-100">
-                  {searchQuery ? "No matching resumes found" : "No resumes created yet"}
+                <h3 className="text-sm font-semibold text-ink">
+                  {searchQuery
+                    ? "No matching resumes found"
+                    : "No resumes created yet"}
                 </h3>
-                <p className="text-xs text-stone-400 mt-1 leading-relaxed">
+                <p className="mt-1 text-[12.5px] leading-relaxed text-muted-text">
                   {searchQuery
                     ? "Try adjusting your search query or switching the status filter."
                     : "Start building your professional resume from scratch, choose a template, or import an existing document."}
@@ -203,15 +223,18 @@ export default function ResumeHistoryPage() {
               </div>
 
               {!searchQuery && (
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2 w-full sm:w-auto max-w-xs sm:max-w-none">
+                <div className="flex w-full max-w-xs flex-col items-stretch gap-2 pt-1 sm:max-w-none sm:flex-row sm:items-center">
                   <button
                     type="button"
                     onClick={() => setIsImportModalOpen(true)}
-                    className="secondary-btn text-xs justify-center min-h-[40px]"
+                    className="secondary-btn h-10 justify-center px-4 py-0 text-[12px]"
                   >
                     <Upload size={13} /> Import File
                   </button>
-                  <Link to="/new-resume" className="common-btn text-xs justify-center min-h-[40px]">
+                  <Link
+                    to="/new-resume"
+                    className="common-btn h-10 justify-center px-4 py-0 text-[12px]"
+                  >
                     <Plus size={13} /> Create from Scratch
                   </Link>
                 </div>
@@ -220,9 +243,13 @@ export default function ResumeHistoryPage() {
           )}
 
           {isError && (
-            <div className="flex flex-col items-center gap-2 py-8 sm:py-10 px-4 text-center bg-[#1a1612] rounded-2xl border border-red-500/20">
-              <p className="text-xs text-red-400">Failed to load resume history.</p>
-              <p className="text-[11px] text-stone-500">Please check your network connection or try again.</p>
+            <div className="flex flex-col items-center gap-1.5 rounded-2xl border border-red-500/20 bg-red-500/[0.04] px-4 py-8 text-center">
+              <p className="text-xs text-danger">
+                Failed to load resume history.
+              </p>
+              <p className="text-[11px] text-faint">
+                Please check your network connection or try again.
+              </p>
             </div>
           )}
         </div>

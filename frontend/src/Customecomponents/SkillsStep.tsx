@@ -1,25 +1,13 @@
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { SKILL_CATS } from "@/types/helper";
 import { useState } from "react";
 import { SectionCard } from "./components";
-import { z } from "zod";
 import CustomErrorMessage from "./CustomErrorMessage";
+import { Plus, X } from "lucide-react";
+import toast from "react-hot-toast";
 
-export const skillsSchema = z
-  .record(
-    z.string(),
-    z.array(z.string().trim().min(1, "Skill cannot be empty")),
-  )
-  .refine(
-    (obj) =>
-      Object.keys(obj).length > 0 &&
-      Object.values(obj).some((skills) => skills.length > 0),
-    {
-      message: "Add at least one skill",
-    },
-  );
+export { skillsSchema } from "@/lib/resumeValidation";
 
 interface Props {
   skills: Record<string, string[]>;
@@ -29,11 +17,22 @@ interface Props {
 export function SkillsStep({ skills, onChange, errors }: Props) {
   const [inputs, setInputs] = useState<Record<string, string>>({});
 
-  console.log("Inputsdatacheck", inputs);
-
   const addSkill = (cat: string) => {
     const v = (inputs[cat] || "").trim();
     if (!v) return;
+    if (v.length > 80) {
+      toast.error("Skill must be 80 characters or fewer");
+      return;
+    }
+    if ((skills[cat] || []).length >= 50) {
+      toast.error("You can add up to 50 skills per category");
+      return;
+    }
+    if ((skills[cat] || []).some((item) => item.toLowerCase() === v.toLowerCase())) {
+      toast.error("That skill is already added in this category");
+      setInputs({ ...inputs, [cat]: "" });
+      return;
+    }
     onChange({ ...skills, [cat]: [...(skills[cat] || []), v] });
     setInputs({ ...inputs, [cat]: "" });
   };
@@ -41,57 +40,69 @@ export function SkillsStep({ skills, onChange, errors }: Props) {
     onChange({ ...skills, [cat]: skills[cat].filter((_, j) => j !== i) });
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       {errors && errors.errormessage && (
         <CustomErrorMessage message={errors.errormessage} />
       )}
       {SKILL_CATS.map((cat) => (
-        <SectionCard key={cat} title={cat}>
+        <SectionCard
+          key={cat}
+          title={cat}
+          badge={`${(skills[cat] || []).length} added`}
+        >
           {/* Tags */}
-          <div className="flex flex-wrap gap-2 mb-3 min-h-7">
+          <div className="mb-3 flex min-h-7 flex-wrap gap-1.5">
             {(skills[cat] || []).length === 0 ? (
-              <span className="text-xs text-stone-500">No skills added yet</span>
+              <span className="text-[12px] text-faint">
+                No skills added yet
+              </span>
             ) : (
               (skills[cat] || []).map((sk, i) => (
-                <Badge
+                <span
                   key={i}
-                  variant="outline"
-                  className="bg-amber-500/10 border-amber-500/30 text-amber-300 rounded-lg px-2.5 py-1 text-xs font-medium gap-1.5"
+                  className="inline-flex items-center gap-1 rounded-lg border border-blue-400/30 bg-blue-500/12 px-2.5 py-1 text-[12px] font-medium text-accent-text-soft"
                 >
                   {sk}
                   <button
                     type="button"
                     onClick={() => rm(cat, i)}
-                    className="text-amber-500/60 hover:text-red-400 transition-colors text-sm leading-none ml-1 cursor-pointer"
+                    className="ml-0.5 cursor-pointer text-accent-text/60 transition-colors hover:text-danger"
+                    aria-label={`Remove ${sk}`}
                   >
-                    ×
+                    <X size={11} />
                   </button>
-                </Badge>
+                </span>
               ))
             )}
           </div>
 
           {/* Input row */}
           <div className="flex gap-2">
-            <div className="relative flex-1">
+            <div className="relative min-w-0 flex-1">
               <Input
                 value={inputs[cat] || ""}
                 onChange={(e) =>
                   setInputs({ ...inputs, [cat]: e.target.value })
                 }
-                onKeyDown={(e) => e.key === "Enter" && addSkill(cat)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    addSkill(cat);
+                  }
+                }}
                 placeholder="Type a skill and press Enter…"
                 name={cat}
-                className="bg-[#17130f] border-[#332920] rounded-xl text-sm text-stone-100 placeholder-stone-500 focus:border-amber-500 focus-visible:ring-amber-500/20 lg:h-10"
+                maxLength={80}
+                className="field-base h-10 px-3 text-[13px]"
               />
             </div>
             <Button
               type="button"
               onClick={() => addSkill(cat)}
               size="sm"
-              className="bg-amber-500 hover:bg-amber-400 text-stone-950 font-semibold rounded-xl px-5 lg:h-10 shrink-0"
+              className="h-10 shrink-0 gap-1 rounded-xl bg-blue-600 px-4 text-[12px] font-semibold text-on-accent hover:bg-blue-700"
             >
-              Add
+              <Plus size={13} /> Add
             </Button>
           </div>
         </SectionCard>

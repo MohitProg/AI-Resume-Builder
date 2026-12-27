@@ -1,14 +1,15 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   FileText,
-  History,
   LayoutTemplate,
   LogOut,
   Plus,
   Upload,
   Sparkles,
+  ArrowUpRight,
+  ScanSearch,
 } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { LogoutData } from "@/api/auth";
@@ -19,10 +20,10 @@ import {
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
-  SidebarMenu,
   useSidebar,
 } from "@/components/ui/sidebar";
 import { ResumeImportModal } from "./importer/ResumeImportModal";
+import { ThemeToggle } from "./ThemeToggle";
 import type { ExtractedResumeData } from "./importer/resumeParser";
 
 const SideMenu = () => {
@@ -56,170 +57,162 @@ const SideMenu = () => {
     toast.success("Resume data loaded into builder!");
   };
 
+  const navItems = [
+    {
+      to: "/dashboard",
+      label: "Dashboard",
+      hint: "Resumes & history",
+      icon: FileText,
+      active: pathname === "/dashboard",
+    },
+    {
+      to: "/new-resume",
+      label: "New Resume",
+      hint: "Build with AI",
+      icon: Plus,
+      active: pathname === "/new-resume",
+    },
+    {
+      to: "/ats-analyzer",
+      label: "ATS Analyzer",
+      hint: "Check your resume score",
+      icon: ScanSearch,
+      active: pathname === "/ats-analyzer",
+      badge: "New",
+    },
+    {
+      to: "/templates",
+      label: "Templates",
+      hint: "ATS-ready layouts",
+      icon: LayoutTemplate,
+      active: pathname === "/templates",
+      badge: "6 ATS",
+    },
+  ];
+
   return (
     <>
-      <Sidebar className="bg-[#120f0d] text-stone-200 border-r border-[#261f18]">
+      <Sidebar className="bg-sidebar text-ink-2 border-r border-line">
         {/* Brand Header */}
-        <SidebarHeader className="px-5 py-6 bg-[#120f0d] border-b border-[#201a14]">
+        <SidebarHeader className="px-4 pt-5 pb-4 bg-sidebar border-b border-line">
           <Link
             to="/"
             onClick={handleNavClick}
             className="flex items-center gap-2.5 group"
           >
-            <div className="w-8 h-8 rounded-xl bg-amber-500 text-stone-950 font-bold flex items-center justify-center text-sm shadow-md shadow-amber-500/20 group-hover:bg-amber-400 transition-colors">
+            <div className="w-8 h-8 rounded-xl bg-blue-600 text-on-accent font-bold flex items-center justify-center text-sm shadow-lg shadow-blue-600/20 group-hover:bg-blue-700 transition-colors">
               ✦
             </div>
-            <div>
-              <span className="text-base font-bold text-stone-100 tracking-tight block">
+            <div className="min-w-0">
+              <span className="text-[15px] font-bold text-ink tracking-tight block leading-tight">
                 ResumeAI
               </span>
-              <span className="text-[10px] text-amber-400/80 font-medium block">
-                Professional ATS Builder
+              <span className="text-[10px] text-faint font-medium block">
+                ATS Resume Studio
               </span>
             </div>
           </Link>
         </SidebarHeader>
 
         {/* Workspace Menu */}
-        <SidebarContent className="px-3 py-4 bg-[#120f0d] flex-1 space-y-4">
+        <SidebarContent className="px-3 py-4 bg-sidebar flex-1 flex flex-col gap-5">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-stone-500 px-3 mb-2">
-              Workspace
-            </p>
+            <p className="eyebrow px-3 mb-2 text-fainter">Workspace</p>
 
-            <SidebarMenu className="space-y-1">
-              {/* Dashboard / History */}
-              <Link
-                onClick={handleNavClick}
-                to="/"
-                className={cn(
-                  "group relative flex items-center gap-3 px-3 py-2.5 rounded-xl w-full text-left transition-all text-xs font-medium",
-                  pathname === "/"
-                    ? "bg-[#241e17] text-amber-300 border border-amber-500/30 font-semibold"
-                    : "text-stone-300 hover:bg-[#1a1510] hover:text-stone-100 border border-transparent",
-                )}
-              >
-                {pathname === "/" && (
-                  <span className="absolute left-0 top-1/2 -translate-y-1/2 h-4 w-[3px] rounded-full bg-amber-400" />
-                )}
-                <div
-                  className={cn(
-                    "w-6 h-6 rounded-lg flex items-center justify-center transition-colors",
-                    pathname === "/"
-                      ? "bg-amber-500/20 text-amber-400"
-                      : "bg-[#1c1813] text-stone-400 group-hover:text-amber-400 group-hover:bg-amber-500/10",
-                  )}
-                >
-                  <History size={13} />
-                </div>
-                <span>Dashboard & Resumes</span>
-              </Link>
-
-              {/* New Resume */}
-              <Link
-                onClick={handleNavClick}
-                to="/new-resume"
-                className={cn(
-                  "group relative flex items-center gap-3 px-3 py-2.5 rounded-xl w-full text-left transition-all text-xs font-medium",
-                  pathname === "/new-resume"
-                    ? "bg-[#241e17] text-amber-300 border border-amber-500/30 font-semibold"
-                    : "text-stone-300 hover:bg-[#1a1510] hover:text-stone-100 border border-transparent",
-                )}
-              >
-                {pathname === "/new-resume" && (
-                  <span className="absolute left-0 top-1/2 -translate-y-1/2 h-4 w-[3px] rounded-full bg-amber-400" />
-                )}
-                <div
-                  className={cn(
-                    "w-6 h-6 rounded-lg flex items-center justify-center transition-colors",
-                    pathname === "/new-resume"
-                      ? "bg-amber-500/20 text-amber-400"
-                      : "bg-[#1c1813] text-stone-400 group-hover:text-amber-400 group-hover:bg-amber-500/10",
-                  )}
-                >
-                  <Plus size={13} />
-                </div>
-                <span>Create New Resume</span>
-              </Link>
-
-              {/* Browse Templates */}
-              <Link
-                onClick={handleNavClick}
-                to="/templates"
-                className={cn(
-                  "group relative flex items-center gap-3 px-3 py-2.5 rounded-xl w-full text-left transition-all text-xs font-medium",
-                  pathname === "/templates"
-                    ? "bg-[#241e17] text-amber-300 border border-amber-500/30 font-semibold"
-                    : "text-stone-300 hover:bg-[#1a1510] hover:text-stone-100 border border-transparent",
-                )}
-              >
-                {pathname === "/templates" && (
-                  <span className="absolute left-0 top-1/2 -translate-y-1/2 h-4 w-[3px] rounded-full bg-amber-400" />
-                )}
-                <div
-                  className={cn(
-                    "w-6 h-6 rounded-lg flex items-center justify-center transition-colors",
-                    pathname === "/templates"
-                      ? "bg-amber-500/20 text-amber-400"
-                      : "bg-[#1c1813] text-stone-400 group-hover:text-amber-400 group-hover:bg-amber-500/10",
-                  )}
-                >
-                  <LayoutTemplate size={13} />
-                </div>
-                <div className="flex items-center justify-between flex-1">
-                  <span>Browse Templates</span>
-                  <span className="text-[9px] bg-amber-500/15 text-amber-400 px-1.5 py-0.2 rounded font-semibold">
-                    6 ATS
-                  </span>
-                </div>
-              </Link>
-            </SidebarMenu>
+            <nav className="space-y-0.5">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.to}
+                    onClick={handleNavClick}
+                    to={item.to}
+                    className={cn(
+                      "group relative flex items-center gap-2.5 px-3 py-2 rounded-xl w-full text-left transition-all text-[13px] font-medium border",
+                      item.active
+                        ? "bg-blue-500/[0.14] text-accent-text-soft border-blue-400/30"
+                        : "text-muted-text hover:bg-tint/[0.06] hover:text-ink border-transparent",
+                    )}
+                  >
+                    {item.active && (
+                      <span className="absolute left-0 top-1/2 -translate-y-1/2 h-4 w-[2.5px] rounded-full bg-blue-400" />
+                    )}
+                    <Icon
+                      size={15}
+                      className={cn(
+                        "shrink-0 transition-colors",
+                        item.active
+                          ? "text-accent-text"
+                          : "text-faint group-hover:text-accent-text",
+                      )}
+                    />
+                    <span className="flex-1 truncate">{item.label}</span>
+                    {item.badge && (
+                      <span className="text-[9px] font-semibold bg-blue-500/12 text-accent-text/90 border border-blue-400/25 px-1.5 py-0.5 rounded-md">
+                        {item.badge}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </nav>
           </div>
 
-          {/* Quick Actions */}
-          <div className="pt-2 border-t border-[#201a14]">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-stone-500 px-3 mb-2">
-              Import & Tools
-            </p>
+          {/* Import Action */}
+          <div className="pt-4 border-t border-line">
+            <p className="eyebrow px-3 mb-2 text-fainter">Import & Tools</p>
             <button
               type="button"
               onClick={() => {
                 setImportModalOpen(true);
                 if (isMobile) setOpenMobile(false);
               }}
-              className="group flex items-center gap-3 px-3 py-2.5 rounded-xl w-full text-left text-xs font-medium text-stone-300 hover:text-amber-300 hover:bg-[#1a1510] border border-[#2e261f] transition-all"
+              className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl w-full text-left text-ink-3 hover:text-accent-text-soft hover:bg-tint/[0.06] border border-dashed border-line-2 hover:border-blue-400/45 transition-all"
             >
-              <div className="w-6 h-6 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0">
-                <Upload size={12} />
+              <div className="w-7 h-7 rounded-lg bg-blue-500/12 text-accent-text flex items-center justify-center shrink-0">
+                <Upload size={13} />
               </div>
-              <div className="flex-1">
-                <span className="block text-xs font-medium">Import Existing Resume</span>
-                <span className="block text-[10px] text-stone-500">PDF, JSON or Text</span>
+              <div className="flex-1 min-w-0">
+                <span className="block text-[12px] font-medium truncate">
+                  Import Resume
+                </span>
+                <span className="block text-[10px] text-faint truncate">
+                  PDF, JSON or plain text
+                </span>
               </div>
+              <ArrowUpRight
+                size={13}
+                className="text-fainter group-hover:text-accent-text shrink-0"
+              />
             </button>
+          </div>
+
+          {/* Tip Card */}
+          <div className="mt-auto p-3 rounded-xl bg-gradient-to-b from-blue-500/[0.09] to-transparent border border-blue-400/20">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-accent-text mb-1">
+              <Sparkles size={12} /> ATS Ready Engine
+            </div>
+            <p className="text-[10.5px] text-faint leading-relaxed">
+              AI-tailored content, ATS-safe templates and instant PDF export.
+            </p>
           </div>
         </SidebarContent>
 
         {/* Footer */}
-        <SidebarFooter className="p-4 border-t border-[#201a14] bg-[#120f0d] space-y-3">
-          <div className="px-2 py-1.5 rounded-lg bg-[#1a1510] border border-[#2a221a]">
-            <div className="flex items-center gap-1.5 text-[11px] text-amber-400/90 font-medium mb-0.5">
-              <Sparkles size={11} /> ATS Ready Engine
-            </div>
-            <p className="text-[10px] text-stone-500 leading-tight">
-              Gemini AI models & compliant PDF generation
-            </p>
-          </div>
-
+        <SidebarFooter className="p-3 border-t border-line bg-sidebar space-y-1">
+          <ThemeToggle
+            showLabel
+            className="w-full justify-start gap-2.5 rounded-xl h-9 border-transparent bg-transparent px-3 text-muted-text hover:bg-tint/[0.045] hover:border-transparent"
+          />
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             disabled={isPending}
             onClick={() => mutate()}
-            className="w-full justify-center gap-2 text-xs py-2 h-9 bg-transparent border-stone-800 text-stone-400 hover:text-stone-100 hover:bg-[#201a14] rounded-xl"
+            className="w-full justify-start gap-2.5 text-[12px] h-9 bg-transparent text-muted-text hover:text-danger-soft hover:bg-red-500/10 rounded-xl px-3 border border-transparent hover:border-red-500/20"
           >
-            <LogOut size={13} />
-            {isPending ? "Logging out..." : "Log Out"}
+            <LogOut size={14} />
+            {isPending ? "Logging out..." : "Log out"}
           </Button>
         </SidebarFooter>
       </Sidebar>

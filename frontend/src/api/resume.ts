@@ -37,3 +37,14 @@ export const ParseResumeText = async (resumeText: string) => {
   return response?.data;
 };
 
+export const ExtractResumeTextFromFile = async (file: File) => {
+  const formData = new FormData();
+  formData.append("resume", file);
+  const response = await createApi.post("/extract-file", formData);
+  return response?.data as {
+    success: boolean;
+    message: string;
+    data: { text: string; fileType: string; fileName: string; pageCount: number };
+  };
+};
+

@@ -1,12 +1,14 @@
-import React from "react";
-
-const CustomSpinner = ({size}: {size: string}) => {
+export default function CustomSpinner({
+  size = "20",
+}: {
+  size?: string;
+}) {
   return (
-  <div
-  style={{ width: `${size}px`, height: `${size}px` }}
-  className="rounded-full border-[3px] border-amber-500/20 border-t-amber-500 animate-spin"
-/>
+    <div
+      className="inline-block animate-spin rounded-full border-2 border-blue-500/25 border-t-blue-400"
+      style={{ width: size, height: size }}
+      role="status"
+      aria-label="Loading"
+    />
   );
-};
-
-export default CustomSpinner;
+}

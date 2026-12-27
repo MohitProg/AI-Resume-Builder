@@ -1,9 +1,18 @@
-
 import { GeminiClient } from "../utils/AI.Model/Gemini.js";
 import prisma from "../lib/prisma.js";
 import { deletePdf, updatePdf, uploadPdf } from "../helper/CloudinaryPdf.js";
 import { extractPublicId, generateResumePDF } from "../helper/helper.js";
 import UserAiModel from "../models/userAiModel.model.js";
+import {
+  parseResumeTextSchema,
+  resumePayloadSchema,
+} from "../validators/resume.validator.js";
+import { validationErrorResponse } from "../validators/validation.js";
+import {
+  AtsExtractionError,
+  MAX_RESUME_FILE_BYTES,
+  validateAndExtractResumeFile,
+} from "../services/ats/extractResumeFile.js";
 
 const MODEL_NAMES_MAP = {
   "gemini-2.5-flash": "Gemini 2.5 Flash",
@@ -12,15 +21,51 @@ const MODEL_NAMES_MAP = {
   "gemini-1.5-pro": "Gemini 1.5 Pro",
 };
 
+const resolveModel = async (requestedModel, userId) => {
+  let chosenModel = requestedModel;
+  if (!chosenModel && userId) {
+    const userPref = await UserAiModel.findOne({ userId });
+    if (userPref?.modelId && MODEL_NAMES_MAP[userPref.modelId]) {
+      chosenModel = userPref.modelId;
+    }
+  }
+  return chosenModel || "gemini-2.5-flash";
+};
+
+const statusForGenerationError = (error) => {
+  const message = String(error?.message || "");
+  if (
+    /gemini|puppeteer|cloudinary|browser|pdf|upload|timeout|high demand/i.test(
+      message,
+    )
+  ) {
+    return 502;
+  }
+  return 500;
+};
+
+const generationErrorMessage = (error) => {
+  const message = String(error?.message || "");
+  if (/high demand|gemini/i.test(message)) {
+    return "Resume generation is temporarily unavailable. Please try again in a moment.";
+  }
+  if (/puppeteer|browser|pdf/i.test(message)) {
+    return "Unable to create the PDF right now. Please try again.";
+  }
+  if (/cloudinary|upload/i.test(message)) {
+    return "Unable to store the generated PDF right now. Please try again.";
+  }
+  return "Unable to generate resume right now. Please try again.";
+};
+
 export const GetResumeHistory = async (req, res) => {
   try {
     const userId = req?.user?.id;
 
-    // console.log("Fetching resume history for userId:", userId, typeof userId);
     if (!userId) {
-      return res.status(404).json({
+      return res.status(401).json({
         success: false,
-        message: "Please Provide UserId To Fetch Resume ",
+        message: "Authentication required to fetch resumes",
       });
     }
 
@@ -28,19 +73,18 @@ export const GetResumeHistory = async (req, res) => {
       where: {
         userId: userId,
       },
-
       orderBy: {
-        createdAt: "desc"
-      }
+        createdAt: "desc",
+      },
     });
 
-    return res.status(200).send({
+    return res.status(200).json({
       success: true,
       message: "Resume History Fetched",
       data: userResume,
     });
   } catch (error) {
-    // console.error("Error creating resume:", error);
+    console.error("Error fetching resume history:", error.message);
     return res
       .status(500)
       .json({ success: false, message: "Internal server error" });
@@ -48,22 +92,28 @@ export const GetResumeHistory = async (req, res) => {
 };
 
 export const GenerateResume = async (req, res) => {
+  let newResume = null;
+
   try {
     const userId = req.user.id;
-    const { personal, education, experience, skills, projects, customprompt, template, model } =
-      req.body;
-
-    const title = `${personal.fullName || "resume"}-resume`;
-
-    // Determine chosen model: explicitly provided or user's saved DB preference
-    let chosenModel = model;
-    if (!chosenModel && userId) {
-      const userPref = await UserAiModel.findOne({ userId });
-      if (userPref?.modelId) chosenModel = userPref.modelId;
+    const parsed = resumePayloadSchema.safeParse(req.body || {});
+    if (!parsed.success) {
+      return validationErrorResponse(res, parsed.error);
     }
-    if (!chosenModel) chosenModel = "gemini-2.5-flash";
 
+    const {
+      personal,
+      education,
+      experience,
+      skills,
+      projects,
+      customprompt,
+      template,
+    } = parsed.data;
+
+    const chosenModel = await resolveModel(parsed.data.model, userId);
     const chosenTemplate = template || "modern-amber";
+    const title = `${personal.fullName || "resume"}-resume`;
 
     const aiModelDetails = {
       modelId: chosenModel,
@@ -83,7 +133,7 @@ export const GenerateResume = async (req, res) => {
       aiModelDetails,
     };
 
-    const newResume = await prisma.resume.create({
+    newResume = await prisma.resume.create({
       data: {
         userId,
         content: JSON.stringify(JsonResume),
@@ -92,24 +142,21 @@ export const GenerateResume = async (req, res) => {
       },
     });
 
-    const pdfBuffer = await generateResumePDF({
-      personal,
-      skills,
-      experience,
-      education,
-      projects,
-      customprompt,
-      template: chosenTemplate,
-      model: chosenModel,
-    }, chosenModel);
-
-
+    const pdfBuffer = await generateResumePDF(
+      {
+        personal,
+        skills,
+        experience,
+        education,
+        projects,
+        customprompt,
+        template: chosenTemplate,
+        model: chosenModel,
+      },
+      chosenModel,
+    );
 
     const uploadedPdf = await uploadPdf(pdfBuffer);
-
-
-
-
 
     await prisma.resume.update({
       where: {
@@ -121,9 +168,6 @@ export const GenerateResume = async (req, res) => {
       },
     });
 
-
-    res.contentType("application/json");
-
     return res.status(200).json({
       success: true,
       message: "Resume Generated Successfully",
@@ -132,31 +176,32 @@ export const GenerateResume = async (req, res) => {
         resumePdfUrl: uploadedPdf?.secure_url,
       },
     });
-
-
   } catch (error) {
     console.error("Error creating resume:", error.message);
-    return res
-      .status(500)
-      .json({ success: false, message: error.message });
+    if (newResume?.id) {
+      await prisma.resume
+        .update({
+          where: { id: newResume.id },
+          data: { status: "INCOMPLETE" },
+        })
+        .catch(() => {});
+    }
+
+    return res.status(statusForGenerationError(error)).json({
+      success: false,
+      message: generationErrorMessage(error),
+    });
   }
 };
-
-
-
 
 export const GetResumeById = async (req, res) => {
   try {
     const resumeId = req.params.id;
     const userId = req.user.id;
 
-    // console.log("Fetching resume with ID:", typeof resumeId, resumeId);
-
     const resume = await prisma.resume.findUnique({
       where: { id: resumeId },
     });
-
-    // console.log("Fetched resume:", resume);
 
     if (!resume) {
       return res
@@ -172,31 +217,54 @@ export const GetResumeById = async (req, res) => {
       .status(200)
       .json({ success: true, message: "Resume fetched", data: resume });
   } catch (error) {
-
+    if (error?.code === "P2023") {
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid resume id" });
+    }
     return res
       .status(500)
       .json({ success: false, message: "Internal server error" });
   }
 };
 
-
 export const UpdateResume = async (req, res) => {
   try {
     const userId = req.user.id;
     const resumeId = req.params.id;
-    const { personal, education, experience, skills, projects, customprompt, template, model } =
-      req.body;
 
-    const title = `${personal.fullName || "resume"}-resume`;
+    const existingResume = await prisma.resume.findUnique({
+      where: { id: resumeId },
+    });
 
-    let chosenModel = model;
-    if (!chosenModel && userId) {
-      const userPref = await UserAiModel.findOne({ userId });
-      if (userPref?.modelId) chosenModel = userPref.modelId;
+    if (!existingResume) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Resume not found" });
     }
-    if (!chosenModel) chosenModel = "gemini-2.5-flash";
 
+    if (existingResume.userId !== userId) {
+      return res.status(403).json({ success: false, message: "Unauthorized" });
+    }
+
+    const parsed = resumePayloadSchema.safeParse(req.body || {});
+    if (!parsed.success) {
+      return validationErrorResponse(res, parsed.error);
+    }
+
+    const {
+      personal,
+      education,
+      experience,
+      skills,
+      projects,
+      customprompt,
+      template,
+    } = parsed.data;
+
+    const chosenModel = await resolveModel(parsed.data.model, userId);
     const chosenTemplate = template || "modern-amber";
+    const title = `${personal.fullName || "resume"}-resume`;
 
     const aiModelDetails = {
       modelId: chosenModel,
@@ -216,39 +284,42 @@ export const UpdateResume = async (req, res) => {
       aiModelDetails,
     };
 
-    const newResume = await prisma.resume.update({
+    const updatedResume = await prisma.resume.update({
       where: { id: resumeId },
       data: {
-        userId,
         content: JSON.stringify(JsonResume),
         title: title,
         prompt: customprompt || `Generated using ${aiModelDetails.modelName}`,
       },
     });
 
-    const pdfBuffer = await generateResumePDF({
-      personal,
-      skills,
-      experience,
-      education,
-      projects,
-      customprompt,
-      template: chosenTemplate,
-      model: chosenModel,
-    }, chosenModel);
+    const pdfBuffer = await generateResumePDF(
+      {
+        personal,
+        skills,
+        experience,
+        education,
+        projects,
+        customprompt,
+        template: chosenTemplate,
+        model: chosenModel,
+      },
+      chosenModel,
+    );
 
     let uploadedPdf = null;
-    if (newResume.resumePdf) {
-      const publicId = extractPublicId(newResume?.resumePdf);
-      console.log("publicIddatacheck", publicId);
-      uploadedPdf = await updatePdf(pdfBuffer, publicId);
+    if (updatedResume.resumePdf) {
+      const publicId = extractPublicId(updatedResume.resumePdf);
+      uploadedPdf = publicId
+        ? await updatePdf(pdfBuffer, publicId)
+        : await uploadPdf(pdfBuffer);
     } else {
       uploadedPdf = await uploadPdf(pdfBuffer);
     }
 
     await prisma.resume.update({
       where: {
-        id: newResume?.id,
+        id: updatedResume?.id,
       },
       data: {
         resumePdf: uploadedPdf ? uploadedPdf.secure_url : "",
@@ -260,16 +331,22 @@ export const UpdateResume = async (req, res) => {
       success: true,
       message: "Resume Updated Successfully",
       data: {
-        resumeId: newResume?.id,
+        resumeId: updatedResume?.id,
         resumePdfUrl: uploadedPdf?.secure_url,
       },
     });
-
   } catch (error) {
-    console.error("Error updating resume:", error);
-    return res
-      .status(500)
-      .json({ success: false, message: error.message });
+    if (error?.code === "P2023") {
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid resume id" });
+    }
+
+    console.error("Error updating resume:", error.message);
+    return res.status(statusForGenerationError(error)).json({
+      success: false,
+      message: generationErrorMessage(error),
+    });
   }
 };
 
@@ -292,36 +369,103 @@ export const DeleteResume = async (req, res) => {
       return res.status(403).json({ success: false, message: "Unauthorized" });
     }
 
-    const publicId = extractPublicId(resume.resumePdf);
-    await deletePdf(publicId);
+    if (resume.resumePdf) {
+      const publicId = extractPublicId(resume.resumePdf);
+      if (publicId) {
+        try {
+          await deletePdf(publicId);
+        } catch (cloudError) {
+          console.warn(
+            "Unable to delete resume PDF from storage; continuing with database deletion:",
+            cloudError.message,
+          );
+        }
+      }
+    }
 
     await prisma.resume.delete({
       where: { id: resumeId },
     });
+
     return res
       .status(200)
       .json({ success: true, message: "Resume deleted successfully" });
   } catch (error) {
-    console.error("Error deleting resume:", error);
+    if (error?.code === "P2023") {
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid resume id" });
+    }
+    console.error("Error deleting resume:", error.message);
     return res
       .status(500)
       .json({ success: false, message: "Internal server error" });
   }
 };
 
+export const ExtractResumeFileText = async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: "Please choose a resume file to import (PDF, DOCX, or TXT).",
+        fieldErrors: { resume: "Please choose a resume file to import." },
+      });
+    }
+
+    if (req.file.size > MAX_RESUME_FILE_BYTES) {
+      return res.status(413).json({
+        success: false,
+        message: "File is too large. Maximum size is 5 MB.",
+        fieldErrors: { resume: "File is too large. Maximum size is 5 MB." },
+      });
+    }
+
+    const extracted = await validateAndExtractResumeFile(req.file);
+
+    return res.status(200).json({
+      success: true,
+      message: "Resume text extracted successfully",
+      data: {
+        text: extracted.text,
+        fileType: extracted.fileType,
+        fileName: extracted.fileName,
+        pageCount: extracted.pageCount,
+      },
+    });
+  } catch (error) {
+    if (error instanceof AtsExtractionError) {
+      return res.status(error.statusCode || 422).json({
+        success: false,
+        message: error.message,
+        fieldErrors: { resume: error.message },
+      });
+    }
+
+    console.error("Error extracting resume file text:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to read this resume file right now. Please try again.",
+    });
+  }
+};
+
 export const ParseResumeText = async (req, res) => {
   try {
-    const resumeText = req.body.resumeText || req.body.text;
-    if (!resumeText || !resumeText.trim()) {
-      return res.status(400).json({ success: false, message: "Resume text is required" });
+    const rawText = req.body?.resumeText ?? req.body?.text;
+    const parsedInput = parseResumeTextSchema.safeParse({ resumeText: rawText });
+    if (!parsedInput.success) {
+      return validationErrorResponse(res, parsedInput.error);
     }
+
+    const resumeText = parsedInput.data.resumeText;
 
     const parsePrompt = `
 You are an expert ATS resume parser. Extract the following candidate resume text into a strictly valid JSON object matching the exact structure below.
 
 IMPORTANT RULES:
 1. Return ONLY valid raw JSON with NO markdown code blocks, NO backticks (\`\`\`json), and NO extra explanations.
-2. If any field or category is not found in the text, use sensible empty defaults ("" or empty array []).
+2. If any field or category is not found in the text, use sensible empty defaults ("" or empty array []). NEVER invent employers, schools, dates, skills, or contact details that are not present in the resume text.
 3. Extract accurate email, phone, location, links, education history, work experience with bullet points, skills categorized properly, and projects.
 
 SCHEMA:
@@ -380,8 +524,24 @@ ${resumeText.slice(0, 15000)}
 `;
 
     const rawResponse = await GeminiClient(parsePrompt, "gemini-2.5-flash");
-    const cleanJson = rawResponse.replace(/```json/gi, "").replace(/```/g, "").trim();
+    const cleanJson = rawResponse
+      .replace(/```json/gi, "")
+      .replace(/```/g, "")
+      .trim();
     const parsedData = JSON.parse(cleanJson);
+
+    if (
+      !parsedData ||
+      typeof parsedData !== "object" ||
+      Array.isArray(parsedData) ||
+      !parsedData.personal ||
+      typeof parsedData.personal !== "object"
+    ) {
+      return res.status(502).json({
+        success: false,
+        message: "The AI returned an unexpected response. Please try again.",
+      });
+    }
 
     return res.status(200).json({
       success: true,
@@ -390,10 +550,10 @@ ${resumeText.slice(0, 15000)}
     });
   } catch (error) {
     console.error("Error parsing resume text with AI:", error.message);
-    return res.status(500).json({
+    return res.status(502).json({
       success: false,
-      message: "Failed to parse resume text with AI: " + error.message,
+      message:
+        "Unable to parse resume text right now. Please try again or paste the details manually.",
     });
   }
 };
-

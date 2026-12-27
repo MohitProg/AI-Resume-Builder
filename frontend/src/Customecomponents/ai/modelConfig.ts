@@ -64,6 +64,12 @@ export const VERIFIED_AI_MODELS: AiModelOption[] = [
 
 export const DEFAULT_AI_MODEL_ID = "gemini-2.5-flash";
 
+export const isValidAiModelId = (
+  id?: string | null,
+): id is string => {
+  return Boolean(id && VERIFIED_AI_MODELS.some((m) => m.id === id));
+};
+
 export const getSelectedAiModel = (id?: string): AiModelOption => {
   return VERIFIED_AI_MODELS.find((m) => m.id === id) || VERIFIED_AI_MODELS[0];
 };

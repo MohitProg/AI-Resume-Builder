@@ -28,9 +28,9 @@ export const useCompletionStepStore = create<StepStore>((set) => ({
     })),
 
   onMoveJump: (step:number) =>
-    set((state) => ({
+    set({
       steps: step,
-    })),
+    }),
 
   movebackward: () =>
     set((state) => ({

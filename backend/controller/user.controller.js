@@ -1,28 +1,50 @@
 import bcrypt from "bcrypt";
-import pkg from "@prisma/client";
 import jwt from "jsonwebtoken";
 import { PrismaClient } from "@prisma/client";
+import { loginSchema, signupSchema } from "../validators/auth.validator.js";
+import { validationErrorResponse } from "../validators/validation.js";
+
 const prisma = new PrismaClient();
 
-const cookieparams = {
+const getCookieOptions = () => ({
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",
   sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
   maxAge: 7 * 24 * 60 * 60 * 1000,
+});
+
+const getClearCookieOptions = () => {
+  const { maxAge: _maxAge, ...options } = getCookieOptions();
+  return options;
+};
+
+const createToken = (user) => {
+  if (!process.env.JWT_SECRET) {
+    const error = new Error("JWT secret is not configured");
+    error.statusCode = 500;
+    throw error;
+  }
+
+  return jwt.sign(
+    {
+      userId: user.id,
+      email: user.email,
+    },
+    process.env.JWT_SECRET,
+    {
+      expiresIn: "7d",
+    },
+  );
 };
 
 export const LoginUser = async (req, res) => {
   try {
-    const { email, password } = req.body;
-
-    console.log("Login request received:", { email, password });
-
-    if (!email || !password) {
-      return res.status(400).json({
-        success: false,
-        message: "Email and password are required",
-      });
+    const parsed = loginSchema.safeParse(req.body || {});
+    if (!parsed.success) {
+      return validationErrorResponse(res, parsed.error);
     }
+
+    const { email, password } = parsed.data;
 
     const user = await prisma.user.findUnique({
       where: {
@@ -46,18 +68,9 @@ export const LoginUser = async (req, res) => {
       });
     }
 
-    const token = jwt.sign(
-      {
-        userId: user.id,
-        email: user.email,
-      },
-      process.env.JWT_SECRET,
-      {
-        expiresIn: "7d",
-      },
-    );
+    const token = createToken(user);
+    res.cookie("token", token, getCookieOptions());
 
-    res.cookie("token", token, cookieparams);
     return res.status(200).json({
       success: true,
       message: "Login successful",
@@ -65,30 +78,26 @@ export const LoginUser = async (req, res) => {
       user: {
         id: user.id,
         email: user.email,
-        firstName: user.firstName,
-        lastName: user.lastName,
+        name: user.name || "",
       },
     });
   } catch (error) {
-    console.error("Error logging in user:", error);
-
-    return res.status(500).json({
+    console.error("Error logging in user:", error.message);
+    return res.status(error.statusCode || 500).json({
       success: false,
-      message: "Internal server error",
+      message: error.statusCode === 500 ? "Internal server error" : error.message,
     });
   }
 };
 
 export const SignUpUser = async (req, res) => {
   try {
-    const { email, password, name } = req.body;
-
-    if (!email || !password || !name) {
-      return res.status(400).json({
-        success: false,
-        message: "Email, password, and name are required",
-      });
+    const parsed = signupSchema.safeParse(req.body || {});
+    if (!parsed.success) {
+      return validationErrorResponse(res, parsed.error);
     }
+
+    const { email, password, name } = parsed.data;
 
     const existingUser = await prisma.user.findUnique({
       where: {
@@ -99,7 +108,8 @@ export const SignUpUser = async (req, res) => {
     if (existingUser) {
       return res.status(409).json({
         success: false,
-        message: "User already exists",
+        message: "An account with this email already exists",
+        fieldErrors: { email: "An account with this email already exists" },
       });
     }
 
@@ -109,22 +119,12 @@ export const SignUpUser = async (req, res) => {
       data: {
         email,
         password: hashedPassword,
-        name: name || "",
+        name,
       },
     });
 
-    const token = jwt.sign(
-      {
-        userId: user.id,
-        email: user.email,
-      },
-      process.env.JWT_SECRET,
-      {
-        expiresIn: "7d",
-      },
-    );
-
-    res.cookie("token", token, cookieparams);
+    const token = createToken(user);
+    res.cookie("token", token, getCookieOptions());
 
     return res.status(201).json({
       success: true,
@@ -133,16 +133,22 @@ export const SignUpUser = async (req, res) => {
       user: {
         id: user.id,
         email: user.email,
-        firstName: user.firstName,
-        lastName: user.lastName,
+        name: user.name || name,
       },
     });
   } catch (error) {
-    console.error("Error registering user:", error);
+    if (error?.code === "P2002") {
+      return res.status(409).json({
+        success: false,
+        message: "An account with this email already exists",
+        fieldErrors: { email: "An account with this email already exists" },
+      });
+    }
 
-    return res.status(500).json({
+    console.error("Error registering user:", error.message);
+    return res.status(error.statusCode || 500).json({
       success: false,
-      message: "Internal server error",
+      message: error.statusCode === 500 ? "Internal server error" : error.message,
     });
   }
 };
@@ -158,34 +164,39 @@ export const AccountValidator = async (req, res) => {
     });
 
     if (!user) {
-      // method to extend session or refresh token can be implemented here if needed
-      return res.status(404).json({
+      return res.status(401).json({
         success: false,
-        message: "Account is Expired",
+        message: "Account is no longer available. Please log in again.",
       });
     }
 
     return res.status(200).json({
       success: true,
       message: "User is authenticated",
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name || "",
+      },
     });
   } catch (error) {
-    console.error("Error validating account:", error);
+    console.error("Error validating account:", error.message);
     return res.status(500).json({
       success: false,
       message: "Internal server error",
     });
   }
 };
+
 export const LogoutUser = async (req, res) => {
   try {
-    res.clearCookie("token", cookieparams);
+    res.clearCookie("token", getClearCookieOptions());
     return res.status(200).json({
       success: true,
       message: "Logout successful",
     });
   } catch (error) {
-    console.error("Error logging out user:", error);
+    console.error("Error logging out user:", error.message);
     return res.status(500).json({
       success: false,
       message: "Internal server error",

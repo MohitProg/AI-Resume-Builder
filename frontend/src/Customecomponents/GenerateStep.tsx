@@ -5,7 +5,6 @@ import type {
   Project,
 } from "@/types/interface";
 import { useEffect, useState } from "react";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useMutation } from "@tanstack/react-query";
 import { GenerateResume, UpdateResume } from "@/api/resume";
@@ -25,12 +24,14 @@ import { AiModelSelector } from "./ai/AiModelSelector";
 import {
   DEFAULT_AI_MODEL_ID,
   getSelectedAiModel,
+  isValidAiModelId,
   type AiModelOption,
 } from "./ai/modelConfig";
 import {
   GetUserAiModelPreferenceApi,
   SaveUserAiModelPreferenceApi,
 } from "@/api/aiModel";
+import { validateBuilderSections } from "@/lib/resumeValidation";
 import { AiEnhanceTools } from "./ai/AiEnhanceTools";
 import {
   LayoutTemplate,
@@ -40,6 +41,9 @@ import {
   CheckCircle2,
   Cpu,
   Layers,
+  X,
+  ArrowRight,
+  FileText,
 } from "lucide-react";
 
 export function GenerateStep({
@@ -51,7 +55,9 @@ export function GenerateStep({
   actionSTate,
   resumeId,
   prompt,
+  resumeJson,
   pdfUrl,
+  onValidationError,
 }: {
   personal: PersonalInfo;
   education: Education[];
@@ -63,7 +69,13 @@ export function GenerateStep({
   prompt: string | undefined;
   resumeJson: string | undefined;
   pdfUrl: string | null;
+  onValidationError?: (
+    step: number,
+    errors: Record<string, string>,
+    message: string,
+  ) => void;
 }) {
+  void resumeJson;
   // Template state
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>(() => {
     return localStorage.getItem("resume_selected_template") || DEFAULT_TEMPLATE_ID;
@@ -72,7 +84,8 @@ export function GenerateStep({
 
   // AI Model state
   const [selectedModelId, setSelectedModelId] = useState<string>(() => {
-    return localStorage.getItem("resume_selected_ai_model") || DEFAULT_AI_MODEL_ID;
+    const stored = localStorage.getItem("resume_selected_ai_model");
+    return isValidAiModelId(stored) ? stored : DEFAULT_AI_MODEL_ID;
   });
   const currentModel = getSelectedAiModel(selectedModelId);
 
@@ -100,7 +113,8 @@ export function GenerateStep({
       console.error("Generate error:", error);
       if (axios.isAxiosError(error)) {
         toast.error(
-          error.response?.data?.message || "Generation error. Please check your details and try again."
+          error.response?.data?.message ||
+            "Generation error. Please check your details and try again.",
         );
       }
     },
@@ -123,7 +137,8 @@ export function GenerateStep({
       console.error("Update error:", error);
       if (axios.isAxiosError(error)) {
         toast.error(
-          error.response?.data?.message || "Failed to update resume. Try again later."
+          error.response?.data?.message ||
+            "Failed to update resume. Try again later.",
         );
       }
     },
@@ -136,7 +151,10 @@ export function GenerateStep({
     // Merge or update template styling instructions in prompt
     let promptBase = newprompt.trim();
     // remove previous template instructions if present
-    const cleanPrompt = promptBase.replace(/Use the "[^"]+" template design:[\s\S]*?(?=(\n\n|\n\[|$))/g, "").trim();
+    const cleanPrompt = promptBase.replace(
+      /Use the "[^"]+" template design:[\s\S]*?(?=(\n\n|\n\[|$))/g,
+      "",
+    ).trim();
 
     const merged = `${tmpl.aiPromptInstructions.trim()}${cleanPrompt ? `\n\n${cleanPrompt}` : ""}`;
     setNewPrompt(merged);
@@ -148,12 +166,12 @@ export function GenerateStep({
   useEffect(() => {
     GetUserAiModelPreferenceApi()
       .then((res) => {
-        if (res?.data?.modelId) {
+        if (isValidAiModelId(res?.data?.modelId)) {
           setSelectedModelId(res.data.modelId);
           localStorage.setItem("resume_selected_ai_model", res.data.modelId);
         }
       })
-      .catch(() => { });
+      .catch(() => {});
   }, []);
 
   const handleSelectModel = async (model: AiModelOption) => {
@@ -161,21 +179,35 @@ export function GenerateStep({
     localStorage.setItem("resume_selected_ai_model", model.id);
     toast.success(`Active AI Model: ${model.name}`);
     try {
-      await SaveUserAiModelPreferenceApi({
-        modelId: model.id,
-        modelName: model.name,
-        provider: model.provider,
-        speed: model.speed,
-        isFree: model.isFree,
-        description: model.description,
-        intendedUse: model.intendedUse,
-      });
-    } catch (e) {
-      console.warn("Failed to persist model to DB:", e);
+      // Only the catalog id is sent; the server resolves trusted metadata.
+      await SaveUserAiModelPreferenceApi({ modelId: model.id });
+    } catch {
+      toast.error("Model selected for this session, but the preference could not be saved.");
     }
   };
 
+  const validateBeforeGeneration = () => {
+    const failure = validateBuilderSections({
+      personal,
+      education,
+      experience,
+      skills,
+      projects,
+    });
+    if (!failure) return true;
+
+    if (onValidationError) {
+      onValidationError(failure.step, failure.errors, failure.message);
+    } else {
+      toast.error(failure.message);
+    }
+    return false;
+  };
+
   const handleGenerateResume = () => {
+    if (isPending || updatepending) return;
+    if (!validateBeforeGeneration()) return;
+
     let finalPrompt = newprompt.trim();
     if (!finalPrompt.includes("[AI Engine:")) {
       finalPrompt = `[AI Engine: ${currentModel.name} (${currentModel.provider})]\n${finalPrompt}`;
@@ -194,6 +226,13 @@ export function GenerateStep({
   };
 
   const handleUpdateResume = () => {
+    if (isPending || updatepending) return;
+    if (!resumeId) {
+      toast.error("Resume id is missing. Reload the page and try again.");
+      return;
+    }
+    if (!validateBeforeGeneration()) return;
+
     let finalPrompt = newprompt.trim();
     if (!finalPrompt.includes("[AI Engine:")) {
       finalPrompt = `[AI Engine: ${currentModel.name} (${currentModel.provider})]\n${finalPrompt}`;
@@ -212,6 +251,20 @@ export function GenerateStep({
     });
   };
 
+  const handleDownloadClick = async () => {
+    if (!newpdfUrl) {
+      toast.error("No PDF is available to download yet. Generate your resume first.");
+      return;
+    }
+    if (downloading) return;
+    setDownloading(true);
+    try {
+      await handleDownloadpdf(newpdfUrl, personal.fullName || "resume");
+    } finally {
+      setDownloading(false);
+    }
+  };
+
   useEffect(() => {
     if (pdfUrl) {
       setNewPdfUrl(pdfUrl);
@@ -228,25 +281,25 @@ export function GenerateStep({
   ];
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5 w-full min-w-0 max-w-full">
+    <div className="flex w-full min-w-0 max-w-full flex-col gap-4">
       {/* Active Template & AI Model Configuration Bar */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {/* Selected Template Badge Card */}
-        <div className="p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-[#1c1813] border border-[#2e261f] flex flex-col min-[420px]:flex-row min-[420px]:items-center justify-between gap-3 min-w-0">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center flex-shrink-0">
+        <div className="flex min-w-0 flex-col justify-between gap-3 rounded-2xl border border-line bg-surface p-3.5 min-[440px]:flex-row min-[440px]:items-center">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-blue-400/25 bg-blue-500/12 text-accent-text">
               <LayoutTemplate size={16} />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-x-1.5 gap-y-0.5 flex-wrap">
-                <span className="text-[10px] font-semibold text-stone-500 uppercase tracking-wider">
+              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-faint">
                   Resume Template
                 </span>
-                <span className="text-[9px] text-emerald-400 bg-emerald-500/10 px-1.5 py-0.2 rounded font-medium whitespace-nowrap">
+                <span className="whitespace-nowrap rounded bg-emerald-500/10 px-1.5 py-0.5 text-[9px] font-medium text-success">
                   {currentTemplate.atsScore}% ATS
                 </span>
               </div>
-              <p className="text-xs font-semibold text-stone-100 truncate">
+              <p className="truncate text-[13px] font-semibold text-ink">
                 {currentTemplate.name}
               </p>
             </div>
@@ -257,34 +310,34 @@ export function GenerateStep({
             variant="outline"
             size="sm"
             onClick={() => setShowTemplatePicker(!showTemplatePicker)}
-            className="text-xs h-9 sm:h-8 w-full min-[420px]:w-auto flex-shrink-0 bg-[#251e18] border-[#3a2e24] text-amber-300 hover:text-stone-100 hover:bg-[#2c221a]"
+            className="h-9 w-full shrink-0 border-line-2 bg-tint/[0.04] text-[12px] text-accent-text hover:border-blue-400/45 hover:bg-tint/[0.08] hover:text-accent-text-soft min-[440px]:w-auto"
           >
             Switch Template
           </Button>
         </div>
 
         {/* Selected AI Model Badge Card */}
-        <div className="p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-[#1c1813] border border-[#2e261f] flex flex-col min-[420px]:flex-row min-[420px]:items-center justify-between gap-3 min-w-0">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center flex-shrink-0">
+        <div className="flex min-w-0 flex-col justify-between gap-3 rounded-2xl border border-line bg-surface p-3.5 min-[440px]:flex-row min-[440px]:items-center">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-blue-400/25 bg-blue-500/12 text-accent-text">
               <Cpu size={16} />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-x-1.5 gap-y-0.5 flex-wrap">
-                <span className="text-[10px] font-semibold text-stone-500 uppercase tracking-wider">
-                  AI Generation Model
+              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-faint">
+                  AI Model
                 </span>
-                <span className="text-[9px] text-emerald-400 bg-emerald-500/10 px-1.5 py-0.2 rounded font-medium whitespace-nowrap">
+                <span className="whitespace-nowrap rounded bg-emerald-500/10 px-1.5 py-0.5 text-[9px] font-medium text-success">
                   Verified Free
                 </span>
               </div>
-              <p className="text-xs font-semibold text-stone-100 truncate">
+              <p className="truncate text-[13px] font-semibold text-ink">
                 {currentModel.name}
               </p>
             </div>
           </div>
 
-          <div className="w-full min-[420px]:w-auto flex-shrink-0 [&>*]:w-full min-[420px]:[&>*]:w-auto">
+          <div className="w-full shrink-0 min-[440px]:w-auto [&>*]:w-full min-[440px]:[&>*]:w-auto">
             <AiModelSelector
               selectedModelId={selectedModelId}
               onSelectModel={handleSelectModel}
@@ -294,51 +347,54 @@ export function GenerateStep({
         </div>
       </div>
 
-      {/* Template Picker Inline Panel (if user clicks Switch Template) */}
+      {/* Template Picker Inline Panel */}
       {showTemplatePicker && (
-        <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-[#181410] border border-amber-500/40 space-y-3">
+        <div className="space-y-3 rounded-2xl border border-blue-400/30 bg-surface p-3.5 sm:p-4">
           <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2 min-w-0">
-              <Layers size={14} className="text-amber-400 flex-shrink-0" />
-              <span className="text-xs font-semibold text-stone-100">
-                Select from 6 ATS-Friendly Resume Templates
+            <div className="flex min-w-0 items-center gap-2">
+              <Layers size={14} className="shrink-0 text-accent-text" />
+              <span className="truncate text-[12.5px] font-semibold text-ink">
+                Select from 6 ATS-friendly templates
               </span>
             </div>
             <button
+              type="button"
               onClick={() => setShowTemplatePicker(false)}
-              className="text-xs text-stone-400 hover:text-stone-100 flex-shrink-0 whitespace-nowrap py-1"
+              className="flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[11px] text-muted-text transition-colors hover:bg-tint/[0.055] hover:text-ink"
             >
-              ✕ Close
+              <X size={12} /> Close
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {RESUME_TEMPLATES.map((tmpl) => {
               const isSelected = tmpl.id === selectedTemplateId;
               return (
-                <div
+                <button
+                  type="button"
                   key={tmpl.id}
                   onClick={() => handleSelectTemplate(tmpl)}
-                  className={`p-3 min-w-0 rounded-xl border text-left cursor-pointer transition-all ${isSelected
-                    ? "bg-[#28211a] border-amber-500 ring-1 ring-amber-500/50"
-                    : "bg-[#1c1813] border-[#2e261f] hover:border-amber-500/40 hover:bg-[#201a14]"
-                    }`}
+                  className={`min-w-0 rounded-xl border p-3 text-left transition-all ${
+                    isSelected
+                      ? "border-blue-400/55 bg-blue-500/[0.12] ring-1 ring-blue-400/35"
+                      : "border-line bg-tint/[0.03] hover:border-blue-400/40 hover:bg-tint/[0.06]"
+                  }`}
                 >
-                  <div className="flex items-center justify-between gap-2 mb-1">
-                    <span className="text-xs font-semibold text-stone-100 truncate min-w-0">
+                  <div className="mb-1 flex items-center justify-between gap-2">
+                    <span className="min-w-0 truncate text-[12px] font-semibold text-ink">
                       {tmpl.name}
                     </span>
-                    <span className="text-[9px] text-emerald-400 font-medium whitespace-nowrap flex-shrink-0">
+                    <span className="shrink-0 whitespace-nowrap text-[9.5px] font-medium text-success">
                       {tmpl.atsScore}% ATS
                     </span>
                   </div>
-                  <p className="text-[10px] text-stone-400 line-clamp-2 mb-1.5">
+                  <p className="mb-1.5 line-clamp-2 text-[10.5px] leading-relaxed text-muted-text">
                     {tmpl.description}
                   </p>
-                  <span className="text-[9px] text-amber-400/80 bg-amber-500/10 px-2 py-0.5 rounded font-mono">
+                  <span className="rounded bg-blue-500/12 px-1.5 py-0.5 font-mono text-[9px] text-accent-text/90">
                     {tmpl.badge}
                   </span>
-                </div>
+                </button>
               );
             })}
           </div>
@@ -346,28 +402,26 @@ export function GenerateStep({
       )}
 
       {/* Summary card */}
-      <Card className="bg-[#1c1813] border-[#2e261f] rounded-xl sm:rounded-2xl min-w-0">
-        <CardHeader className="pb-3 pt-3.5 sm:pt-4 px-3.5 sm:px-5 border-b border-[#261f18]">
-          <div className="flex items-center justify-between flex-wrap gap-x-3 gap-y-1">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-400">
-              Information Overview
-            </span>
-            <span className="text-xs text-stone-400">
-              Review before generating
-            </span>
-          </div>
-        </CardHeader>
-        <CardContent className="px-3.5 sm:px-5 pt-4 pb-4 sm:pb-5 space-y-4">
-          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-3 gap-2.5">
+      <div className="min-w-0 rounded-2xl border border-line bg-surface">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-line px-4 py-3">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-text">
+            Information Overview
+          </span>
+          <span className="text-[11px] text-faint">
+            Review before generating
+          </span>
+        </div>
+        <div className="space-y-4 p-3.5 sm:p-4">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {summaryStats.map((st) => (
               <div
                 key={st.label}
-                className="bg-[#15120e] border border-[#2a221a] rounded-xl px-3 sm:px-3.5 py-2.5 min-w-0"
+                className="min-w-0 rounded-xl border border-line bg-canvas px-3 py-2.5"
               >
-                <p className="text-[10px] text-stone-500 uppercase tracking-wider mb-0.5">
+                <p className="mb-0.5 text-[9.5px] uppercase tracking-[0.1em] text-faint">
                   {st.label}
                 </p>
-                <p className="text-xs font-semibold text-stone-200 truncate">
+                <p className="truncate text-[12px] font-semibold text-ink-2">
                   {st.value}
                 </p>
               </div>
@@ -381,15 +435,18 @@ export function GenerateStep({
           />
 
           {/* Custom Prompt Box */}
-          <div className="space-y-1.5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3">
-              <label className="text-xs font-semibold text-stone-300 break-words min-w-0">
-                Custom Styling & Content Instructions (Passed to {currentModel.name}):
+          <div className="space-y-2">
+            <div className="flex flex-col justify-between gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+              <label className="min-w-0 break-words text-[12px] font-semibold text-ink-3">
+                Custom Styling & Content Instructions (passed to{" "}
+                {currentModel.name}):
               </label>
               <button
                 type="button"
-                onClick={() => setNewPrompt(currentTemplate.aiPromptInstructions.trim())}
-                className="text-[11px] text-amber-400/80 hover:text-amber-300 transition-colors inline-flex items-center gap-1 self-start sm:self-auto flex-shrink-0 whitespace-nowrap"
+                onClick={() =>
+                  setNewPrompt(currentTemplate.aiPromptInstructions.trim())
+                }
+                className="inline-flex shrink-0 items-center gap-1 self-start whitespace-nowrap text-[11px] text-accent-text/80 transition-colors hover:text-accent-text sm:self-auto"
               >
                 <RotateCcw size={10} /> Reset to template default
               </button>
@@ -403,18 +460,20 @@ export function GenerateStep({
               onChange={(v) => setNewPrompt(v)}
             />
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {/* Main Generation CTA */}
       {!isPending && !updatepending && (
         <Button
+          type="button"
           onClick={
             actionSTate === "new" ? handleGenerateResume : handleUpdateResume
           }
-          className="common-btn py-3.5 text-sm font-semibold w-full h-auto min-h-11 whitespace-normal text-center"
+          disabled={isPending || updatepending}
+          className="common-btn h-12 w-full whitespace-normal text-[13.5px] font-semibold"
         >
-          <Sparkles size={16} className="flex-shrink-0" />
+          <Sparkles size={16} className="shrink-0" />
           {actionSTate === "new"
             ? `Generate Resume with ${currentModel.name}`
             : `Update Resume with ${currentModel.name}`}
@@ -423,12 +482,12 @@ export function GenerateStep({
 
       {/* Loading state */}
       {(isPending || updatepending) && (
-        <div className="flex flex-col items-center gap-3 py-8 sm:py-10 px-4 text-center bg-[#1c1813] border border-[#2e261f] rounded-xl sm:rounded-2xl">
+        <div className="flex flex-col items-center gap-2.5 rounded-2xl border border-blue-400/25 bg-gradient-to-b from-blue-500/[0.09] to-transparent px-4 py-9 text-center">
           <CustomSpinner size="24" />
-          <p className="text-sm font-medium text-amber-300">
+          <p className="text-[13px] font-medium text-accent-text-soft">
             {currentModel.name} is formatting your ATS-friendly resume…
           </p>
-          <p className="text-xs text-stone-500">
+          <p className="text-[11.5px] text-faint">
             Compiling HTML structure and generating high-resolution PDF
           </p>
         </div>
@@ -436,40 +495,36 @@ export function GenerateStep({
 
       {/* Success & PDF Viewer Section */}
       {(isSuccess || updateSuccess || !!pdfUrl || !!newpdfUrl) && (
-        <div className="flex flex-col gap-4 min-w-0">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#1c1813] p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-[#2e261f]">
-            <div className="flex items-center gap-2 min-w-0">
-              <CheckCircle2 size={16} className="text-emerald-400 flex-shrink-0" />
-              <span className="text-xs sm:text-sm font-semibold text-stone-200">
-                Resume Generated & Hosted on Cloud
+        <div className="flex min-w-0 flex-col gap-3">
+          <div className="flex flex-col justify-between gap-3 rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.04] p-3.5 min-[480px]:flex-row min-[480px]:items-center">
+            <div className="flex min-w-0 items-center gap-2">
+              <CheckCircle2 size={16} className="shrink-0 text-success" />
+              <span className="text-[12.5px] font-semibold text-ink">
+                Resume generated & hosted on cloud
               </span>
             </div>
 
-            <div className="flex gap-2 items-center w-full sm:w-auto">
+            <div className="flex w-full items-center gap-2 min-[480px]:w-auto">
               <Button
-                onClick={actionSTate === "new" ? handleGenerateResume : handleUpdateResume}
+                type="button"
+                disabled={isPending || updatepending || downloading}
+                onClick={
+                  actionSTate === "new"
+                    ? handleGenerateResume
+                    : handleUpdateResume
+                }
                 variant="outline"
                 size="sm"
-                className="secondary-btn text-xs py-2 h-9 flex-1 sm:flex-none"
+                className="secondary-btn h-9 flex-1 px-3 py-0 text-[12px] min-[480px]:flex-none"
               >
                 <RotateCcw size={13} /> Regenerate
               </Button>
 
               <Button
-                onClick={async () => {
-                  if (!newpdfUrl) {
-                    alert("No PDF available to download.");
-                    return;
-                  }
-                  setDownloading(true);
-                  await handleDownloadpdf(
-                    newpdfUrl,
-                    personal.fullName || "resume",
-                  );
-                  setDownloading(false);
-                }}
-                disabled={downloading}
-                className="common-btn text-xs py-2 h-9 flex-1 sm:flex-none"
+                type="button"
+                onClick={handleDownloadClick}
+                disabled={downloading || !newpdfUrl}
+                className="common-btn h-9 flex-1 px-3 py-0 text-[12px] min-[480px]:flex-none"
               >
                 <Download size={13} />
                 {downloading ? "Downloading..." : "Download PDF"}
@@ -478,10 +533,10 @@ export function GenerateStep({
           </div>
 
           {/* PDF Viewer Container */}
-          <div className="bg-[#1c1813] border border-[#2e261f] rounded-xl sm:rounded-2xl overflow-hidden shadow-xl min-w-0">
-            <CardContent className="p-2 sm:p-5">
+          <div className="min-w-0 overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl">
+            <div className="p-2 sm:p-3">
               {(updatepending || isPending) && (
-                <div className="py-14 sm:py-20 flex justify-center">
+                <div className="flex justify-center py-14 sm:py-20">
                   <CustomSpinner size="24" />
                 </div>
               )}
@@ -489,8 +544,16 @@ export function GenerateStep({
               {newpdfUrl && !isPending && !updatepending && (
                 <PdfPreview url={newpdfUrl} />
               )}
-            </CardContent>
+            </div>
           </div>
+        </div>
+      )}
+
+      {actionSTate === "edit" && !newpdfUrl && !isPending && !updatepending && (
+        <div className="flex items-center gap-2 rounded-xl border border-line bg-tint/[0.025] px-3.5 py-3 text-[11.5px] text-muted-text">
+          <FileText size={13} className="shrink-0 text-accent-text" />
+          Update any section, then regenerate to refresh the PDF.
+          <ArrowRight size={12} className="ml-auto shrink-0 text-fainter" />
         </div>
       )}
     </div>

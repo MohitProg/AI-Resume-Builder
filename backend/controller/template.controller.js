@@ -1,44 +1,43 @@
+import mongoose from "mongoose";
 import Template from "../models/template.model.js";
+import { createTemplateSchema } from "../validators/template.validator.js";
+import { validationErrorResponse } from "../validators/validation.js";
 
 export const CreateCustomTemplate = async (req, res) => {
   try {
     const userId = req.user?.id;
-    const {
-      name,
-      category,
-      badge,
-      atsScore,
-      description,
-      recommendedFor,
-      accentColor,
-      secondaryColor,
-      fontHeading,
-      fontBody,
-      features,
-      aiPromptInstructions,
-    } = req.body;
-
-    if (!name || !description || !aiPromptInstructions) {
-      return res.status(400).json({
+    if (!userId) {
+      return res.status(401).json({
         success: false,
-        message: "Template name, description, and AI prompt instructions are required.",
+        message: "Authentication required to create a template",
       });
     }
 
+    const parsed = createTemplateSchema.safeParse(req.body || {});
+    if (!parsed.success) {
+      return validationErrorResponse(res, parsed.error);
+    }
+
+    const templateData = parsed.data;
+
     const newTemplate = await Template.create({
-      name,
-      category: category || "Custom",
-      badge: badge || "User Custom",
-      atsScore: atsScore || 98,
-      description,
-      recommendedFor: recommendedFor || "Custom tailored roles",
-      accentColor: accentColor || "#d97706",
-      secondaryColor: secondaryColor || "#78350f",
-      fontHeading: fontHeading || "Inter, sans-serif",
-      fontBody: fontBody || "Inter, sans-serif",
-      features: features && features.length > 0 ? features : ["Custom ATS-optimized layout", "User-defined styling"],
-      aiPromptInstructions,
-      userId: userId || null,
+      name: templateData.name,
+      category: templateData.category || "Custom",
+      badge: templateData.badge || "User Custom",
+      atsScore: templateData.atsScore ?? 98,
+      description: templateData.description,
+      recommendedFor:
+        templateData.recommendedFor || "Custom tailored roles",
+      accentColor: templateData.accentColor || "#d97706",
+      secondaryColor: templateData.secondaryColor || "#78350f",
+      fontHeading: templateData.fontHeading || "Inter, sans-serif",
+      fontBody: templateData.fontBody || "Inter, sans-serif",
+      features:
+        templateData.features && templateData.features.length > 0
+          ? templateData.features
+          : ["Custom ATS-optimized layout", "User-defined styling"],
+      aiPromptInstructions: templateData.aiPromptInstructions,
+      userId,
       isCustom: true,
     });
 
@@ -48,10 +47,10 @@ export const CreateCustomTemplate = async (req, res) => {
       data: newTemplate,
     });
   } catch (error) {
-    console.error("Error creating custom template:", error);
+    console.error("Error creating custom template:", error.message);
     return res.status(500).json({
       success: false,
-      message: error.message || "Failed to create custom template",
+      message: "Failed to create custom template",
     });
   }
 };
@@ -59,7 +58,9 @@ export const CreateCustomTemplate = async (req, res) => {
 export const GetUserTemplates = async (req, res) => {
   try {
     const userId = req.user?.id;
-    const query = userId ? { $or: [{ userId }, { userId: null }] } : {};
+    const query = userId
+      ? { $or: [{ userId }, { userId: null, isCustom: { $ne: true } }] }
+      : { userId: null, isCustom: { $ne: true } };
 
     const templates = await Template.find(query).sort({ createdAt: -1 });
 
@@ -69,10 +70,10 @@ export const GetUserTemplates = async (req, res) => {
       data: templates,
     });
   } catch (error) {
-    console.error("Error fetching templates:", error);
+    console.error("Error fetching templates:", error.message);
     return res.status(500).json({
       success: false,
-      message: error.message || "Failed to fetch templates",
+      message: "Failed to fetch templates",
     });
   }
 };
@@ -81,6 +82,20 @@ export const DeleteCustomTemplate = async (req, res) => {
   try {
     const { id } = req.params;
     const userId = req.user?.id;
+
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication required to delete a template",
+      });
+    }
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid template id",
+      });
+    }
 
     const template = await Template.findById(id);
     if (!template) {
@@ -111,10 +126,10 @@ export const DeleteCustomTemplate = async (req, res) => {
       message: "Template deleted successfully",
     });
   } catch (error) {
-    console.error("Error deleting template:", error);
+    console.error("Error deleting template:", error.message);
     return res.status(500).json({
       success: false,
-      message: error.message || "Failed to delete template",
+      message: "Failed to delete template",
     });
   }
 };

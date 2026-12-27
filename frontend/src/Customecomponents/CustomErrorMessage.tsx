@@ -1,14 +1,10 @@
+import { CircleAlert } from "lucide-react";
 
-interface Error {
-    message:string
-}
-const CustomErrorMessage = ({message}:Error) => {
+export default function CustomErrorMessage({ message }: { message: string }) {
   return (
-    <p className="mt-1 flex items-center gap-1 text-xs font-medium text-red-500">
-      <span>⚠️</span>
-      <span>{message}</span>
+    <p className="flex items-center gap-1.5 pt-0.5 text-[11px] font-medium text-danger">
+      <CircleAlert size={11} className="shrink-0" />
+      {message}
     </p>
   );
-};
-
-export default CustomErrorMessage;
+}

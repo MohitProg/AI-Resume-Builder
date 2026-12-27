@@ -2,7 +2,8 @@ import puppeteer from "puppeteer";
 import { GeminiClient } from "../utils/AI.Model/Gemini.js";
 
 export function extractPublicId(url) {
-  const match = url.match(/\/upload\/v\d+\/(.+)\.[a-zA-Z0-9]+$/);
+  if (typeof url !== "string" || !url.trim()) return null;
+  const match = url.trim().match(/\/upload\/(?:v\d+\/)?(.+?)\.[a-zA-Z0-9]+(?:\?.*)?$/);
   return match ? match[1] : null;
 }
 
@@ -130,18 +131,17 @@ SECTION ORDER
 CUSTOM INSTRUCTIONS (HIGHEST PRIORITY FOR STYLE/DESIGN/LAYOUT)
 =========================
 
-${
-  userDetails?.customprompt
-    ? `
+${userDetails?.customprompt
+      ? `
 The user has provided the following custom instructions. These OVERRIDE any conflicting design, font, color, theme, layout, or section-order rules above. Content completeness and accuracy rules (never omit user data, never hallucinate) still apply and are NEVER overridden.
 
 User's custom instructions:
 ${userDetails.customprompt}
 `
-    : `
+      : `
 No custom instructions were provided. Use clean modern ATS styling.
 `
-}
+    }
 
 Return ONLY the clean HTML document.
 `, modelToUse);
@@ -153,22 +153,64 @@ Return ONLY the clean HTML document.
     .replace(/```$/i, "")
     .trim();
 
+  // const browser = await puppeteer.launch({
+  //   args: ["--no-sandbox", "--disable-setuid-sandbox"],
+  // });
+  // const page = await browser.newPage();
+
+  // await page.setContent(cleanHTML, { waitUntil: "networkidle0" });
+
+  // const pdfBuffer = await page.pdf({
+  //   format: "A4",
+  //   printBackground: true,
+  //   margin: { top: "14mm", bottom: "14mm", left: "14mm", right: "14mm" },
+  // });
+
+  // await browser.close();
+
+  // const buffer = Buffer.from(pdfBuffer);
+
+  // return buffer;
+
+  const MM_TO_PX = 96 / 25.4;
+  const MARGIN_MM = 14;
+  const usableW = Math.floor((210 - MARGIN_MM * 2) * MM_TO_PX); // ~688px
+  const usableH = Math.floor((297 - MARGIN_MM * 2) * MM_TO_PX); // ~1017px
+
   const browser = await puppeteer.launch({
     args: ["--no-sandbox", "--disable-setuid-sandbox"],
   });
-  const page = await browser.newPage();
 
-  await page.setContent(cleanHTML, { waitUntil: "networkidle0" });
+  try {
+    const page = await browser.newPage();
 
-  const pdfBuffer = await page.pdf({
-    format: "A4",
-    printBackground: true,
-    margin: { top: "14mm", bottom: "14mm", left: "14mm", right: "14mm" },
-  });
+    // Match the width the PDF will actually lay out at
+    await page.setViewport({ width: usableW, height: usableH });
+    await page.setContent(cleanHTML, { waitUntil: "networkidle0" });
+    await page.emulateMediaType("print");
 
-  await browser.close();
+    const contentHeight = await page.evaluate(
+      () => document.documentElement.scrollHeight
+    );
 
-  const buffer = Buffer.from(pdfBuffer);
+    // Shrink only if content is taller than one page (never enlarge)
+    const scale = Math.min(1, usableH / contentHeight);
 
-  return buffer;
+    const pdfBuffer = await page.pdf({
+      format: "A4",
+      printBackground: true,
+      margin: {
+        top: `${MARGIN_MM}mm`,
+        bottom: `${MARGIN_MM}mm`,
+        left: `${MARGIN_MM}mm`,
+        right: `${MARGIN_MM}mm`,
+      },
+      scale: Math.max(scale * 0.98, 0.1), // 2% safety buffer; Puppeteer min scale is 0.1
+      pageRanges: "1",                    // hard guarantee: only page 1
+    });
+
+    return Buffer.from(pdfBuffer);
+  } finally {
+    await browser.close(); // always closes, even on error
+  }
 };

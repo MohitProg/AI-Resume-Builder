@@ -11,10 +11,14 @@ const RouteProtector = () => {
   });
 
   if (isLoading) {
-    return <div className="h-screen w-screen flex flex-col gap-2 items-center justify-center" >
-      <CustomSpinner size="20"/>
-      <span className="text-gray-500 text-xs lg:text-sm">Please Wait... </span>
-    </div>;
+    return (
+      <div className="flex h-[100dvh] w-full flex-col items-center justify-center gap-3 bg-canvas font-sans">
+        <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-blue-400/30 bg-blue-500/12">
+          <CustomSpinner size="20" />
+        </div>
+        <span className="text-[12px] text-muted-text">Loading your workspace…</span>
+      </div>
+    );
   }
 
   if (isError || data?.success === false) {

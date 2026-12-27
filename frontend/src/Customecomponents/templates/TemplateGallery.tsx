@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { RESUME_TEMPLATES, type ResumeTemplate } from "./templateData";
 import { TemplateCard } from "./TemplateCard";
-import { Sparkles, CheckCircle2, Plus } from "lucide-react";
+import { Sparkles, CheckCircle2, Plus, LayoutGrid } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { GetDbTemplates } from "@/api/template";
@@ -38,8 +38,8 @@ export const TemplateGallery: React.FC<TemplateGalleryProps> = ({
     atsScore: t.atsScore || 98,
     description: t.description,
     recommendedFor: t.recommendedFor || "Custom job roles",
-    accentColor: t.accentColor || "#d97706",
-    secondaryColor: t.secondaryColor || "#78350f",
+    accentColor: t.accentColor || "#2563eb",
+    secondaryColor: t.secondaryColor || "#1e3a8a",
     fontHeading: t.fontHeading || "Inter, sans-serif",
     fontBody: t.fontBody || "Inter, sans-serif",
     features: t.features || ["Custom ATS-optimized layout"],
@@ -60,79 +60,118 @@ export const TemplateGallery: React.FC<TemplateGalleryProps> = ({
     allTemplates.find((t) => t.id === selectedTemplateId) || allTemplates[0];
 
   return (
-    <div className="space-y-4 sm:space-y-6 w-full min-w-0 max-w-full">
-      {/* Header bar & actions */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 pb-4 border-b border-[#2e261f]">
+    <div className="w-full min-w-0 max-w-full space-y-4">
+      {/* Sub header & actions */}
+      <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 mb-1">
-            <span className="w-5 h-5 rounded-md bg-amber-500/20 text-amber-400 flex items-center justify-center text-xs flex-shrink-0">
-              <Sparkles size={12} />
-            </span>
-            <h2 className="text-base sm:text-lg font-semibold text-stone-100">
-              Browse & Create Resume Templates
+          <div className="flex items-center gap-2">
+            <Sparkles size={14} className="shrink-0 text-accent-text" />
+            <h2 className="text-[15px] font-semibold text-ink">
+              Browse Templates
             </h2>
           </div>
-          <p className="text-xs text-stone-400 break-words">
-            Selected: <span className="text-amber-400 font-semibold">{activeTemplate?.name}</span> · Templates saved in your database are automatically loaded below.
+          <p className="mt-1 break-words text-[12px] text-muted-text">
+            Selected:{" "}
+            <span className="font-semibold text-accent-text">
+              {activeTemplate?.name}
+            </span>{" "}
+            · Templates saved in your database load automatically.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 w-full md:w-auto flex-shrink-0">
-          <Button
-            type="button"
-            onClick={() => setIsCreateModalOpen(true)}
-            className="common-btn text-xs py-2 h-9 w-full md:w-auto"
-          >
-            <Plus size={13} /> Create Your Own Template
-          </Button>
-        </div>
+        <Button
+          type="button"
+          onClick={() => setIsCreateModalOpen(true)}
+          className="common-btn h-10 w-full px-4 py-0 text-[12px] md:w-auto"
+        >
+          <Plus size={13} /> Create Your Own Template
+        </Button>
       </div>
 
       {/* Category filter pills */}
-      <div className="flex items-center gap-1.5 flex-wrap">
-        {categories.map((cat) => (
-          <button
-            key={cat}
-            type="button"
-            onClick={() => setFilterCategory(cat)}
-            className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${filterCategory === cat
-                ? "bg-amber-500 text-stone-950 font-semibold shadow-sm"
-                : "bg-[#201a14] text-stone-400 hover:text-stone-200 hover:bg-[#28211a] border border-[#2e261f]"
+      <div className="flex flex-wrap items-center gap-1.5">
+        {categories.map((cat) => {
+          const active = filterCategory === cat;
+          const count =
+            cat === "Custom"
+              ? dbTemplates.length
+              : cat === "All"
+                ? allTemplates.length
+                : allTemplates.filter((t) => t.category === cat).length;
+          return (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setFilterCategory(cat)}
+              className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-1.5 text-[12px] font-medium transition-all ${
+                active
+                  ? "border-blue-600 bg-blue-600 font-semibold text-on-accent shadow-sm"
+                  : "border-line bg-tint/[0.03] text-muted-text hover:border-line-2 hover:bg-tint/[0.065] hover:text-ink-2"
               }`}
-          >
-            {cat} {cat === "Custom" && dbTemplates.length > 0 && `(${dbTemplates.length})`}
-          </button>
-        ))}
+            >
+              {cat}
+              <span
+                className={`rounded px-1 text-[10px] ${
+                  active
+                    ? "bg-white/20 text-white"
+                    : "bg-tint/[0.065] text-faint"
+                }`}
+              >
+                {count}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Grid of Templates */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-5 [&>*]:min-w-0">
-        {filteredTemplates.map((template) => (
-          <TemplateCard
-            key={template.id}
-            template={template}
-            isSelected={template.id === selectedTemplateId}
-            onSelect={onSelectTemplate}
-          />
-        ))}
-      </div>
+      {filteredTemplates.length === 0 ? (
+        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-line-2 bg-field px-4 py-14 text-center">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-blue-400/25 bg-blue-500/12 text-accent-text">
+            <LayoutGrid size={19} />
+          </div>
+          <div>
+            <p className="text-[13px] font-semibold text-ink">
+              No templates in this category yet
+            </p>
+            <p className="mt-1 text-[12px] text-muted-text">
+              Create your own custom template to see it here.
+            </p>
+          </div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3 [&>*]:min-w-0">
+          {filteredTemplates.map((template) => (
+            <TemplateCard
+              key={template.id}
+              template={template}
+              isSelected={template.id === selectedTemplateId}
+              onSelect={onSelectTemplate}
+            />
+          ))}
+        </div>
+      )}
 
-      {/* Optional bottom proceed bar */}
+      {/* Sticky proceed bar */}
       {showProceedButton && onProceed && (
-        <div className="sticky bottom-2 sm:bottom-4 z-20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 sm:p-4 bg-[#1f1914] border border-amber-500/30 rounded-xl sm:rounded-2xl shadow-xl shadow-black/40">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center flex-shrink-0">
+        <div className="sticky bottom-3 z-20 flex flex-col justify-between gap-3 rounded-2xl border border-blue-400/30 bg-elevated/95 p-3.5 shadow-2xl shadow-slate-950/40 backdrop-blur sm:flex-row sm:items-center">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-500/15 text-accent-text">
               <CheckCircle2 size={16} />
             </div>
             <div className="min-w-0">
-              <p className="text-xs text-stone-400">Currently Selected</p>
-              <p className="text-sm font-semibold text-stone-100 truncate">{activeTemplate?.name}</p>
+              <p className="text-[10.5px] uppercase tracking-[0.1em] text-faint">
+                Currently Selected
+              </p>
+              <p className="truncate text-[13px] font-semibold text-ink">
+                {activeTemplate?.name}
+              </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onProceed}
-            className="common-btn w-full sm:w-auto flex-shrink-0 justify-center"
+            className="common-btn h-10 w-full shrink-0 justify-center px-4 py-0 text-[12.5px] sm:w-auto"
           >
             Continue with this Template →
           </button>
