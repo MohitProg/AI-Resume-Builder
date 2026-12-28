@@ -183,7 +183,7 @@ export const skillsSchema = z
           .string()
           .trim()
           .min(1, "Skill cannot be empty")
-          .max(80, "Skill must be 80 characters or fewer"),
+          .max(150, "Skill must be 80 characters or fewer"),
       )
       .max(50, "You can add up to 50 skills per category"),
   )
