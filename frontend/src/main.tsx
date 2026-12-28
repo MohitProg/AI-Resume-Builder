@@ -11,6 +11,7 @@ createRoot(document.getElementById("root")!).render(
       <ThemeProvider>
         <Toaster
           position="top-right"
+          containerStyle={{ top: 64 }}
           toastOptions={{
             style: {
               background: "var(--elevated)",

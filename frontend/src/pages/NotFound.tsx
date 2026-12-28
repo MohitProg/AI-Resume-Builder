@@ -5,7 +5,7 @@ export default function NotFound() {
   return (
     <div className="flex min-h-[100dvh] w-full items-center justify-center bg-canvas px-4 py-10 text-ink">
       <div className="surface-card w-full max-w-md px-6 py-8 text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-blue-400/30 bg-blue-500/12 text-accent-text">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-primary/30 bg-primary/12 text-accent-text">
           <Compass size={22} />
         </div>
         <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-text">

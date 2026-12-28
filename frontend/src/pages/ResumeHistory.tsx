@@ -57,7 +57,7 @@ export default function ResumeHistoryPage() {
       value: stats.total,
       caption: "In your workspace",
       icon: FileText,
-      tone: "text-accent-text bg-blue-500/12 border-blue-400/25",
+      tone: "text-accent-text bg-primary/12 border-primary/25",
       valueTone: "text-ink",
     },
     {
@@ -73,7 +73,7 @@ export default function ResumeHistoryPage() {
       value: stats.drafts,
       caption: "Waiting to finish",
       icon: FolderOpen,
-      tone: "text-warning bg-sky-500/12 border-sky-400/25",
+      tone: "text-warning bg-warning/12 border-warning/25",
       valueTone: "text-warning",
     },
   ];
@@ -172,7 +172,7 @@ export default function ResumeHistoryPage() {
                 onClick={() => setStatusFilter(tab)}
                 className={`rounded-lg px-3 py-1.5 text-center text-[12px] font-medium transition-all ${
                   statusFilter === tab
-                    ? "bg-blue-600 font-semibold text-on-accent shadow-sm"
+                    ? "bg-primary font-semibold text-on-accent shadow-sm"
                     : "text-muted-text hover:bg-tint/[0.045] hover:text-ink-2"
                 }`}
               >
@@ -206,7 +206,7 @@ export default function ResumeHistoryPage() {
 
           {!isPending && filteredResumes.length === 0 && (
             <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-line-2 bg-field px-4 py-12 text-center sm:py-16">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-blue-400/25 bg-blue-500/12 text-accent-text">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-primary/25 bg-primary/12 text-accent-text">
                 <FileText size={21} />
               </div>
               <div className="max-w-md">

@@ -12,7 +12,7 @@ const Layout = () => {
           <div className="flex items-center gap-2 min-w-0">
             <SidebarTrigger className="h-8 w-8 text-ink-3 hover:text-accent-text hover:bg-tint/[0.055] rounded-lg" />
             <span className="flex items-center gap-2 min-w-0">
-              <span className="w-6 h-6 rounded-lg bg-blue-600 text-on-accent font-bold flex items-center justify-center text-xs shrink-0">
+              <span className="w-6 h-6 rounded-lg bg-primary text-on-accent font-bold flex items-center justify-center text-xs shrink-0">
                 ✦
               </span>
               <span className="text-sm font-semibold tracking-tight text-ink truncate">
@@ -21,7 +21,7 @@ const Layout = () => {
             </span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <span className="hidden min-[380px]:inline text-[10px] font-medium text-accent-text/90 bg-blue-500/12 border border-blue-400/25 rounded-full px-2 py-0.5">
+            <span className="hidden min-[380px]:inline text-[10px] font-medium text-accent-text/90 bg-primary/12 border border-primary/25 rounded-full px-2 py-0.5">
               ATS Builder
             </span>
             <ThemeToggle className="h-8 w-8 px-0" />

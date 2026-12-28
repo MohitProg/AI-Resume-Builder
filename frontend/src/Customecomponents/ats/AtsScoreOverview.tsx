@@ -3,29 +3,29 @@ import type { AtsCategory, AtsReport } from "@/types/ats";
 
 const scoreTextColor = (score: number) => {
   if (score >= 85) return "text-emerald-600 dark:text-emerald-400";
-  if (score >= 70) return "text-blue-600 dark:text-blue-300";
-  if (score >= 50) return "text-sky-600 dark:text-sky-300";
+  if (score >= 70) return "text-accent-text dark:text-accent-text";
+  if (score >= 50) return "text-warning dark:text-warning";
   return "text-red-600 dark:text-red-400";
 };
 
 const scoreStroke = (score: number) => {
-  if (score >= 85) return "#10b981";
-  if (score >= 70) return "#3b82f6";
-  if (score >= 50) return "#0ea5e9";
-  return "#ef4444";
+  if (score >= 85) return "var(--success)";
+  if (score >= 70) return "var(--accent-text)";
+  if (score >= 50) return "var(--warning)";
+  return "var(--danger)";
 };
 
 const scoreBarBg = (score: number) => {
   if (score >= 85) return "bg-emerald-500";
-  if (score >= 70) return "bg-blue-500";
-  if (score >= 50) return "bg-sky-500";
+  if (score >= 70) return "bg-primary";
+  if (score >= 50) return "bg-warning";
   return "bg-red-500";
 };
 
 const verdictBadge = (tone: string) => {
   if (tone === "strong") return "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400";
-  if (tone === "good") return "border-blue-400/30 bg-blue-500/12 text-accent-text-soft";
-  if (tone === "fair") return "border-sky-400/30 bg-sky-500/12 text-sky-700 dark:text-sky-300";
+  if (tone === "good") return "border-primary/30 bg-primary/12 text-accent-text-soft";
+  if (tone === "fair") return "border-warning/30 bg-warning/12 text-warning dark:text-warning";
   return "border-red-500/25 bg-red-500/10 text-red-700 dark:text-red-400";
 };
 
@@ -65,7 +65,7 @@ export default function AtsScoreOverview({ report }: { report: AtsReport }) {
     <section className="surface-card overflow-hidden">
       <div className="grid gap-0 lg:grid-cols-[280px_minmax(0,1fr)]">
         {/* Score gauge */}
-        <div className="flex flex-col items-center justify-center gap-3 border-b border-line bg-gradient-to-b from-blue-500/[0.08] to-transparent px-5 py-6 text-center lg:border-b-0 lg:border-r">
+        <div className="flex flex-col items-center justify-center gap-3 border-b border-line bg-gradient-to-b from-primary/[0.08] to-transparent px-5 py-6 text-center lg:border-b-0 lg:border-r">
           <div className="relative h-[132px] w-[132px]">
             <svg
               viewBox="0 0 128 128"
@@ -155,7 +155,7 @@ export default function AtsScoreOverview({ report }: { report: AtsReport }) {
             ))}
           </div>
 
-          <div className="mt-5 flex items-start gap-2 rounded-xl border border-blue-400/25 bg-blue-500/[0.08] px-3 py-2.5">
+          <div className="mt-5 flex items-start gap-2 rounded-xl border border-primary/25 bg-primary/[0.08] px-3 py-2.5">
             <Info size={14} className="mt-0.5 shrink-0 text-accent-text" />
             <p className="text-[11px] leading-relaxed text-ink-3">
               <strong className="font-semibold text-ink-2">

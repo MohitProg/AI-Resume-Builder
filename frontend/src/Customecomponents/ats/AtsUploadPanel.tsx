@@ -149,8 +149,8 @@ export default function AtsUploadPanel({
           />
 
           {file ? (
-            <div className="flex items-center gap-3 rounded-xl border border-blue-400/35 bg-blue-500/[0.09] p-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-blue-400/30 bg-blue-500/12 text-accent-text">
+            <div className="flex items-center gap-3 rounded-xl border border-primary/35 bg-primary/[0.09] p-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/30 bg-primary/12 text-accent-text">
                 <FileCheck2 size={18} />
               </div>
               <div className="min-w-0 flex-1">
@@ -170,7 +170,7 @@ export default function AtsUploadPanel({
                   setFileError(null);
                   inputRef.current?.click();
                 }}
-                className="shrink-0 rounded-lg border border-line-2 bg-surface px-2.5 py-1.5 text-[11px] font-medium text-ink-2 transition-colors hover:border-blue-400/45 hover:text-accent-text disabled:opacity-50"
+                className="shrink-0 rounded-lg border border-line-2 bg-surface px-2.5 py-1.5 text-[11px] font-medium text-ink-2 transition-colors hover:border-primary/45 hover:text-accent-text disabled:opacity-50"
               >
                 Change
               </button>
@@ -204,10 +204,10 @@ export default function AtsUploadPanel({
               aria-invalid={Boolean(visibleFileError)}
               className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed px-4 py-7 text-center transition-all ${
                 isDragging
-                  ? "border-blue-500 bg-blue-500/12"
+                  ? "border-primary bg-primary/12"
                   : visibleFileError
                     ? "border-red-500/50 bg-red-500/[0.04]"
-                    : "border-line-2 bg-field hover:border-blue-400/50 hover:bg-blue-500/[0.06]"
+                    : "border-line-2 bg-field hover:border-primary/50 hover:bg-primary/[0.06]"
               } ${isPending ? "pointer-events-none opacity-60" : ""}`}
             >
               <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface text-accent-text shadow-sm">

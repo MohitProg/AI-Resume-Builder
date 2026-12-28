@@ -60,7 +60,7 @@ export function SkillsStep({ skills, onChange, errors }: Props) {
               (skills[cat] || []).map((sk, i) => (
                 <span
                   key={i}
-                  className="inline-flex items-center gap-1 rounded-lg border border-blue-400/30 bg-blue-500/12 px-2.5 py-1 text-[12px] font-medium text-accent-text-soft"
+                  className="inline-flex items-center gap-1 rounded-lg border border-primary/30 bg-primary/12 px-2.5 py-1 text-[12px] font-medium text-accent-text-soft"
                 >
                   {sk}
                   <button
@@ -100,7 +100,7 @@ export function SkillsStep({ skills, onChange, errors }: Props) {
               type="button"
               onClick={() => addSkill(cat)}
               size="sm"
-              className="h-10 shrink-0 gap-1 rounded-xl bg-blue-600 px-4 text-[12px] font-semibold text-on-accent hover:bg-blue-700"
+              className="h-10 shrink-0 gap-1 rounded-xl bg-primary px-4 text-[12px] font-semibold text-on-accent hover:bg-primary/90"
             >
               <Plus size={13} /> Add
             </Button>

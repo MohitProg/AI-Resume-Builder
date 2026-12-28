@@ -32,8 +32,8 @@ const formatDate = (value: string) => {
 
 const scoreClass = (score: number) => {
   if (score >= 85) return "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400";
-  if (score >= 70) return "border-blue-400/30 bg-blue-500/12 text-accent-text-soft";
-  if (score >= 50) return "border-sky-400/30 bg-sky-500/12 text-sky-700 dark:text-sky-300";
+  if (score >= 70) return "border-primary/30 bg-primary/12 text-accent-text-soft";
+  if (score >= 50) return "border-warning/30 bg-warning/12 text-warning dark:text-warning";
   return "border-red-500/25 bg-red-500/10 text-red-700 dark:text-red-400";
 };
 
@@ -115,7 +115,7 @@ export default function AtsHistoryPanel({
                   key={report.id}
                   className={`group relative flex items-center gap-2 rounded-xl border p-2 transition-all ${
                     isSelected
-                      ? "border-blue-400/40 bg-blue-500/[0.1]"
+                      ? "border-primary/40 bg-primary/[0.1]"
                       : "border-transparent hover:border-line hover:bg-tint/[0.035]"
                   }`}
                 >
@@ -127,7 +127,7 @@ export default function AtsHistoryPanel({
                     <div
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border text-[9px] font-bold uppercase ${
                         isSelected
-                          ? "border-blue-400/35 bg-blue-500/12 text-accent-text"
+                          ? "border-primary/35 bg-primary/12 text-accent-text"
                           : "border-line bg-field text-faint"
                       }`}
                     >

@@ -21,8 +21,8 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
       onClick={() => onSelect(template)}
       className={`group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border transition-all duration-200 ${
         isSelected
-          ? "border-blue-400/65 bg-surface shadow-lg shadow-blue-500/[0.1] ring-1 ring-blue-400/35"
-          : "border-line bg-surface hover:border-blue-400/35 hover:bg-elevated"
+          ? "border-primary/65 bg-surface shadow-lg shadow-black/10 ring-1 ring-primary/35"
+          : "border-line bg-surface hover:border-primary/35 hover:bg-elevated"
       }`}
     >
       {/* Top Banner / Selection Indicator */}
@@ -38,7 +38,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
         </div>
 
         {isSelected ? (
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-blue-400/35 bg-blue-500/15 px-2 py-0.5 text-[10px] font-semibold text-accent-text">
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-primary/35 bg-primary/15 px-2 py-0.5 text-[10px] font-semibold text-accent-text">
             <Check size={10} /> Selected
           </span>
         ) : (
@@ -158,7 +158,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
               <span className="mb-1.5 block text-[9.5px] font-semibold uppercase tracking-[0.12em] text-faint">
                 Recommended for
               </span>
-              <p className="rounded-lg border border-blue-400/20 bg-blue-500/[0.08] px-2.5 py-1.5 text-[11px] leading-snug text-accent-text-soft/90">
+              <p className="rounded-lg border border-primary/20 bg-primary/[0.08] px-2.5 py-1.5 text-[11px] leading-snug text-accent-text-soft/90">
                 {template.recommendedFor}
               </p>
             </div>
@@ -171,7 +171,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
                   key={i}
                   className="flex items-start gap-1.5 text-[11px] text-muted-text"
                 >
-                  <span className="mt-[5px] h-1 w-1 shrink-0 rounded-full bg-blue-400" />
+                  <span className="mt-[5px] h-1 w-1 shrink-0 rounded-full bg-primary" />
                   <span>{feat}</span>
                 </div>
               ))}
@@ -188,8 +188,8 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
           }}
           className={`h-9 w-full rounded-xl text-[12px] font-semibold transition-colors ${
             isSelected
-              ? "bg-blue-600 text-on-accent hover:bg-blue-700"
-              : "border border-line-2 bg-tint/[0.05] text-ink-2 hover:border-blue-500/50 hover:bg-blue-600 hover:text-on-accent"
+              ? "bg-primary text-on-accent hover:bg-primary/90"
+              : "border border-line-2 bg-tint/[0.05] text-ink-2 hover:border-primary/50 hover:bg-primary/90 hover:text-on-accent"
           }`}
         >
           {isSelected ? "Currently Selected" : "Use This Template"}

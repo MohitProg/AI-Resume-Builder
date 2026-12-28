@@ -30,21 +30,26 @@ export const TemplateGallery: React.FC<TemplateGalleryProps> = ({
     retry: 1,
   });
 
-  const dbTemplates: ResumeTemplate[] = (dbData?.data || []).map((t: any) => ({
-    id: t._id || t.id,
-    name: t.name,
-    category: t.category,
-    badge: t.badge || "User Custom · Saved in DB",
-    atsScore: t.atsScore || 98,
-    description: t.description,
-    recommendedFor: t.recommendedFor || "Custom job roles",
-    accentColor: t.accentColor || "#2563eb",
-    secondaryColor: t.secondaryColor || "#1e3a8a",
-    fontHeading: t.fontHeading || "Inter, sans-serif",
-    fontBody: t.fontBody || "Inter, sans-serif",
-    features: t.features || ["Custom ATS-optimized layout"],
-    aiPromptInstructions: t.aiPromptInstructions,
-  }));
+  // The API returns both seeded system templates and the user's own saved
+  // templates. Seeded templates duplicate the built-in gallery below, so only
+  // keep user-created templates (ones with a real owner).
+  const dbTemplates: ResumeTemplate[] = (dbData?.data || [])
+    .filter((t: any) => Boolean(t.userId) && t.isCustom !== false)
+    .map((t: any) => ({
+      id: t._id || t.id,
+      name: t.name,
+      category: t.category,
+      badge: t.badge || "User Custom · Saved in DB",
+      atsScore: t.atsScore || 98,
+      description: t.description,
+      recommendedFor: t.recommendedFor || "Custom job roles",
+      accentColor: t.accentColor || "#1f4d3c",
+      secondaryColor: t.secondaryColor || "#173e30",
+      fontHeading: t.fontHeading || "Inter, sans-serif",
+      fontBody: t.fontBody || "Inter, sans-serif",
+      features: t.features || ["Custom ATS-optimized layout"],
+      aiPromptInstructions: t.aiPromptInstructions,
+    }));
 
   // Combine predefined templates with database templates
   const allTemplates: ResumeTemplate[] = [...dbTemplates, ...RESUME_TEMPLATES];
@@ -105,7 +110,7 @@ export const TemplateGallery: React.FC<TemplateGalleryProps> = ({
               onClick={() => setFilterCategory(cat)}
               className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-1.5 text-[12px] font-medium transition-all ${
                 active
-                  ? "border-blue-600 bg-blue-600 font-semibold text-on-accent shadow-sm"
+                  ? "border-primary bg-primary font-semibold text-on-accent shadow-sm"
                   : "border-line bg-tint/[0.03] text-muted-text hover:border-line-2 hover:bg-tint/[0.065] hover:text-ink-2"
               }`}
             >
@@ -127,7 +132,7 @@ export const TemplateGallery: React.FC<TemplateGalleryProps> = ({
       {/* Grid of Templates */}
       {filteredTemplates.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-line-2 bg-field px-4 py-14 text-center">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-blue-400/25 bg-blue-500/12 text-accent-text">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-primary/25 bg-primary/12 text-accent-text">
             <LayoutGrid size={19} />
           </div>
           <div>
@@ -154,9 +159,9 @@ export const TemplateGallery: React.FC<TemplateGalleryProps> = ({
 
       {/* Sticky proceed bar */}
       {showProceedButton && onProceed && (
-        <div className="sticky bottom-3 z-20 flex flex-col justify-between gap-3 rounded-2xl border border-blue-400/30 bg-elevated/95 p-3.5 shadow-2xl shadow-slate-950/40 backdrop-blur sm:flex-row sm:items-center">
+        <div className="sticky bottom-3 z-20 flex flex-col justify-between gap-3 rounded-2xl border border-primary/30 bg-elevated/95 p-3.5 shadow-2xl shadow-slate-950/40 backdrop-blur sm:flex-row sm:items-center">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-500/15 text-accent-text">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-accent-text">
               <CheckCircle2 size={16} />
             </div>
             <div className="min-w-0">

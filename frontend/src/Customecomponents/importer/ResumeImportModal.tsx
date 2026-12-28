@@ -285,7 +285,7 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between gap-3 border-b border-line bg-field px-4 py-3.5 sm:px-5">
           <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-blue-400/30 bg-blue-500/12 text-accent-text">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-primary/30 bg-primary/12 text-accent-text">
               <Upload size={15} />
             </div>
             <div className="min-w-0">
@@ -322,7 +322,7 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
                   onClick={() => setActiveTab(tab.id)}
                   className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-2.5 py-2.5 text-[12px] font-medium transition-colors disabled:opacity-60 ${
                     active
-                      ? "border-blue-500 font-semibold text-accent-text"
+                      ? "border-primary font-semibold text-accent-text"
                       : "border-transparent text-muted-text hover:text-ink-2"
                   }`}
                 >
@@ -354,7 +354,7 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
           ) : extractedData ? (
             /* Review Extracted Data */
             <div className="space-y-3.5">
-              <div className="flex flex-col justify-between gap-3 rounded-xl border border-blue-400/25 bg-blue-500/[0.08] p-3 sm:flex-row sm:items-center">
+              <div className="flex flex-col justify-between gap-3 rounded-xl border border-primary/25 bg-primary/[0.08] p-3 sm:flex-row sm:items-center">
                 <div className="flex min-w-0 items-start gap-2 sm:items-center">
                   <CheckCircle2
                     size={16}
@@ -500,12 +500,12 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
                     void processSelectedFile(file);
                   }
                 }}
-                className={`flex cursor-pointer select-none flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 sm:p-9 ${
+                className={`flex cursor-pointer select-none flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 sm:p-9 ${
                   isDragging
-                    ? "scale-[1.01] border-blue-400 bg-blue-500/12 shadow-xl shadow-blue-500/10 ring-2 ring-blue-400/30"
+                    ? "scale-[1.01] border-primary bg-primary/12 shadow-xl shadow-black/10 ring-2 ring-primary/30"
                     : uploadError
                       ? "border-red-500/50 bg-red-500/[0.04] hover:border-red-500/70"
-                      : "border-line-2 bg-field hover:border-blue-400/50 hover:bg-tint/[0.05]"
+                      : "border-line-2 bg-field hover:border-primary/50 hover:bg-tint/[0.05]"
                 }`}
               >
                 <input
@@ -518,8 +518,8 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
                 <div
                   className={`mb-3 flex h-12 w-12 items-center justify-center rounded-2xl transition-transform duration-200 ${
                     isDragging
-                      ? "scale-110 animate-pulse bg-blue-600 text-on-accent shadow-lg shadow-blue-600/25"
-                      : "border border-blue-400/25 bg-blue-500/12 text-accent-text"
+                      ? "scale-110 animate-pulse bg-primary text-on-accent shadow-lg shadow-black/10"
+                      : "border border-primary/25 bg-primary/12 text-accent-text"
                   }`}
                 >
                   <Upload size={22} />
@@ -533,7 +533,7 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
                   Supports PDF (.pdf), Word (.docx), JSON resume exports
                   (.json), or plain text (.txt) up to 5 MB
                 </p>
-                <span className="inline-flex max-w-full items-center justify-center gap-1.5 rounded-full border border-blue-400/25 bg-blue-500/12 px-3 py-1 text-[10.5px] text-accent-text/90">
+                <span className="inline-flex max-w-full items-center justify-center gap-1.5 rounded-full border border-primary/25 bg-primary/12 px-3 py-1 text-[10.5px] text-accent-text/90">
                   <Cpu size={12} className="shrink-0" /> Extracted with AI when
                   available, with local parsing fallback
                 </span>
@@ -577,7 +577,7 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
                 className={`min-h-[180px] w-full resize-none rounded-xl border bg-field p-3 font-mono text-[12px] text-ink-2 outline-none transition-colors placeholder:text-fainter focus:ring-2 sm:min-h-0 ${
                   pasteError
                     ? "border-red-500/60 focus:border-red-500 focus:ring-red-500/15"
-                    : "border-line-2 focus:border-blue-400/70 focus:ring-blue-500/20"
+                    : "border-line-2 focus:border-primary/70 focus:ring-primary/20"
                 }`}
               />
               <div className="flex items-center justify-between gap-2 text-[10.5px]">
@@ -609,13 +609,13 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
                   <div
                     key={sample.label}
                     onClick={() => handleSelectSample(sample)}
-                    className="min-w-0 cursor-pointer rounded-xl border border-line bg-field p-3.5 transition-all hover:border-blue-400/45 hover:bg-tint/[0.05]"
+                    className="min-w-0 cursor-pointer rounded-xl border border-line bg-field p-3.5 transition-all hover:border-primary/45 hover:bg-tint/[0.05]"
                   >
                     <div className="mb-1 flex items-center justify-between gap-2">
                       <span className="min-w-0 truncate text-[12px] font-semibold text-ink">
                         {sample.label}
                       </span>
-                      <span className="max-w-[50%] shrink-0 truncate rounded bg-blue-500/12 px-2 py-0.5 text-[10px] text-accent-text">
+                      <span className="max-w-[50%] shrink-0 truncate rounded bg-primary/12 px-2 py-0.5 text-[10px] text-accent-text">
                         {sample.role}
                       </span>
                     </div>

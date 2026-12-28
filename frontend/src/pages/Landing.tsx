@@ -42,7 +42,7 @@ const features = [
   {
     icon: Upload,
     title: "Import Existing Resume",
-    desc: "Drop a PDF, JSON or plain text resume and let AI extract your details into the builder automatically.",
+    desc: "Drop a PDF, DOCX, JSON or plain text resume and let AI extract your details into the builder automatically.",
   },
   {
     icon: Download,
@@ -83,7 +83,7 @@ const templatePreviews = [
   {
     name: "Modern Amber",
     tag: "Tech · 99% ATS",
-    accent: "#2563eb",
+    accent: "#b45309",
     serif: false,
   },
   {
@@ -95,7 +95,7 @@ const templatePreviews = [
   {
     name: "Technical ATS Pro",
     tag: "Engineering · 100% ATS",
-    accent: "#1e40af",
+    accent: "#1f4d3c",
     serif: false,
   },
 ];
@@ -115,7 +115,7 @@ const faqs = [
   },
   {
     q: "Can I import my existing resume?",
-    a: "Yes. Upload a PDF, JSON or TXT file, or paste your resume text, and the importer extracts your personal info, experience, education, skills and projects into the builder.",
+    a: "Yes. Upload a PDF, DOCX, JSON or TXT file, or paste your resume text, and the importer extracts your personal info, experience, education, skills and projects into the builder.",
   },
 ];
 
@@ -127,7 +127,7 @@ export default function Landing() {
     <div className="min-h-[100dvh] w-full overflow-x-hidden bg-canvas text-ink font-sans">
       {/* Ambient background */}
       <div className="pointer-events-none fixed inset-0 -z-0 overflow-hidden">
-        <div className="absolute -top-40 left-1/2 h-[520px] w-[820px] -translate-x-1/2 rounded-full bg-blue-500/[0.1] blur-[120px]" />
+        <div className="absolute -top-40 left-1/2 h-[520px] w-[820px] -translate-x-1/2 rounded-full bg-primary/[0.1] blur-[120px]" />
         <div className="absolute top-[38%] -left-40 h-[360px] w-[360px] rounded-full bg-slate-500/[0.08] blur-[100px]" />
       </div>
 
@@ -135,7 +135,7 @@ export default function Landing() {
       <header className="sticky top-0 z-40 border-b border-line bg-canvas/80 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link to="/" className="flex items-center gap-2.5 shrink-0">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600 text-sm font-bold text-on-accent shadow-lg shadow-blue-600/20">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-sm font-bold text-on-accent shadow-lg shadow-black/10">
               ✦
             </span>
             <span className="text-[15px] font-bold tracking-tight text-ink">
@@ -238,7 +238,7 @@ export default function Landing() {
               </div>
               <h1 className="text-balance text-4xl font-bold leading-[1.06] tracking-tight text-ink sm:text-5xl lg:text-[56px]">
                 Land your next role with a{" "}
-                <span className="bg-gradient-to-r from-blue-700 via-blue-600 to-sky-600 bg-clip-text text-transparent dark:from-sky-300 dark:via-blue-400 dark:to-indigo-300">
+                <span className="bg-gradient-to-r from-primary via-primary to-warning bg-clip-text text-transparent dark:from-warning dark:via-primary dark:to-warning">
                   resume that beats the bots.
                 </span>
               </h1>
@@ -280,7 +280,7 @@ export default function Landing() {
                       key={ch}
                       className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-canvas text-[11px] font-bold text-on-accent"
                       style={{
-                        background: ["#1e40af", "#2563eb", "#0369a1", "#334155"][i],
+                        background: ["#1f4d3c", "#3f7b64", "#a8742f", "#5b3a24"][i],
                       }}
                     >
                       {ch}
@@ -302,7 +302,7 @@ export default function Landing() {
 
             {/* Resume mockup */}
             <div className="relative mx-auto w-full max-w-[430px] animate-rise [animation-delay:120ms]">
-              <div className="absolute -inset-6 rounded-[36px] bg-gradient-to-tr from-blue-500/15 via-transparent to-sky-500/10 blur-2xl" />
+              <div className="absolute -inset-6 rounded-[36px] bg-gradient-to-tr from-primary/15 via-transparent to-warning/10 blur-2xl" />
 
               {/* Floating ATS score badge */}
               <div className="animate-float absolute -right-2 top-6 z-20 flex items-center gap-2.5 rounded-2xl border border-emerald-500/25 bg-elevated/95 px-3 py-2.5 shadow-2xl backdrop-blur sm:-right-6">
@@ -318,7 +318,7 @@ export default function Landing() {
               </div>
 
               {/* Floating AI badge */}
-              <div className="animate-float absolute -left-2 bottom-20 z-20 flex items-center gap-2 rounded-2xl border border-blue-400/30 bg-elevated/95 px-3 py-2 shadow-2xl backdrop-blur [animation-delay:1.4s] sm:-left-8">
+              <div className="animate-float absolute -left-2 bottom-20 z-20 flex items-center gap-2 rounded-2xl border border-primary/30 bg-elevated/95 px-3 py-2 shadow-2xl backdrop-blur [animation-delay:1.4s] sm:-left-8">
                 <Cpu size={14} className="text-accent-text" />
                 <span className="text-[11px] font-medium text-ink-2">
                   Generated with Gemini
@@ -329,13 +329,13 @@ export default function Landing() {
               <div className="relative z-10 rounded-[22px] border border-line-2 bg-elevated p-3 shadow-[0_30px_60px_-28px_rgba(15,23,42,0.28)] dark:shadow-[0_40px_80px_-30px_rgba(2,6,23,0.7)] sm:p-4">
                 <div className="rounded-xl bg-white p-5 text-slate-900 shadow-inner sm:p-6">
                   {/* Header */}
-                  <div className="border-b-2 border-blue-700 pb-3">
+                  <div className="border-b-2 border-primary pb-3">
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <h3 className="text-[19px] font-extrabold leading-tight tracking-tight text-slate-900">
                           ALEX MORGAN
                         </h3>
-                        <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-blue-700">
+                        <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-accent-text">
                           Senior Software Engineer
                         </p>
                       </div>
@@ -349,7 +349,7 @@ export default function Landing() {
 
                   {/* Summary */}
                   <div className="mt-3.5">
-                    <p className="text-[8px] font-bold uppercase tracking-[0.16em] text-blue-700">
+                    <p className="text-[8px] font-bold uppercase tracking-[0.16em] text-accent-text">
                       Professional Summary
                     </p>
                     <p className="mt-1 text-[9px] leading-relaxed text-slate-600">
@@ -361,7 +361,7 @@ export default function Landing() {
 
                   {/* Experience */}
                   <div className="mt-3.5">
-                    <p className="text-[8px] font-bold uppercase tracking-[0.16em] text-blue-700">
+                    <p className="text-[8px] font-bold uppercase tracking-[0.16em] text-accent-text">
                       Experience
                     </p>
                     <div className="mt-1.5 space-y-2">
@@ -397,7 +397,7 @@ export default function Landing() {
 
                   {/* Skills */}
                   <div className="mt-3.5 border-t border-slate-200 pt-3">
-                    <p className="text-[8px] font-bold uppercase tracking-[0.16em] text-blue-700">
+                    <p className="text-[8px] font-bold uppercase tracking-[0.16em] text-accent-text">
                       Technical Skills
                     </p>
                     <div className="mt-1.5 flex flex-wrap gap-1">
@@ -405,7 +405,7 @@ export default function Landing() {
                         (s) => (
                           <span
                             key={s}
-                            className="rounded border border-blue-200 bg-blue-50 px-1.5 py-0.5 text-[7.5px] font-medium text-blue-800"
+                            className="rounded border border-primary/20 bg-primary/10 px-1.5 py-0.5 text-[7.5px] font-medium text-accent-text"
                           >
                             {s}
                           </span>
@@ -416,7 +416,7 @@ export default function Landing() {
 
                   {/* Education */}
                   <div className="mt-3.5">
-                    <p className="text-[8px] font-bold uppercase tracking-[0.16em] text-blue-700">
+                    <p className="text-[8px] font-bold uppercase tracking-[0.16em] text-accent-text">
                       Education
                     </p>
                     <div className="mt-1 flex items-baseline justify-between gap-2">
@@ -445,7 +445,7 @@ export default function Landing() {
                 key={stat.label}
                 className="flex items-center gap-3 px-2 py-6 sm:px-5"
               >
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-500/12 text-accent-text">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-accent-text">
                   <stat.icon size={16} />
                 </div>
                 <div>
@@ -476,9 +476,9 @@ export default function Landing() {
             {features.map((feature) => (
               <div
                 key={feature.title}
-                className="group rounded-2xl border border-line bg-surface p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-400/35 hover:bg-elevated"
+                className="group rounded-2xl border border-line bg-surface p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:bg-elevated"
               >
-                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl border border-blue-400/25 bg-blue-500/12 text-accent-text transition-colors group-hover:bg-blue-600 group-hover:text-on-accent">
+                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl border border-primary/25 bg-primary/12 text-accent-text transition-colors group-hover:bg-primary/90 group-hover:text-on-accent">
                   <feature.icon size={18} />
                 </div>
                 <h3 className="text-[15px] font-semibold text-ink">
@@ -522,7 +522,7 @@ export default function Landing() {
                     key={step.n}
                     className="flex gap-4 rounded-2xl border border-line bg-surface p-4 sm:p-5"
                   >
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-blue-400/25 bg-blue-500/12 font-mono text-xs font-bold text-accent-text">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/12 font-mono text-xs font-bold text-accent-text">
                       {step.n}
                     </span>
                     <div>
@@ -565,7 +565,7 @@ export default function Landing() {
             {templatePreviews.map((t) => (
               <div
                 key={t.name}
-                className="group overflow-hidden rounded-2xl border border-line bg-surface transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-400/35"
+                className="group overflow-hidden rounded-2xl border border-line bg-surface transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35"
               >
                 <div className="bg-band p-4">
                   <div className="rounded-lg bg-white p-3.5 text-slate-900 shadow-lg">
@@ -646,8 +646,8 @@ export default function Landing() {
 
         {/* AI CALLOUT */}
         <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6 sm:pb-24">
-          <div className="relative overflow-hidden rounded-3xl border border-blue-400/25 bg-gradient-to-br from-blue-500/[0.11] via-surface to-field p-6 sm:p-10">
-            <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-blue-500/10 blur-3xl" />
+          <div className="relative overflow-hidden rounded-3xl border border-primary/25 bg-gradient-to-br from-primary/[0.11] via-surface to-field p-6 sm:p-10">
+            <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-primary/10 blur-3xl" />
             <div className="relative grid gap-8 lg:grid-cols-2 lg:items-center">
               <div>
                 <span className="subtle-badge mb-4">
@@ -684,7 +684,7 @@ export default function Landing() {
               <div className="rounded-2xl border border-line bg-inset/80 p-4 font-mono text-[11px] shadow-2xl backdrop-blur">
                 <div className="mb-3 flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-full bg-red-400/70" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-sky-400/70" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-warning/70" />
                   <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/70" />
                   <span className="ml-2 text-[10px] text-faint">
                     enhancement.log
@@ -760,10 +760,10 @@ export default function Landing() {
 
         {/* FINAL CTA */}
         <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6 sm:pb-24">
-          <div className="relative overflow-hidden rounded-3xl border border-blue-400/25 bg-gradient-to-br from-blue-500/[0.12] via-surface to-field px-6 py-12 text-center sm:px-10 sm:py-16">
+          <div className="relative overflow-hidden rounded-3xl border border-primary/25 bg-gradient-to-br from-primary/[0.12] via-surface to-field px-6 py-12 text-center sm:px-10 sm:py-16">
             <div className="pointer-events-none absolute inset-0 bg-noise opacity-40" />
             <div className="relative">
-              <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-600 text-on-accent shadow-lg shadow-blue-600/25">
+              <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-on-accent shadow-lg shadow-black/10">
                 <FileText size={20} />
               </div>
               <h2 className="text-balance text-2xl font-bold tracking-tight text-ink sm:text-3xl">
@@ -793,7 +793,7 @@ export default function Landing() {
       <footer className="relative z-10 border-t border-line bg-band">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 sm:flex-row sm:px-6">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 text-xs font-bold text-on-accent">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-xs font-bold text-on-accent">
               ✦
             </span>
             <div>

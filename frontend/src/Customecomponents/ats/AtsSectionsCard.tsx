@@ -136,7 +136,7 @@ export default function AtsSectionsCard({ report }: { report: AtsReport }) {
                 <div
                   className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border ${
                     value
-                      ? "border-blue-400/30 bg-blue-500/12 text-accent-text"
+                      ? "border-primary/30 bg-primary/12 text-accent-text"
                       : "border-line-2 bg-field text-faint"
                   }`}
                 >

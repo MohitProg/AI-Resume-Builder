@@ -23,9 +23,9 @@ const toneStyles = {
     icon: AlertTriangle,
   },
   improvement: {
-    wrap: "border-blue-400/25 bg-blue-500/[0.06]",
+    wrap: "border-primary/25 bg-primary/[0.06]",
     head: "text-accent-text-soft",
-    badge: "border-blue-400/30 bg-blue-500/12 text-accent-text-soft",
+    badge: "border-primary/30 bg-primary/12 text-accent-text-soft",
     icon: Lightbulb,
   },
   good: {
@@ -112,7 +112,7 @@ export default function AtsFindingsCard({ report }: { report: AtsReport }) {
   return (
     <section className="surface-card overflow-hidden">
       <div className="flex items-start gap-2.5 border-b border-line px-4 py-4 sm:px-5">
-        <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-blue-400/30 bg-blue-500/12 text-accent-text">
+        <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-primary/30 bg-primary/12 text-accent-text">
           <ListChecks size={16} />
         </div>
         <div className="min-w-0">

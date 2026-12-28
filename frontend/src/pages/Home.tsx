@@ -232,7 +232,7 @@ export default function ResumeBuilder() {
   return (
     <div className="flex-1 flex flex-col min-h-[100dvh] w-full max-w-full overflow-x-hidden bg-canvas text-ink">
       {/* Top Builder Control Header */}
-      <div className="sticky top-0 z-20 border-b border-line bg-canvas/90 px-3 py-2.5 backdrop-blur-md sm:px-5 lg:px-6">
+      <div className="relative z-20 border-b border-line bg-canvas/90 px-3 py-2.5 backdrop-blur-md sm:px-5 lg:sticky lg:top-0 lg:px-6">
         <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
             <button
@@ -252,7 +252,7 @@ export default function ResumeBuilder() {
             <button
               type="button"
               onClick={() => handleStepJump(5)}
-              className="inline-flex min-w-0 items-center gap-1.5 rounded-lg border border-line-2 bg-tint/[0.04] px-2.5 py-1.5 text-[11px] transition-colors hover:border-blue-400/45 hover:bg-tint/[0.07]"
+              className="inline-flex min-w-0 items-center gap-1.5 rounded-lg border border-line-2 bg-tint/[0.04] px-2.5 py-1.5 text-[11px] transition-colors hover:border-primary/45 hover:bg-tint/[0.07]"
             >
               <LayoutTemplate size={12} className="shrink-0 text-accent-text" />
               <span className="max-w-[120px] truncate font-medium text-ink-2 sm:max-w-none">
@@ -266,7 +266,7 @@ export default function ResumeBuilder() {
             <button
               type="button"
               onClick={() => setIsImportModalOpen(true)}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line-2 bg-tint/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-ink-3 transition-colors hover:border-blue-400/45 hover:text-accent-text"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line-2 bg-tint/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-ink-3 transition-colors hover:border-primary/45 hover:text-accent-text"
             >
               <Upload size={12} className="text-accent-text" />
               <span className="hidden min-[420px]:inline">Import</span>
@@ -293,7 +293,7 @@ export default function ResumeBuilder() {
               {/* Step Header */}
               <div className="mb-4 flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-blue-400/25 bg-blue-500/12 text-accent-text">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/12 text-accent-text">
                     <ActiveStepIcon size={18} />
                   </span>
                   <div className="min-w-0">
@@ -422,7 +422,7 @@ export default function ResumeBuilder() {
                 </div>
                 <Progress
                   value={progress}
-                  className="h-1.5 rounded-full bg-tint/[0.08] [&>div]:rounded-full [&>div]:bg-blue-500"
+                  className="h-1.5 rounded-full bg-tint/[0.08] [&>div]:rounded-full [&>div]:bg-primary"
                 />
               </div>
 
@@ -444,7 +444,7 @@ export default function ResumeBuilder() {
                         className={cn(
                           "flex w-full min-w-0 items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-all lg:px-3 lg:py-2.5",
                           active
-                            ? "bg-blue-500/[0.12] text-ink ring-1 ring-inset ring-blue-400/30"
+                            ? "bg-primary/[0.12] text-ink ring-1 ring-inset ring-primary/30"
                             : "text-muted-text hover:bg-tint/[0.045] hover:text-ink-2",
                         )}
                       >
@@ -452,7 +452,7 @@ export default function ResumeBuilder() {
                           className={cn(
                             "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs transition-colors",
                             active
-                              ? "bg-blue-600 text-on-accent"
+                              ? "bg-primary text-on-accent"
                               : done
                                 ? "bg-emerald-500/10 text-success ring-1 ring-inset ring-emerald-500/25"
                                 : "bg-tint/[0.045] text-faint",
@@ -484,7 +484,7 @@ export default function ResumeBuilder() {
               </div>
 
               {/* Helper Card */}
-              <div className="hidden space-y-2 rounded-2xl border border-blue-400/20 bg-gradient-to-b from-blue-500/[0.08] to-transparent p-4 lg:block">
+              <div className="hidden space-y-2 rounded-2xl border border-primary/20 bg-gradient-to-b from-primary/[0.08] to-transparent p-4 lg:block">
                 <div className="flex items-center gap-1.5 text-[11px] font-semibold text-accent-text">
                   <Sparkles size={13} />
                   <span>ATS Tip</span>

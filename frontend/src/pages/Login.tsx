@@ -112,7 +112,7 @@ export const Login = () => {
   return (
     <div className="relative flex min-h-[100dvh] w-full items-center justify-center overflow-hidden bg-canvas px-4 py-8 font-sans text-ink">
       <div className="pointer-events-none absolute inset-0 bg-grid opacity-40" />
-      <div className="pointer-events-none absolute -top-32 left-1/2 h-[420px] w-[640px] -translate-x-1/2 rounded-full bg-blue-500/[0.09] blur-[110px]" />
+      <div className="pointer-events-none absolute -top-32 left-1/2 h-[420px] w-[640px] -translate-x-1/2 rounded-full bg-primary/[0.09] blur-[110px]" />
       <div className="absolute right-4 top-4 z-20">
         <ThemeToggle showLabel />
       </div>
@@ -120,9 +120,9 @@ export const Login = () => {
       <div className="relative z-10 grid w-full max-w-4xl overflow-hidden rounded-3xl border border-line bg-surface shadow-[0_32px_80px_-36px_rgba(15,23,42,0.22)] dark:shadow-[0_40px_100px_-40px_rgba(2,6,23,0.7)] lg:grid-cols-[0.9fr_1.1fr]">
         {/* Brand Panel */}
         <div className="relative hidden flex-col justify-between overflow-hidden border-r border-line bg-gradient-to-b from-wash-from to-wash-to p-8 lg:flex">
-          <div className="pointer-events-none absolute -left-16 -top-16 h-56 w-56 rounded-full bg-blue-500/12 blur-3xl" />
+          <div className="pointer-events-none absolute -left-16 -top-16 h-56 w-56 rounded-full bg-primary/12 blur-3xl" />
           <Link to="/" className="relative flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600 text-sm font-bold text-on-accent shadow-lg shadow-blue-600/20">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-sm font-bold text-on-accent shadow-lg shadow-black/10">
               ✦
             </span>
             <span className="text-[15px] font-bold tracking-tight text-ink">
@@ -146,7 +146,7 @@ export const Login = () => {
                 { icon: FileText, text: "Cloud-hosted PDFs & full version history" },
               ].map((item) => (
                 <div key={item.text} className="flex items-center gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-blue-400/25 bg-blue-500/12 text-accent-text">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-primary/25 bg-primary/12 text-accent-text">
                     <item.icon size={14} />
                   </span>
                   <span className="text-[13px] text-ink-3">{item.text}</span>
@@ -166,14 +166,14 @@ export const Login = () => {
             to="/"
             className="mb-6 inline-flex items-center gap-2 text-[12px] text-faint transition-colors hover:text-accent-text lg:hidden"
           >
-            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-blue-600 text-[11px] font-bold text-on-accent">
+            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-primary text-[11px] font-bold text-on-accent">
               ✦
             </span>
             ResumeAI
           </Link>
 
           <div className="mb-6">
-            <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-blue-400/30 bg-blue-500/12 text-accent-text">
+            <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-primary/30 bg-primary/12 text-accent-text">
               <LogIn size={18} />
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-ink">

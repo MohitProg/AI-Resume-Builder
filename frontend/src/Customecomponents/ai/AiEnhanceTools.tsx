@@ -75,13 +75,13 @@ export const AiEnhanceTools: React.FC<AiEnhanceToolsProps> = ({
               key={preset.key}
               type="button"
               onClick={() => applyEnhancement(preset.key, preset.instruction)}
-              className="group flex items-center gap-2.5 rounded-xl border border-line bg-tint/[0.03] p-2.5 text-left transition-all hover:border-blue-400/40 hover:bg-blue-500/[0.08]"
+              className="group flex items-center gap-2.5 rounded-xl border border-line bg-tint/[0.03] p-2.5 text-left transition-all hover:border-primary/40 hover:bg-primary/[0.08]"
             >
               <div
                 className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors ${
                   applied
                     ? "bg-emerald-500/15 text-success"
-                    : "bg-blue-500/12 text-accent-text"
+                    : "bg-primary/12 text-accent-text"
                 }`}
               >
                 {applied ? <Check size={13} /> : <Icon size={13} />}
@@ -104,11 +104,11 @@ export const AiEnhanceTools: React.FC<AiEnhanceToolsProps> = ({
           onClick={() => setShowJobInput(!showJobInput)}
           className={`group flex items-center gap-2.5 rounded-xl border p-2.5 text-left transition-all ${
             showJobInput
-              ? "border-blue-400/45 bg-blue-500/[0.1]"
-              : "border-line bg-tint/[0.03] hover:border-blue-400/40 hover:bg-blue-500/[0.08]"
+              ? "border-primary/45 bg-primary/[0.1]"
+              : "border-line bg-tint/[0.03] hover:border-primary/40 hover:bg-primary/[0.08]"
           }`}
         >
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-500/12 text-accent-text">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/12 text-accent-text">
             <Briefcase size={13} />
           </div>
           <div className="min-w-0">
@@ -124,7 +124,7 @@ export const AiEnhanceTools: React.FC<AiEnhanceToolsProps> = ({
 
       {/* Target Job Input Box */}
       {showJobInput && (
-        <div className="animate-fade space-y-2 rounded-xl border border-blue-400/30 bg-surface p-3">
+        <div className="animate-fade space-y-2 rounded-xl border border-primary/30 bg-surface p-3">
           <label className="block text-[11.5px] font-medium text-ink-3">
             Target Job Title or Requirements:
           </label>
@@ -146,7 +146,7 @@ export const AiEnhanceTools: React.FC<AiEnhanceToolsProps> = ({
               type="button"
               onClick={handleApplyJobTailoring}
               disabled={!targetJob.trim()}
-              className="h-9 shrink-0 rounded-lg bg-blue-600 px-3.5 text-[12px] font-semibold text-on-accent hover:bg-blue-700"
+              className="h-9 shrink-0 rounded-lg bg-primary px-3.5 text-[12px] font-semibold text-on-accent hover:bg-primary/90"
             >
               Apply Tailoring
             </Button>

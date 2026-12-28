@@ -100,7 +100,7 @@ const SideMenu = () => {
             onClick={handleNavClick}
             className="flex items-center gap-2.5 group"
           >
-            <div className="w-8 h-8 rounded-xl bg-blue-600 text-on-accent font-bold flex items-center justify-center text-sm shadow-lg shadow-blue-600/20 group-hover:bg-blue-700 transition-colors">
+            <div className="w-8 h-8 rounded-xl bg-primary text-on-accent font-bold flex items-center justify-center text-sm shadow-lg shadow-black/10 group-hover:bg-primary/90 transition-colors">
               ✦
             </div>
             <div className="min-w-0">
@@ -130,12 +130,12 @@ const SideMenu = () => {
                     className={cn(
                       "group relative flex items-center gap-2.5 px-3 py-2 rounded-xl w-full text-left transition-all text-[13px] font-medium border",
                       item.active
-                        ? "bg-blue-500/[0.14] text-accent-text-soft border-blue-400/30"
+                        ? "bg-primary/[0.14] text-accent-text-soft border-primary/30"
                         : "text-muted-text hover:bg-tint/[0.06] hover:text-ink border-transparent",
                     )}
                   >
                     {item.active && (
-                      <span className="absolute left-0 top-1/2 -translate-y-1/2 h-4 w-[2.5px] rounded-full bg-blue-400" />
+                      <span className="absolute left-0 top-1/2 -translate-y-1/2 h-4 w-[2.5px] rounded-full bg-primary" />
                     )}
                     <Icon
                       size={15}
@@ -148,7 +148,7 @@ const SideMenu = () => {
                     />
                     <span className="flex-1 truncate">{item.label}</span>
                     {item.badge && (
-                      <span className="text-[9px] font-semibold bg-blue-500/12 text-accent-text/90 border border-blue-400/25 px-1.5 py-0.5 rounded-md">
+                      <span className="text-[9px] font-semibold bg-primary/12 text-accent-text/90 border border-primary/25 px-1.5 py-0.5 rounded-md">
                         {item.badge}
                       </span>
                     )}
@@ -167,9 +167,9 @@ const SideMenu = () => {
                 setImportModalOpen(true);
                 if (isMobile) setOpenMobile(false);
               }}
-              className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl w-full text-left text-ink-3 hover:text-accent-text-soft hover:bg-tint/[0.06] border border-dashed border-line-2 hover:border-blue-400/45 transition-all"
+              className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl w-full text-left text-ink-3 hover:text-accent-text-soft hover:bg-tint/[0.06] border border-dashed border-line-2 hover:border-primary/45 transition-all"
             >
-              <div className="w-7 h-7 rounded-lg bg-blue-500/12 text-accent-text flex items-center justify-center shrink-0">
+              <div className="w-7 h-7 rounded-lg bg-primary/12 text-accent-text flex items-center justify-center shrink-0">
                 <Upload size={13} />
               </div>
               <div className="flex-1 min-w-0">
@@ -177,7 +177,7 @@ const SideMenu = () => {
                   Import Resume
                 </span>
                 <span className="block text-[10px] text-faint truncate">
-                  PDF, JSON or plain text
+                  PDF, DOCX, JSON or text
                 </span>
               </div>
               <ArrowUpRight
@@ -188,7 +188,7 @@ const SideMenu = () => {
           </div>
 
           {/* Tip Card */}
-          <div className="mt-auto p-3 rounded-xl bg-gradient-to-b from-blue-500/[0.09] to-transparent border border-blue-400/20">
+          <div className="mt-auto p-3 rounded-xl bg-gradient-to-b from-primary/[0.09] to-transparent border border-primary/20">
             <div className="flex items-center gap-1.5 text-[11px] font-semibold text-accent-text mb-1">
               <Sparkles size={12} /> ATS Ready Engine
             </div>

@@ -203,7 +203,7 @@ export default function AtsComparePanel({
             </div>
 
             {targetOptions.length === 0 && (
-              <p className="rounded-lg border border-blue-400/25 bg-blue-500/[0.08] px-2.5 py-2 text-[11px] leading-relaxed text-ink-3">
+              <p className="rounded-lg border border-primary/25 bg-primary/[0.08] px-2.5 py-2 text-[11px] leading-relaxed text-ink-3">
                 Comparison works across analyses of the{" "}
                 <strong className="font-semibold text-ink-2">
                   same resume file

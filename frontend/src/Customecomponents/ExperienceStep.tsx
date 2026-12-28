@@ -123,7 +123,7 @@ export function ExperienceStep({ items, onChange, errors }: Props) {
                         ),
                       )
                     }
-                    className="border-line-2 data-[state=checked]:border-blue-600 data-[state=checked]:bg-blue-600 data-[state=checked]:text-on-accent"
+                    className="border-line-2 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-on-accent"
                   />
                   <Label
                     htmlFor={`cur${e.id}`}

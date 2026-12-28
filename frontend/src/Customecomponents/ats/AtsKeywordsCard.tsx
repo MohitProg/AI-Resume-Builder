@@ -41,7 +41,7 @@ export default function AtsKeywordsCard({ report }: { report: AtsReport }) {
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {keywords.coverage !== null && (
-            <span className="rounded-full border border-blue-400/30 bg-blue-500/12 px-2.5 py-1 text-[11px] font-semibold text-accent-text-soft">
+            <span className="rounded-full border border-primary/30 bg-primary/12 px-2.5 py-1 text-[11px] font-semibold text-accent-text-soft">
               Keyword match: {keywords.coverage}%
             </span>
           )}
@@ -98,7 +98,7 @@ export default function AtsKeywordsCard({ report }: { report: AtsReport }) {
                       </Chip>
                     ))}
                   </div>
-                  <p className="mt-2 rounded-lg border border-blue-400/25 bg-blue-500/[0.08] px-2.5 py-2 text-[11px] leading-relaxed text-ink-3">
+                  <p className="mt-2 rounded-lg border border-primary/25 bg-primary/[0.08] px-2.5 py-2 text-[11px] leading-relaxed text-ink-3">
                     These are factual gaps, not a to-do list. Only add a skill or
                     experience here if you genuinely have it, and describe it
                     truthfully in your resume.

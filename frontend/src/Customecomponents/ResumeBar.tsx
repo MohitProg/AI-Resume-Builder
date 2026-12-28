@@ -37,8 +37,8 @@ const statusConfig: Record<
   },
   DRAFT: {
     label: "Draft",
-    className: "bg-blue-500/12 text-accent-text border-blue-400/30",
-    dot: "bg-blue-400",
+    className: "bg-primary/12 text-accent-text border-primary/30",
+    dot: "bg-primary",
   },
   INCOMPLETE: {
     label: "In Progress",
@@ -119,10 +119,10 @@ export function ResumeBar({ resume }: { resume: ResumeHistory }) {
 
   return (
     <>
-      <div className="group grid w-full max-w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2.5 rounded-2xl border border-line bg-surface px-3 py-3 transition-all duration-150 hover:border-blue-400/35 hover:bg-elevated sm:grid-cols-[minmax(0,1fr)_110px_auto] sm:gap-x-4 sm:px-4">
+      <div className="group grid w-full max-w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2.5 rounded-2xl border border-line bg-surface px-3 py-3 transition-all duration-150 hover:border-primary/35 hover:bg-elevated sm:grid-cols-[minmax(0,1fr)_110px_auto] sm:gap-x-4 sm:px-4">
         {/* Left — File Icon & Meta */}
         <div className="col-span-1 flex min-w-0 items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-blue-400/25 bg-blue-500/12 text-accent-text">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/12 text-accent-text">
             <FileText size={16} />
           </div>
           <div className="min-w-0 flex-1">
@@ -134,7 +134,7 @@ export function ResumeBar({ resume }: { resume: ResumeHistory }) {
                 {resume.title || "Untitled Resume"}
               </Link>
               {aiModelName && (
-                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-blue-400/25 bg-blue-500/12 px-1.5 py-0.5 font-mono text-[9px] text-accent-text/90">
+                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-primary/25 bg-primary/12 px-1.5 py-0.5 font-mono text-[9px] text-accent-text/90">
                   ✦ {aiModelName}
                 </span>
               )}
@@ -162,7 +162,7 @@ export function ResumeBar({ resume }: { resume: ResumeHistory }) {
           <Link
             to={`/resumes/${resume.id}`}
             aria-label="Edit resume"
-            className="flex h-8 items-center justify-center gap-1.5 rounded-lg border border-line-2 bg-tint/[0.04] px-2.5 text-[11.5px] text-ink-3 transition-all hover:border-blue-400/45 hover:text-accent-text"
+            className="flex h-8 items-center justify-center gap-1.5 rounded-lg border border-line-2 bg-tint/[0.04] px-2.5 text-[11.5px] text-ink-3 transition-all hover:border-primary/45 hover:text-accent-text"
           >
             <Pencil size={12} />
             <span className="hidden sm:inline">Edit</span>
@@ -174,7 +174,7 @@ export function ResumeBar({ resume }: { resume: ResumeHistory }) {
               onClick={handleDownload}
               title="Download PDF"
               aria-label="Download PDF"
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-line-2 bg-tint/[0.04] text-ink-3 transition-all hover:border-blue-400/45 hover:text-accent-text"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-line-2 bg-tint/[0.04] text-ink-3 transition-all hover:border-primary/45 hover:text-accent-text"
             >
               <Download size={13} />
             </button>

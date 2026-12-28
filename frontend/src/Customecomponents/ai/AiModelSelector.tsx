@@ -35,7 +35,7 @@ export const AiModelSelector: React.FC<AiModelSelectorProps> = ({
               Select AI Model
             </span>
           </div>
-          <span className="rounded-full border border-blue-400/25 bg-blue-500/12 px-2 py-0.5 text-[10px] text-accent-text">
+          <span className="rounded-full border border-primary/25 bg-primary/12 px-2 py-0.5 text-[10px] text-accent-text">
             All verified free
           </span>
         </div>
@@ -49,8 +49,8 @@ export const AiModelSelector: React.FC<AiModelSelectorProps> = ({
                 onClick={() => onSelectModel(model)}
                 className={`cursor-pointer rounded-xl border p-3 text-left transition-all ${
                   isSelected
-                    ? "border-blue-400/55 bg-blue-500/[0.11] ring-1 ring-blue-400/30"
-                    : "border-line bg-tint/[0.03] hover:border-blue-400/40 hover:bg-tint/[0.06]"
+                    ? "border-primary/55 bg-primary/[0.11] ring-1 ring-primary/30"
+                    : "border-line bg-tint/[0.03] hover:border-primary/40 hover:bg-tint/[0.06]"
                 }`}
               >
                 <div className="mb-1 flex items-center justify-between">
@@ -81,7 +81,7 @@ export const AiModelSelector: React.FC<AiModelSelectorProps> = ({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-xl border border-line-2 bg-tint/[0.04] px-3 text-[12px] font-medium text-ink-2 transition-colors hover:border-blue-400/45 hover:bg-tint/[0.08]"
+        className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-xl border border-line-2 bg-tint/[0.04] px-3 text-[12px] font-medium text-ink-2 transition-colors hover:border-primary/45 hover:bg-tint/[0.08]"
       >
         <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
         <Cpu size={13} className="text-accent-text" />
@@ -114,7 +114,7 @@ export const AiModelSelector: React.FC<AiModelSelectorProps> = ({
               key={model.id}
               onClick={() => onSelectModel(model)}
               className={`cursor-pointer rounded-xl p-2.5 text-left transition-colors focus:bg-tint/[0.055] focus:text-ink ${
-                isSelected ? "bg-blue-500/[0.12] ring-1 ring-inset ring-blue-400/30" : ""
+                isSelected ? "bg-primary/[0.12] ring-1 ring-inset ring-primary/30" : ""
               }`}
             >
               <div className="w-full">

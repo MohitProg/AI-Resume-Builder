@@ -43,7 +43,7 @@ const createTemplateFormSchema = z.object({
   accentColor: z
     .string()
     .trim()
-    .regex(/^#[0-9a-fA-F]{6}$/, "Choose a valid 6-digit hex color like #2563eb"),
+    .regex(/^#[0-9a-fA-F]{6}$/, "Choose a valid 6-digit hex color like #1f4d3c"),
   fontHeading: z.string().trim().max(100),
   fontBody: z.string().trim().max(100),
   aiPromptInstructions: z
@@ -60,7 +60,7 @@ const getInitialForm = (): TemplateForm => ({
   category: "General",
   description: "",
   recommendedFor: "",
-  accentColor: "#2563eb",
+  accentColor: "#1f4d3c",
   fontHeading: "Inter, sans-serif",
   fontBody: "Inter, sans-serif",
   aiPromptInstructions: DEFAULT_INSTRUCTIONS,
@@ -168,7 +168,7 @@ export const CreateTemplateModal: React.FC<CreateTemplateModalProps> = ({
       recommendedFor:
         result.data.recommendedFor || "Custom job roles & specific industries",
       accentColor: result.data.accentColor,
-      secondaryColor: "#1e3a8a",
+      secondaryColor: "#173e30",
       fontHeading: result.data.fontHeading || "Inter, sans-serif",
       fontBody: result.data.fontBody || "Inter, sans-serif",
       features: [
@@ -181,13 +181,13 @@ export const CreateTemplateModal: React.FC<CreateTemplateModalProps> = ({
   };
 
   const presetColors = [
-    "#2563eb",
-    "#1e3a8a",
-    "#0f766e",
+    "#1f4d3c",
+    "#173e30",
+    "#b45309",
+    "#78350f",
+    "#5b3a24",
     "#334155",
-    "#4338ca",
-    "#4c1d95",
-    "#0369a1",
+    "#1f2933",
   ];
 
   return (
@@ -196,7 +196,7 @@ export const CreateTemplateModal: React.FC<CreateTemplateModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between gap-3 border-b border-line bg-field px-4 py-3.5 sm:px-5">
           <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-blue-400/30 bg-blue-500/12 text-accent-text">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-primary/30 bg-primary/12 text-accent-text">
               <Sparkles size={15} />
             </div>
             <div className="min-w-0">
@@ -323,7 +323,7 @@ export const CreateTemplateModal: React.FC<CreateTemplateModalProps> = ({
                   aria-label={`Use accent color ${color}`}
                   className={`h-7 w-7 rounded-lg transition-transform ${
                     form.accentColor === color
-                      ? "scale-110 ring-2 ring-blue-500 ring-offset-2 ring-offset-field"
+                      ? "scale-110 ring-2 ring-primary ring-offset-2 ring-offset-field"
                       : ""
                   }`}
                   style={{ backgroundColor: color }}

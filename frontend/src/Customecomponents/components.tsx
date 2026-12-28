@@ -46,8 +46,8 @@ export function FloatField({
           "peer h-12 w-full rounded-xl border border-line-2 bg-field px-3 pb-1.5 pt-5",
           "text-sm text-ink placeholder:text-transparent",
           "outline-none transition-all duration-150",
-          "focus:border-blue-400/70 focus:ring-2 focus:ring-blue-500/20",
-          "focus-visible:border-blue-400/70 focus-visible:ring-2 focus-visible:ring-blue-500/20",
+          "focus:border-primary/70 focus:ring-2 focus:ring-primary/20",
+          "focus-visible:border-primary/70 focus-visible:ring-2 focus-visible:ring-primary/20",
           "disabled:cursor-not-allowed disabled:opacity-60",
           error &&
             "border-red-500/60 focus:border-red-500 focus:ring-red-500/15 focus-visible:border-red-500 focus-visible:ring-red-500/15",
@@ -55,8 +55,9 @@ export function FloatField({
       />
       <Label
         htmlFor={id}
+        title={label}
         className={cn(
-          "pointer-events-none absolute left-3 top-1.5 block text-[10px] font-semibold uppercase tracking-[0.1em] text-accent-text/80 transition-all duration-150",
+          "pointer-events-none absolute left-3 right-3 top-1.5 block truncate whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.1em] text-accent-text/80 transition-all duration-150",
           "peer-placeholder-shown:top-1/2 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:text-[13px] peer-placeholder-shown:font-normal peer-placeholder-shown:normal-case peer-placeholder-shown:tracking-normal peer-placeholder-shown:text-faint",
           "peer-focus:top-1.5 peer-focus:translate-y-0 peer-focus:text-[10px] peer-focus:font-semibold peer-focus:uppercase peer-focus:tracking-[0.1em] peer-focus:text-accent-text",
         )}
@@ -101,19 +102,20 @@ export function FloatTextarea({
         maxLength={maxLength}
         aria-invalid={error || undefined}
         className={cn(
-          "peer min-h-[92px] w-full resize-y rounded-xl border border-line-2 bg-field px-3 pb-2.5 pt-6",
+          "peer min-h-[92px] w-full resize-y rounded-xl border border-line-2 bg-field px-3 pb-2.5 pt-7",
           "text-sm leading-relaxed text-ink placeholder:text-transparent",
           "outline-none transition-all duration-150",
-          "focus:border-blue-400/70 focus:ring-2 focus:ring-blue-500/20",
-          "focus-visible:border-blue-400/70 focus-visible:ring-2 focus-visible:ring-blue-500/20",
+          "focus:border-primary/70 focus:ring-2 focus:ring-primary/20",
+          "focus-visible:border-primary/70 focus-visible:ring-2 focus-visible:ring-primary/20",
           error &&
             "border-red-500/60 focus:border-red-500 focus:ring-red-500/15 focus-visible:border-red-500 focus-visible:ring-red-500/15",
         )}
       />
       <Label
         htmlFor={id}
+        title={label}
         className={cn(
-          "pointer-events-none absolute left-3 top-2 block text-[10px] font-semibold uppercase tracking-[0.1em] text-accent-text/80 transition-all duration-150",
+          "pointer-events-none absolute left-3 right-3 top-2 block truncate whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.1em] text-accent-text/80 transition-all duration-150",
           "peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-[13px] peer-placeholder-shown:font-normal peer-placeholder-shown:normal-case peer-placeholder-shown:tracking-normal peer-placeholder-shown:text-faint",
           "peer-focus:top-2 peer-focus:text-[10px] peer-focus:font-semibold peer-focus:uppercase peer-focus:tracking-[0.1em] peer-focus:text-accent-text",
         )}
@@ -139,7 +141,7 @@ export function SectionCard({
     <div className="overflow-hidden rounded-xl border border-line bg-surface transition-colors hover:border-line-2">
       <div className="flex items-center justify-between gap-2 border-b border-line bg-tint/[0.02] px-4 py-2.5">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="h-1.5 w-1.5 rounded-full bg-blue-400 shrink-0" />
+          <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
           <span className="truncate text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-3">
             {title}
           </span>
@@ -178,7 +180,7 @@ export function AddBtn({
       type="button"
       variant="outline"
       onClick={onClick}
-      className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-line-2 bg-tint/[0.03] text-[12px] font-medium text-ink-3 transition-all hover:border-blue-400/55 hover:bg-blue-500/[0.09] hover:text-accent-text"
+      className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-line-2 bg-tint/[0.03] text-[12px] font-medium text-ink-3 transition-all hover:border-primary/55 hover:bg-primary/[0.09] hover:text-accent-text"
     >
       <Plus size={14} /> {label}
     </Button>

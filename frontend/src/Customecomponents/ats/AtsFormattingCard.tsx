@@ -26,9 +26,9 @@ const statusConfig: Record<
   warning: {
     label: "Warning",
     icon: CircleAlert,
-    iconClass: "text-sky-600 dark:text-sky-300",
+    iconClass: "text-warning dark:text-warning",
     badgeClass:
-      "border-sky-400/30 bg-sky-500/12 text-sky-700 dark:text-sky-300",
+      "border-warning/30 bg-warning/12 text-warning dark:text-warning",
   },
   fail: {
     label: "Fail",
@@ -40,9 +40,9 @@ const statusConfig: Record<
   info: {
     label: "Info",
     icon: Info,
-    iconClass: "text-blue-600 dark:text-blue-300",
+    iconClass: "text-accent-text dark:text-accent-text",
     badgeClass:
-      "border-blue-400/30 bg-blue-500/12 text-accent-text-soft",
+      "border-primary/30 bg-primary/12 text-accent-text-soft",
   },
 };
 
@@ -64,7 +64,7 @@ export default function AtsFormattingCard({ report }: { report: AtsReport }) {
           <span className="rounded-full border border-line bg-field px-2.5 py-1 text-[11px] font-semibold text-ink-2">
             {passed}/{formatting.checks.length} checks passed
           </span>
-          <span className="rounded-full border border-blue-400/30 bg-blue-500/12 px-2.5 py-1 text-[11px] font-semibold text-accent-text-soft">
+          <span className="rounded-full border border-primary/30 bg-primary/12 px-2.5 py-1 text-[11px] font-semibold text-accent-text-soft">
             {formatting.score}/100
           </span>
         </div>
