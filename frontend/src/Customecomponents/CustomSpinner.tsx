@@ -1,14 +1,37 @@
+
+interface CustomSpinnerProps {
+  size?: number | string;
+  className?: string;
+}
+
+function formatSize(size: number | string): string {
+  if (typeof size === "number") return `${size}px`;
+  const trimmed = size.trim();
+  return /^\d+(\.\d+)?$/.test(trimmed) ? `${trimmed}px` : trimmed;
+}
+
 export default function CustomSpinner({
-  size = "20",
-}: {
-  size?: string;
-}) {
+  size = 24,
+  className = "",
+}: CustomSpinnerProps) {
+  const dimension = formatSize(size);
+  const numericSize = Number.parseFloat(dimension);
+  const borderWidth =
+    dimension.endsWith("px") && numericSize > 0 && numericSize <= 18
+      ? "2px"
+      : undefined;
+
   return (
     <div
-      className="inline-block animate-spin rounded-full border-2 border-primary/25 border-t-primary"
-      style={{ width: size, height: size }}
       role="status"
       aria-label="Loading"
+      className={`inline-block shrink-0 rounded-full border-[3px] border-primary/25 border-t-primary animate-spin ${className}`}
+      style={{
+        width: dimension,
+        height: dimension,
+        borderWidth,
+        boxSizing: "border-box",
+      }}
     />
   );
 }
