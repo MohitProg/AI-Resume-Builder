@@ -32,18 +32,18 @@ const statusConfig: Record<
 > = {
   COMPLETED: {
     label: "Ready / PDF",
-    className: "bg-emerald-500/10 text-success border-emerald-500/25",
-    dot: "bg-emerald-400",
+    className: "bg-success/10 text-success-text border-success/25",
+    dot: "bg-success",
   },
   DRAFT: {
     label: "Draft",
-    className: "bg-primary/12 text-accent-text border-primary/30",
+    className: "bg-primary/10 text-accent-text-soft border-primary/30",
     dot: "bg-primary",
   },
   INCOMPLETE: {
     label: "In Progress",
     className: "bg-tint/[0.05] text-muted-text border-line-2",
-    dot: "bg-slate-400 dark:bg-slate-400",
+    dot: "bg-faint",
   },
 };
 
@@ -122,7 +122,7 @@ export function ResumeBar({ resume }: { resume: ResumeHistory }) {
       <div className="group grid w-full max-w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2.5 rounded-2xl border border-line bg-surface px-3 py-3 transition-all duration-150 hover:border-primary/35 hover:bg-elevated sm:grid-cols-[minmax(0,1fr)_110px_auto] sm:gap-x-4 sm:px-4">
         {/* Left — File Icon & Meta */}
         <div className="col-span-1 flex min-w-0 items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/12 text-accent-text">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-accent-text">
             <FileText size={16} />
           </div>
           <div className="min-w-0 flex-1">
@@ -134,7 +134,7 @@ export function ResumeBar({ resume }: { resume: ResumeHistory }) {
                 {resume.title || "Untitled Resume"}
               </Link>
               {aiModelName && (
-                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-primary/25 bg-primary/12 px-1.5 py-0.5 font-mono text-[9px] text-accent-text/90">
+                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-primary/25 bg-primary/10 px-1.5 py-0.5 font-mono text-[9px] text-accent-text-soft">
                   ✦ {aiModelName}
                 </span>
               )}
@@ -189,7 +189,7 @@ export function ResumeBar({ resume }: { resume: ResumeHistory }) {
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="end"
-              className="z-50 min-w-[170px] max-w-[calc(100vw-24px)] rounded-xl border border-line-2 bg-elevated p-1.5 text-ink-2 shadow-2xl"
+              className="z-50 min-w-[170px] max-w-[calc(100vw-24px)] rounded-xl border border-line-2 bg-elevated p-1.5 text-ink-2 shadow-md"
             >
               <DropdownMenuItem
                 onClick={() => navigate(`/resumes/${resume.id}`)}
@@ -216,7 +216,7 @@ export function ResumeBar({ resume }: { resume: ResumeHistory }) {
               ) : (
                 <DropdownMenuItem
                   onClick={() => setConfirmOpen(true)}
-                  className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-[12px] text-danger hover:bg-red-500/10 hover:text-danger-soft"
+                  className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-[12px] text-danger-text hover:bg-danger/10 hover:text-danger-text"
                 >
                   <Trash2 size={13} /> Delete Resume
                 </DropdownMenuItem>
@@ -228,7 +228,7 @@ export function ResumeBar({ resume }: { resume: ResumeHistory }) {
 
       {confirmOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 px-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-overlay px-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby={`delete-resume-title-${resume.id}`}
@@ -237,11 +237,11 @@ export function ResumeBar({ resume }: { resume: ResumeHistory }) {
           }}
         >
           <div
-            className="w-full max-w-sm rounded-2xl border border-line bg-elevated p-5 shadow-2xl"
+            className="w-full max-w-sm rounded-2xl border border-line bg-elevated p-5 shadow-md"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-red-500/25 bg-red-500/10 text-danger-soft">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-danger/25 bg-danger/10 text-danger-text">
                 <AlertTriangle size={18} />
               </div>
               <div className="min-w-0">
@@ -274,7 +274,7 @@ export function ResumeBar({ resume }: { resume: ResumeHistory }) {
                 type="button"
                 disabled={isPending}
                 onClick={() => mutate(resume.id)}
-                className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-red-600 px-3.5 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-red-500 disabled:opacity-50"
+                className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-danger-solid px-3.5 py-2 text-[12px] font-semibold text-danger-solid-foreground transition-colors hover:bg-danger-solid-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-elevated disabled:pointer-events-none disabled:opacity-50"
               >
                 {isPending ? (
                   <Loader2Spinner />
@@ -292,5 +292,5 @@ export function ResumeBar({ resume }: { resume: ResumeHistory }) {
 }
 
 function Loader2Spinner() {
-  return <span className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-white/40 border-t-white" />;
+  return <span className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-on-accent/40 border-t-on-accent" />;
 }

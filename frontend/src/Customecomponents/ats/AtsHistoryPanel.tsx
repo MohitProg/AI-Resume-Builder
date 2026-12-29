@@ -31,10 +31,10 @@ const formatDate = (value: string) => {
 };
 
 const scoreClass = (score: number) => {
-  if (score >= 85) return "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400";
-  if (score >= 70) return "border-primary/30 bg-primary/12 text-accent-text-soft";
-  if (score >= 50) return "border-warning/30 bg-warning/12 text-warning dark:text-warning";
-  return "border-red-500/25 bg-red-500/10 text-red-700 dark:text-red-400";
+  if (score >= 85) return "border-success/25 bg-success/10 text-success-text";
+  if (score >= 70) return "border-primary/30 bg-primary/10 text-accent-text-soft";
+  if (score >= 50) return "border-warning/25 bg-warning/10 text-warning-text";
+  return "border-danger/25 bg-danger/10 text-danger-text";
 };
 
 export default function AtsHistoryPanel({
@@ -80,8 +80,8 @@ export default function AtsHistoryPanel({
             Loading saved reports...
           </div>
         ) : isError ? (
-          <div className="flex flex-col items-center gap-2 rounded-xl border border-red-500/20 bg-red-500/[0.04] px-3 py-6 text-center">
-            <AlertTriangle size={17} className="text-danger-soft" />
+          <div className="flex flex-col items-center gap-2 rounded-xl border border-danger/20 bg-danger/[0.04] px-3 py-6 text-center">
+            <AlertTriangle size={17} className="text-danger-text" />
             <p className="text-[12px] text-muted-text">
               Could not load your saved reports.
             </p>
@@ -115,7 +115,7 @@ export default function AtsHistoryPanel({
                   key={report.id}
                   className={`group relative flex items-center gap-2 rounded-xl border p-2 transition-all ${
                     isSelected
-                      ? "border-primary/40 bg-primary/[0.1]"
+                      ? "border-primary/40 bg-primary/10"
                       : "border-transparent hover:border-line hover:bg-tint/[0.035]"
                   }`}
                 >
@@ -127,7 +127,7 @@ export default function AtsHistoryPanel({
                     <div
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border text-[9px] font-bold uppercase ${
                         isSelected
-                          ? "border-primary/35 bg-primary/12 text-accent-text"
+                          ? "border-primary/35 bg-primary/10 text-accent-text"
                           : "border-line bg-field text-faint"
                       }`}
                     >
@@ -173,7 +173,7 @@ export default function AtsHistoryPanel({
                       event.stopPropagation();
                       setConfirmReport(report);
                     }}
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-faint transition-colors hover:bg-red-500/10 hover:text-danger-soft disabled:opacity-50"
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-faint transition-colors hover:bg-danger/10 hover:text-danger-text disabled:opacity-50"
                   >
                     <Trash2 size={13} />
                   </button>
@@ -187,7 +187,7 @@ export default function AtsHistoryPanel({
       {/* Delete confirmation dialog */}
       {confirmReport && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 px-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-overlay px-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="ats-delete-title"
@@ -196,11 +196,11 @@ export default function AtsHistoryPanel({
           }}
         >
           <div
-            className="w-full max-w-sm rounded-2xl border border-line bg-elevated p-5 shadow-2xl"
+            className="w-full max-w-sm rounded-2xl border border-line bg-elevated p-5 shadow-md"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-red-500/25 bg-red-500/10 text-danger-soft">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-danger/25 bg-danger/10 text-danger-text">
                 <AlertTriangle size={18} />
               </div>
               <div className="min-w-0">
@@ -238,7 +238,7 @@ export default function AtsHistoryPanel({
                   setConfirmReport(null);
                   onDelete(targetId);
                 }}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-red-600 px-3.5 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-red-500 disabled:opacity-50 cursor-pointer"
+                className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-danger-solid px-3.5 py-2 text-[12px] font-semibold text-danger-solid-foreground transition-colors hover:bg-danger-solid-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-elevated disabled:pointer-events-none disabled:opacity-50"
               >
                 {deletingId === confirmReport.id ? (
                   <Loader2 size={13} className="animate-spin" />

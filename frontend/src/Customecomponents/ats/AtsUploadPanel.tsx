@@ -131,7 +131,7 @@ export default function AtsUploadPanel({
             htmlFor="ats-resume-file"
             className="mb-1.5 block text-[12px] font-semibold text-ink-2"
           >
-            Resume file <span className="text-danger">*</span>
+            Resume file <span className="text-danger-text">*</span>
           </label>
 
           <input
@@ -150,7 +150,7 @@ export default function AtsUploadPanel({
 
           {file ? (
             <div className="flex items-center gap-3 rounded-xl border border-primary/35 bg-primary/[0.09] p-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/30 bg-primary/12 text-accent-text">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-accent-text">
                 <FileCheck2 size={18} />
               </div>
               <div className="min-w-0 flex-1">
@@ -179,7 +179,7 @@ export default function AtsUploadPanel({
                 aria-label="Remove selected file"
                 disabled={isPending}
                 onClick={() => setFile(null)}
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-faint transition-colors hover:bg-red-500/10 hover:text-danger-soft disabled:opacity-50"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-faint transition-colors hover:bg-danger/10 hover:text-danger-text disabled:opacity-50"
               >
                 <X size={14} />
               </button>
@@ -204,9 +204,9 @@ export default function AtsUploadPanel({
               aria-invalid={Boolean(visibleFileError)}
               className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed px-4 py-7 text-center transition-all ${
                 isDragging
-                  ? "border-primary bg-primary/12"
+                  ? "border-primary bg-primary/10"
                   : visibleFileError
-                    ? "border-red-500/50 bg-red-500/[0.04]"
+                    ? "border-danger/50 bg-danger/[0.04]"
                     : "border-line-2 bg-field hover:border-primary/50 hover:bg-primary/[0.06]"
               } ${isPending ? "pointer-events-none opacity-60" : ""}`}
             >
@@ -231,7 +231,7 @@ export default function AtsUploadPanel({
           {visibleFileError && (
             <p
               role="alert"
-              className="mt-1.5 flex items-start gap-1.5 text-[11.5px] font-medium text-danger-soft"
+              className="mt-1.5 flex items-start gap-1.5 text-[11.5px] font-medium text-danger-text"
             >
               <AlertCircle size={13} className="mt-0.5 shrink-0" />
               {visibleFileError}
@@ -265,11 +265,11 @@ export default function AtsUploadPanel({
             }
             onBlur={() => setTouched((prev) => ({ ...prev, jobTitle: true }))}
             className={`field-base h-10 px-3 text-[13px] ${
-              titleError ? "border-red-500/60 focus:border-red-500 focus:ring-red-500/15" : ""
+              titleError ? "border-danger/60 focus:border-danger focus:ring-danger/15" : ""
             }`}
           />
           {titleError && (
-            <p className="mt-1 flex items-start gap-1.5 text-[11.5px] font-medium text-danger-soft">
+            <p className="mt-1 flex items-start gap-1.5 text-[11.5px] font-medium text-danger-text">
               <AlertCircle size={13} className="mt-0.5 shrink-0" />
               {titleError}
             </p>
@@ -308,12 +308,12 @@ export default function AtsUploadPanel({
             }
             className={`field-base min-h-[112px] resize-y px-3 py-2.5 text-[13px] leading-relaxed ${
               descriptionError
-                ? "border-red-500/60 focus:border-red-500 focus:ring-red-500/15"
+                ? "border-danger/60 focus:border-danger focus:ring-danger/15"
                 : ""
             }`}
           />
           {descriptionError ? (
-            <p className="mt-1 flex items-start gap-1.5 text-[11.5px] font-medium text-danger-soft">
+            <p className="mt-1 flex items-start gap-1.5 text-[11.5px] font-medium text-danger-text">
               <AlertCircle size={13} className="mt-0.5 shrink-0" />
               {descriptionError}
             </p>
@@ -328,7 +328,7 @@ export default function AtsUploadPanel({
         {serverError && (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-xl border border-red-500/25 bg-red-500/[0.06] px-3 py-2.5 text-[12px] font-medium text-danger-soft"
+            className="flex items-start gap-2 rounded-xl border border-danger/25 bg-danger/[0.06] px-3 py-2.5 text-[12px] font-medium text-danger-text"
           >
             <AlertCircle size={14} className="mt-0.5 shrink-0" />
             <span>{serverError}</span>

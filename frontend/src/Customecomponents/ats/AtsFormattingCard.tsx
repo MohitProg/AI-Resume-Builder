@@ -19,30 +19,30 @@ const statusConfig: Record<
   pass: {
     label: "Pass",
     icon: CheckCircle2,
-    iconClass: "text-emerald-600 dark:text-emerald-400",
+    iconClass: "text-success-text",
     badgeClass:
-      "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
+      "border-success/25 bg-success/10 text-success-text",
   },
   warning: {
     label: "Warning",
     icon: CircleAlert,
-    iconClass: "text-warning dark:text-warning",
+    iconClass: "text-warning-text",
     badgeClass:
-      "border-warning/30 bg-warning/12 text-warning dark:text-warning",
+      "border-warning/25 bg-warning/10 text-warning-text",
   },
   fail: {
     label: "Fail",
     icon: XCircle,
-    iconClass: "text-red-600 dark:text-red-400",
+    iconClass: "text-danger-text",
     badgeClass:
-      "border-red-500/25 bg-red-500/10 text-red-700 dark:text-red-400",
+      "border-danger/25 bg-danger/10 text-danger-text",
   },
   info: {
     label: "Info",
     icon: Info,
-    iconClass: "text-accent-text dark:text-accent-text",
+    iconClass: "text-accent-text",
     badgeClass:
-      "border-primary/30 bg-primary/12 text-accent-text-soft",
+      "border-primary/30 bg-primary/10 text-accent-text-soft",
   },
 };
 
@@ -64,7 +64,7 @@ export default function AtsFormattingCard({ report }: { report: AtsReport }) {
           <span className="rounded-full border border-line bg-field px-2.5 py-1 text-[11px] font-semibold text-ink-2">
             {passed}/{formatting.checks.length} checks passed
           </span>
-          <span className="rounded-full border border-primary/30 bg-primary/12 px-2.5 py-1 text-[11px] font-semibold text-accent-text-soft">
+          <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-accent-text-soft">
             {formatting.score}/100
           </span>
         </div>

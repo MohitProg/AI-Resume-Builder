@@ -2,10 +2,10 @@ import { Info, ShieldCheck } from "lucide-react";
 import type { AtsCategory, AtsReport } from "@/types/ats";
 
 const scoreTextColor = (score: number) => {
-  if (score >= 85) return "text-emerald-600 dark:text-emerald-400";
-  if (score >= 70) return "text-accent-text dark:text-accent-text";
-  if (score >= 50) return "text-warning dark:text-warning";
-  return "text-red-600 dark:text-red-400";
+  if (score >= 85) return "text-success-text";
+  if (score >= 70) return "text-accent-text";
+  if (score >= 50) return "text-warning-text";
+  return "text-danger-text";
 };
 
 const scoreStroke = (score: number) => {
@@ -16,17 +16,17 @@ const scoreStroke = (score: number) => {
 };
 
 const scoreBarBg = (score: number) => {
-  if (score >= 85) return "bg-emerald-500";
+  if (score >= 85) return "bg-success";
   if (score >= 70) return "bg-primary";
   if (score >= 50) return "bg-warning";
-  return "bg-red-500";
+  return "bg-danger";
 };
 
 const verdictBadge = (tone: string) => {
-  if (tone === "strong") return "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400";
-  if (tone === "good") return "border-primary/30 bg-primary/12 text-accent-text-soft";
-  if (tone === "fair") return "border-warning/30 bg-warning/12 text-warning dark:text-warning";
-  return "border-red-500/25 bg-red-500/10 text-red-700 dark:text-red-400";
+  if (tone === "strong") return "border-success/25 bg-success/10 text-success-text";
+  if (tone === "good") return "border-primary/30 bg-primary/10 text-accent-text-soft";
+  if (tone === "fair") return "border-warning/25 bg-warning/10 text-warning-text";
+  return "border-danger/25 bg-danger/10 text-danger-text";
 };
 
 function CategoryRow({ category }: { category: AtsCategory }) {
@@ -65,7 +65,7 @@ export default function AtsScoreOverview({ report }: { report: AtsReport }) {
     <section className="surface-card overflow-hidden">
       <div className="grid gap-0 lg:grid-cols-[280px_minmax(0,1fr)]">
         {/* Score gauge */}
-        <div className="flex flex-col items-center justify-center gap-3 border-b border-line bg-gradient-to-b from-primary/[0.08] to-transparent px-5 py-6 text-center lg:border-b-0 lg:border-r">
+        <div className="flex flex-col items-center justify-center gap-3 border-b border-line bg-band px-5 py-6 text-center lg:border-b-0 lg:border-r">
           <div className="relative h-[132px] w-[132px]">
             <svg
               viewBox="0 0 128 128"

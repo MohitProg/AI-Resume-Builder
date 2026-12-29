@@ -57,7 +57,7 @@ export default function ResumeHistoryPage() {
       value: stats.total,
       caption: "In your workspace",
       icon: FileText,
-      tone: "text-accent-text bg-primary/12 border-primary/25",
+      tone: "text-accent-text bg-primary/10 border-primary/25",
       valueTone: "text-ink",
     },
     {
@@ -65,16 +65,16 @@ export default function ResumeHistoryPage() {
       value: stats.completed,
       caption: "PDF generated",
       icon: Sparkles,
-      tone: "text-success bg-emerald-500/10 border-emerald-500/20",
-      valueTone: "text-success",
+      tone: "text-success-text bg-success/10 border-success/20",
+      valueTone: "text-success-text",
     },
     {
       label: "Drafts in Progress",
       value: stats.drafts,
       caption: "Waiting to finish",
       icon: FolderOpen,
-      tone: "text-warning bg-warning/12 border-warning/25",
-      valueTone: "text-warning",
+      tone: "text-warning-text bg-warning/10 border-warning/25",
+      valueTone: "text-warning-text",
     },
   ];
 
@@ -206,7 +206,7 @@ export default function ResumeHistoryPage() {
 
           {!isPending && filteredResumes.length === 0 && (
             <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-line-2 bg-field px-4 py-12 text-center sm:py-16">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-primary/25 bg-primary/12 text-accent-text">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-primary/25 bg-primary/10 text-accent-text">
                 <FileText size={21} />
               </div>
               <div className="max-w-md">
@@ -243,8 +243,8 @@ export default function ResumeHistoryPage() {
           )}
 
           {isError && (
-            <div className="flex flex-col items-center gap-1.5 rounded-2xl border border-red-500/20 bg-red-500/[0.04] px-4 py-8 text-center">
-              <p className="text-xs text-danger">
+            <div className="flex flex-col items-center gap-1.5 rounded-2xl border border-danger/20 bg-danger/[0.04] px-4 py-8 text-center">
+              <p className="text-xs text-danger-text">
                 Failed to load resume history.
               </p>
               <p className="text-[11px] text-faint">

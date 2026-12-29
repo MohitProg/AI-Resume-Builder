@@ -10,9 +10,9 @@ const Chip = ({
 }) => {
   const classes =
     tone === "matched"
-      ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+      ? "border-success/25 bg-success/10 text-success-text"
       : tone === "missing"
-        ? "border-red-500/25 bg-red-500/[0.07] text-red-700 dark:text-red-400"
+        ? "border-danger/25 bg-danger/10 text-danger-text"
         : "border-line bg-field text-ink-2";
   return (
     <span
@@ -41,7 +41,7 @@ export default function AtsKeywordsCard({ report }: { report: AtsReport }) {
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {keywords.coverage !== null && (
-            <span className="rounded-full border border-primary/30 bg-primary/12 px-2.5 py-1 text-[11px] font-semibold text-accent-text-soft">
+            <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-accent-text-soft">
               Keyword match: {keywords.coverage}%
             </span>
           )}
@@ -62,7 +62,7 @@ export default function AtsKeywordsCard({ report }: { report: AtsReport }) {
           <>
             <div>
               <div className="mb-2 flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                <span className="h-2 w-2 rounded-full bg-success" />
                 <h3 className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-faint">
                   Matched keywords ({keywords.matched.length})
                 </h3>
@@ -84,7 +84,7 @@ export default function AtsKeywordsCard({ report }: { report: AtsReport }) {
 
             <div>
               <div className="mb-2 flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-red-500" />
+                <span className="h-2 w-2 rounded-full bg-danger" />
                 <h3 className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-faint">
                   Missing keywords ({keywords.missing.length})
                 </h3>
@@ -105,7 +105,7 @@ export default function AtsKeywordsCard({ report }: { report: AtsReport }) {
                   </p>
                 </>
               ) : (
-                <p className="text-[12px] text-emerald-700 dark:text-emerald-400">
+                <p className="text-[12px] text-success-text">
                   All extracted job-description keywords were found in your
                   resume.
                 </p>
@@ -129,8 +129,8 @@ export default function AtsKeywordsCard({ report }: { report: AtsReport }) {
                       <span
                         className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                           skill.matched
-                            ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-                            : "bg-red-500/10 text-red-700 dark:text-red-400"
+                            ? "bg-success/10 text-success-text"
+                            : "bg-danger/10 text-danger-text"
                         }`}
                       >
                         {skill.matched ? <Check size={10} /> : <X size={10} />}

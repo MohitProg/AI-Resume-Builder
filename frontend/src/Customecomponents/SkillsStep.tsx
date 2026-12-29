@@ -60,13 +60,13 @@ export function SkillsStep({ skills, onChange, errors }: Props) {
               (skills[cat] || []).map((sk, i) => (
                 <span
                   key={i}
-                  className="inline-flex items-center gap-1 rounded-lg border border-primary/30 bg-primary/12 px-2.5 py-1 text-[12px] font-medium text-accent-text-soft"
+                  className="inline-flex items-center gap-1 rounded-lg border border-primary/30 bg-primary/10 px-2.5 py-1 text-[12px] font-medium text-accent-text-soft"
                 >
                   {sk}
                   <button
                     type="button"
                     onClick={() => rm(cat, i)}
-                    className="ml-0.5 cursor-pointer text-accent-text/60 transition-colors hover:text-danger"
+                    className="ml-0.5 cursor-pointer text-accent-text transition-colors hover:text-danger-text"
                     aria-label={`Remove ${sk}`}
                   >
                     <X size={11} />
@@ -100,7 +100,7 @@ export function SkillsStep({ skills, onChange, errors }: Props) {
               type="button"
               onClick={() => addSkill(cat)}
               size="sm"
-              className="h-10 shrink-0 gap-1 rounded-xl bg-primary px-4 text-[12px] font-semibold text-on-accent hover:bg-primary/90"
+              className="h-10 shrink-0 gap-1 rounded-xl bg-primary px-4 text-[12px] font-semibold text-on-accent hover:bg-primary-hover active:bg-primary-active"
             >
               <Plus size={13} /> Add
             </Button>

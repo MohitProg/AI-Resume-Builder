@@ -101,34 +101,35 @@ export const buildAtsReportHtml = (report: AtsReport) => {
 <style>
   :root { color-scheme: light; }
   * { box-sizing: border-box; }
-  body { margin: 0; padding: 32px; font-family: "Segoe UI", Arial, sans-serif; color: #1b2420; background: #f6f4ef; line-height: 1.5; }
-  main { max-width: 900px; margin: 0 auto; background: #fff; border: 1px solid #e2ddd2; border-radius: 16px; padding: 32px; }
+  body { margin: 0; padding: 32px; font-family: "Segoe UI", Arial, sans-serif; color: #0f172a; background: #f5f7fa; line-height: 1.5; }
+  main { max-width: 900px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 32px; }
   h1 { font-size: 24px; margin: 0 0 4px; }
-  h2 { font-size: 17px; margin: 28px 0 10px; padding-bottom: 6px; border-bottom: 1px solid #e9e5dc; }
+  h2 { font-size: 17px; margin: 28px 0 10px; padding-bottom: 6px; border-bottom: 1px solid #e2e8f0; }
   h3 { font-size: 14px; margin: 16px 0 8px; }
   p { margin: 6px 0; font-size: 13px; }
-  .muted { color: #5f6c65; }
-  .meta { color: #55625b; font-size: 12.5px; }
-  .hero { display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; align-items: center; padding: 20px; border-radius: 14px; background: #eaf2ed; border: 1px solid #c5d9cd; }
-  .score { font-size: 42px; font-weight: 700; color: #1f4d3c; line-height: 1; }
-  .score small { display: block; font-size: 12px; font-weight: 500; color: #5f6c65; margin-top: 4px; }
+  .muted { color: #64748b; }
+  .meta { color: #475569; font-size: 12.5px; }
+  .hero { display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; align-items: center; padding: 20px; border-radius: 14px; background: #eff6ff; border: 1px solid #bfdbfe; }
+  .score { font-size: 42px; font-weight: 700; color: #1d4ed8; line-height: 1; }
+  .score small { display: block; font-size: 12px; font-weight: 500; color: #64748b; margin-top: 4px; }
   table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 12.5px; }
-  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid #eae6de; }
-  th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #5f6c65; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid #e2e8f0; }
+  th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; }
   .score-cell { font-weight: 700; white-space: nowrap; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; border: 1px solid #d6d1c6; background: #f2f0ea; }
-  .chip.matched { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+  .chip { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; border: 1px solid #cbd5e1; background: #f1f5f9; }
+  .chip.matched { background: #f0fdf4; border-color: #bbf7d0; color: #15803d; }
   .chip.missing { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
-  .status-pass { color: #047857; font-weight: 600; }
-  .status-warning, .status-info { color: #92621c; font-weight: 600; }
+  .status-pass { color: #15803d; font-weight: 600; }
+  .status-warning { color: #b45309; font-weight: 600; }
+  .status-info { color: #1d4ed8; font-weight: 600; }
   .status-fail { color: #b91c1c; font-weight: 600; }
-  .finding { border: 1px solid #e9e5dc; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .finding { border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
   .finding-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
-  .pill { font-size: 10.5px; color: #5f6c65; background: #f2f0ea; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
-  .recommendation { color: #3f4c45; font-size: 12.5px; }
-  .disclaimer { margin-top: 28px; padding: 12px 14px; border-radius: 10px; background: #f1ebdd; border: 1px solid #e0d2b6; font-size: 12px; color: #5c451d; }
-  @media print { body { background: #fff; padding: 0; } main { border: 0; padding: 16px; max-width: none; } }
+  .pill { font-size: 10.5px; color: #64748b; background: #f1f5f9; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+  .recommendation { color: #475569; font-size: 12.5px; }
+  .disclaimer { margin-top: 28px; padding: 12px 14px; border-radius: 10px; background: #eff6ff; border: 1px solid #bfdbfe; font-size: 12px; color: #1e40af; }
+  @media print { body { background: #ffffff; padding: 0; } main { border: 0; padding: 16px; max-width: none; } }
 </style>
 </head>
 <body>

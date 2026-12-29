@@ -21,24 +21,24 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
       onClick={() => onSelect(template)}
       className={`group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border transition-all duration-200 ${
         isSelected
-          ? "border-primary/65 bg-surface shadow-lg shadow-black/10 ring-1 ring-primary/35"
+          ? "border-primary/65 bg-surface shadow-md ring-1 ring-primary/35"
           : "border-line bg-surface hover:border-primary/35 hover:bg-elevated"
       }`}
     >
       {/* Top Banner / Selection Indicator */}
       <div className="flex items-center justify-between gap-2 border-b border-line bg-tint/[0.02] px-3.5 py-2.5">
         <div className="flex min-w-0 items-center gap-1.5">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-accent-text/90">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-accent-text">
             {template.category}
           </span>
           <span className="text-fainter">·</span>
-          <span className="inline-flex shrink-0 items-center gap-1 text-[10px] font-medium text-success">
+          <span className="inline-flex shrink-0 items-center gap-1 text-[10px] font-medium text-success-text">
             <ShieldCheck size={11} /> {template.atsScore}% ATS
           </span>
         </div>
 
         {isSelected ? (
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-primary/35 bg-primary/15 px-2 py-0.5 text-[10px] font-semibold text-accent-text">
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-primary/35 bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-accent-text">
             <Check size={10} /> Selected
           </span>
         ) : (
@@ -188,8 +188,8 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
           }}
           className={`h-9 w-full rounded-xl text-[12px] font-semibold transition-colors ${
             isSelected
-              ? "bg-primary text-on-accent hover:bg-primary/90"
-              : "border border-line-2 bg-tint/[0.05] text-ink-2 hover:border-primary/50 hover:bg-primary/90 hover:text-on-accent"
+              ? "bg-primary text-on-accent hover:bg-primary-hover active:bg-primary-active"
+              : "border border-line-2 bg-tint/[0.05] text-ink-2 hover:border-primary/50 hover:bg-primary-hover hover:text-on-accent"
           }`}
         >
           {isSelected ? "Currently Selected" : "Use This Template"}

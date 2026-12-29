@@ -99,12 +99,12 @@ export default function AtsReanalyzeForm({
             placeholder="e.g. Data Analyst"
             className={`field-base h-9 px-3 text-[12.5px] ${
               titleError
-                ? "border-red-500/60 focus:border-red-500 focus:ring-red-500/15"
+                ? "border-danger/60 focus:border-danger focus:ring-danger/15"
                 : ""
             }`}
           />
           {titleError && (
-            <p className="mt-1 flex items-start gap-1.5 text-[11px] font-medium text-danger-soft">
+            <p className="mt-1 flex items-start gap-1.5 text-[11px] font-medium text-danger-text">
               <AlertCircle size={12} className="mt-0.5 shrink-0" />
               {titleError}
             </p>
@@ -136,12 +136,12 @@ export default function AtsReanalyzeForm({
             placeholder="Paste a different job description to compare against..."
             className={`field-base min-h-[108px] resize-y px-3 py-2.5 text-[12.5px] leading-relaxed ${
               descriptionError
-                ? "border-red-500/60 focus:border-red-500 focus:ring-red-500/15"
+                ? "border-danger/60 focus:border-danger focus:ring-danger/15"
                 : ""
             }`}
           />
           {descriptionError && (
-            <p className="mt-1 flex items-start gap-1.5 text-[11px] font-medium text-danger-soft">
+            <p className="mt-1 flex items-start gap-1.5 text-[11px] font-medium text-danger-text">
               <AlertCircle size={12} className="mt-0.5 shrink-0" />
               {descriptionError}
             </p>
@@ -154,7 +154,7 @@ export default function AtsReanalyzeForm({
         {serverError && (
           <p
             role="alert"
-            className="flex items-start gap-1.5 rounded-lg border border-red-500/25 bg-red-500/[0.06] px-2.5 py-2 text-[11.5px] font-medium text-danger-soft"
+            className="flex items-start gap-1.5 rounded-lg border border-danger/25 bg-danger/[0.06] px-2.5 py-2 text-[11.5px] font-medium text-danger-text"
           >
             <AlertCircle size={13} className="mt-0.5 shrink-0" />
             {serverError}

@@ -80,8 +80,8 @@ export const AiEnhanceTools: React.FC<AiEnhanceToolsProps> = ({
               <div
                 className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors ${
                   applied
-                    ? "bg-emerald-500/15 text-success"
-                    : "bg-primary/12 text-accent-text"
+                    ? "bg-success/10 text-success-text"
+                    : "bg-primary/10 text-accent-text"
                 }`}
               >
                 {applied ? <Check size={13} /> : <Icon size={13} />}
@@ -104,11 +104,11 @@ export const AiEnhanceTools: React.FC<AiEnhanceToolsProps> = ({
           onClick={() => setShowJobInput(!showJobInput)}
           className={`group flex items-center gap-2.5 rounded-xl border p-2.5 text-left transition-all ${
             showJobInput
-              ? "border-primary/45 bg-primary/[0.1]"
+              ? "border-primary/45 bg-primary/10"
               : "border-line bg-tint/[0.03] hover:border-primary/40 hover:bg-primary/[0.08]"
           }`}
         >
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/12 text-accent-text">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-accent-text">
             <Briefcase size={13} />
           </div>
           <div className="min-w-0">
@@ -146,7 +146,7 @@ export const AiEnhanceTools: React.FC<AiEnhanceToolsProps> = ({
               type="button"
               onClick={handleApplyJobTailoring}
               disabled={!targetJob.trim()}
-              className="h-9 shrink-0 rounded-lg bg-primary px-3.5 text-[12px] font-semibold text-on-accent hover:bg-primary/90"
+              className="h-9 shrink-0 rounded-lg bg-primary px-3.5 text-[12px] font-semibold text-on-accent hover:bg-primary-hover active:bg-primary-active"
             >
               Apply Tailoring
             </Button>

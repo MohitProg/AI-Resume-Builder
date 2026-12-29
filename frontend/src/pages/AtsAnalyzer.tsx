@@ -278,7 +278,7 @@ export default function AtsAnalyzer() {
 
             {reportLoadError && (
               <div className="surface-card flex flex-col items-center justify-center gap-3 px-4 py-14 text-center">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-red-500/25 bg-red-500/10 text-danger-soft">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-danger/25 bg-danger/10 text-danger-text">
                   <AlertTriangle size={19} />
                 </div>
                 <div>
@@ -316,9 +316,8 @@ export default function AtsAnalyzer() {
 
             {!selectedReportId && !isReportLoading && !reportLoadError && (
               <section className="surface-card relative overflow-hidden px-5 py-8 sm:px-8 sm:py-10">
-                <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-primary/12 blur-3xl" />
                 <div className="relative mx-auto max-w-lg text-center">
-                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/30 bg-primary/12 text-accent-text shadow-sm">
+                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/30 bg-primary/10 text-accent-text">
                     <FileSearch size={25} />
                   </div>
                   <h2 className="mt-4 text-lg font-bold tracking-tight text-ink">
@@ -384,7 +383,7 @@ export default function AtsAnalyzer() {
                 <section className="surface-card overflow-hidden">
                   <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                     <div className="flex min-w-0 items-start gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/30 bg-primary/12 text-[10px] font-bold uppercase text-accent-text">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-[10px] font-bold uppercase text-accent-text">
                         {activeReport.fileType}
                       </div>
                       <div className="min-w-0">

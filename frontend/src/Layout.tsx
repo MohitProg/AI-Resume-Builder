@@ -8,7 +8,7 @@ const Layout = () => {
     <SidebarProvider className="flex min-h-[100dvh] w-full font-sans bg-canvas text-ink">
       <SideMenu />
       <main className="flex-1 flex flex-col min-w-0 bg-canvas min-h-[100dvh] overflow-x-hidden">
-        <div className="sticky top-0 z-30 flex items-center justify-between gap-2 px-3 h-12 lg:hidden border-b border-line bg-sidebar/95 backdrop-blur-md">
+        <div className="sticky top-0 z-30 flex items-center justify-between gap-2 px-3 h-12 lg:hidden border-b border-line bg-sidebar">
           <div className="flex items-center gap-2 min-w-0">
             <SidebarTrigger className="h-8 w-8 text-ink-3 hover:text-accent-text hover:bg-tint/[0.055] rounded-lg" />
             <span className="flex items-center gap-2 min-w-0">
@@ -21,7 +21,7 @@ const Layout = () => {
             </span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <span className="hidden min-[380px]:inline text-[10px] font-medium text-accent-text/90 bg-primary/12 border border-primary/25 rounded-full px-2 py-0.5">
+            <span className="hidden min-[380px]:inline text-[10px] font-medium text-accent-text-soft bg-primary/10 border border-primary/25 rounded-full px-2 py-0.5">
               ATS Builder
             </span>
             <ThemeToggle className="h-8 w-8 px-0" />

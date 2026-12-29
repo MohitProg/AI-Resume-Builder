@@ -19,12 +19,12 @@ export function ThemeToggle({ className, showLabel = false }: ThemeToggleProps) 
       title={label}
       aria-label={label}
       className={cn(
-        "inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-xl border border-line-2 bg-tint/[0.04] px-2.5 text-ink-3 transition-colors hover:border-primary/45 hover:bg-tint/[0.08] hover:text-accent-text",
+        "inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-xl border border-line-2 bg-tint/[0.04] px-2.5 text-ink-3 transition-colors hover:border-primary/45 hover:bg-tint/[0.08] hover:text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
         className,
       )}
     >
       {isDark ? (
-        <Sun size={15} className="shrink-0 text-warning" />
+        <Sun size={15} className="shrink-0 text-warning-text" />
       ) : (
         <Moon size={15} className="shrink-0 text-accent-text" />
       )}

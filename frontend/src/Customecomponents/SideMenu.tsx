@@ -100,7 +100,7 @@ const SideMenu = () => {
             onClick={handleNavClick}
             className="flex items-center gap-2.5 group"
           >
-            <div className="w-8 h-8 rounded-xl bg-primary text-on-accent font-bold flex items-center justify-center text-sm shadow-lg shadow-black/10 group-hover:bg-primary/90 transition-colors">
+            <div className="w-8 h-8 rounded-xl bg-primary text-on-accent font-bold flex items-center justify-center text-sm group-hover:bg-primary-hover transition-colors">
               ✦
             </div>
             <div className="min-w-0">
@@ -130,7 +130,7 @@ const SideMenu = () => {
                     className={cn(
                       "group relative flex items-center gap-2.5 px-3 py-2 rounded-xl w-full text-left transition-all text-[13px] font-medium border",
                       item.active
-                        ? "bg-primary/[0.14] text-accent-text-soft border-primary/30"
+                        ? "bg-primary/10 text-accent-text-soft border-primary/30"
                         : "text-muted-text hover:bg-tint/[0.06] hover:text-ink border-transparent",
                     )}
                   >
@@ -148,7 +148,7 @@ const SideMenu = () => {
                     />
                     <span className="flex-1 truncate">{item.label}</span>
                     {item.badge && (
-                      <span className="text-[9px] font-semibold bg-primary/12 text-accent-text/90 border border-primary/25 px-1.5 py-0.5 rounded-md">
+                      <span className="text-[9px] font-semibold bg-primary/10 text-accent-text-soft border border-primary/25 px-1.5 py-0.5 rounded-md">
                         {item.badge}
                       </span>
                     )}
@@ -169,7 +169,7 @@ const SideMenu = () => {
               }}
               className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl w-full text-left text-ink-3 hover:text-accent-text-soft hover:bg-tint/[0.06] border border-dashed border-line-2 hover:border-primary/45 transition-all"
             >
-              <div className="w-7 h-7 rounded-lg bg-primary/12 text-accent-text flex items-center justify-center shrink-0">
+              <div className="w-7 h-7 rounded-lg bg-primary/10 text-accent-text flex items-center justify-center shrink-0">
                 <Upload size={13} />
               </div>
               <div className="flex-1 min-w-0">
@@ -188,8 +188,8 @@ const SideMenu = () => {
           </div>
 
           {/* Tip Card */}
-          <div className="mt-auto p-3 rounded-xl bg-gradient-to-b from-primary/[0.09] to-transparent border border-primary/20">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-accent-text mb-1">
+          <div className="mt-auto p-3 rounded-xl bg-band border border-line">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-accent-text-soft mb-1">
               <Sparkles size={12} /> ATS Ready Engine
             </div>
             <p className="text-[10.5px] text-faint leading-relaxed">
@@ -209,7 +209,7 @@ const SideMenu = () => {
             variant="ghost"
             disabled={isPending}
             onClick={() => mutate()}
-            className="w-full justify-start gap-2.5 text-[12px] h-9 bg-transparent text-muted-text hover:text-danger-soft hover:bg-red-500/10 rounded-xl px-3 border border-transparent hover:border-red-500/20"
+            className="w-full justify-start gap-2.5 text-[12px] h-9 bg-transparent text-muted-text hover:text-danger-text hover:bg-danger/10 rounded-xl px-3 border border-transparent hover:border-danger/20"
           >
             <LogOut size={14} />
             {isPending ? "Logging out..." : "Log out"}

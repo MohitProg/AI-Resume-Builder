@@ -46,18 +46,18 @@ export function FloatField({
           "peer h-12 w-full rounded-xl border border-line-2 bg-field px-3 pb-1.5 pt-5",
           "text-sm text-ink placeholder:text-transparent",
           "outline-none transition-all duration-150",
-          "focus:border-primary/70 focus:ring-2 focus:ring-primary/20",
-          "focus-visible:border-primary/70 focus-visible:ring-2 focus-visible:ring-primary/20",
+          "focus:border-ring focus:ring-[3px] focus:ring-ring/25",
+          "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/25",
           "disabled:cursor-not-allowed disabled:opacity-60",
           error &&
-            "border-red-500/60 focus:border-red-500 focus:ring-red-500/15 focus-visible:border-red-500 focus-visible:ring-red-500/15",
+            "border-danger/60 focus:border-danger focus:ring-danger/15 focus-visible:border-danger focus-visible:ring-danger/15",
         )}
       />
       <Label
         htmlFor={id}
         title={label}
         className={cn(
-          "pointer-events-none absolute left-3 right-3 top-1.5 block truncate whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.1em] text-accent-text/80 transition-all duration-150",
+          "pointer-events-none absolute left-3 right-3 top-1.5 block truncate whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.1em] text-ink-3 transition-all duration-150",
           "peer-placeholder-shown:top-1/2 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:text-[13px] peer-placeholder-shown:font-normal peer-placeholder-shown:normal-case peer-placeholder-shown:tracking-normal peer-placeholder-shown:text-faint",
           "peer-focus:top-1.5 peer-focus:translate-y-0 peer-focus:text-[10px] peer-focus:font-semibold peer-focus:uppercase peer-focus:tracking-[0.1em] peer-focus:text-accent-text",
         )}
@@ -105,17 +105,17 @@ export function FloatTextarea({
           "peer min-h-[92px] w-full resize-y rounded-xl border border-line-2 bg-field px-3 pb-2.5 pt-7",
           "text-sm leading-relaxed text-ink placeholder:text-transparent",
           "outline-none transition-all duration-150",
-          "focus:border-primary/70 focus:ring-2 focus:ring-primary/20",
-          "focus-visible:border-primary/70 focus-visible:ring-2 focus-visible:ring-primary/20",
+          "focus:border-ring focus:ring-[3px] focus:ring-ring/25",
+          "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/25",
           error &&
-            "border-red-500/60 focus:border-red-500 focus:ring-red-500/15 focus-visible:border-red-500 focus-visible:ring-red-500/15",
+            "border-danger/60 focus:border-danger focus:ring-danger/15 focus-visible:border-danger focus-visible:ring-danger/15",
         )}
       />
       <Label
         htmlFor={id}
         title={label}
         className={cn(
-          "pointer-events-none absolute left-3 right-3 top-2 block truncate whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.1em] text-accent-text/80 transition-all duration-150",
+          "pointer-events-none absolute left-3 right-3 top-2 block truncate whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.1em] text-ink-3 transition-all duration-150",
           "peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-[13px] peer-placeholder-shown:font-normal peer-placeholder-shown:normal-case peer-placeholder-shown:tracking-normal peer-placeholder-shown:text-faint",
           "peer-focus:top-2 peer-focus:text-[10px] peer-focus:font-semibold peer-focus:uppercase peer-focus:tracking-[0.1em] peer-focus:text-accent-text",
         )}
@@ -157,7 +157,7 @@ export function SectionCard({
             variant="ghost"
             size="sm"
             onClick={onRemove}
-            className="h-7 w-7 shrink-0 rounded-lg p-0 text-faint transition-colors hover:bg-red-500/10 hover:text-danger"
+            className="h-7 w-7 shrink-0 rounded-lg p-0 text-faint transition-colors hover:bg-danger/10 hover:text-danger-text"
           >
             <Trash2 size={13} />
           </Button>

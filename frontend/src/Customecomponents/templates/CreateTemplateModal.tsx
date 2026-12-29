@@ -191,12 +191,12 @@ export const CreateTemplateModal: React.FC<CreateTemplateModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-2 backdrop-blur-sm dark:bg-slate-950/70 sm:p-4">
-      <div className="relative flex max-h-[94dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-line-2 bg-surface shadow-2xl sm:max-h-[90dvh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-2 sm:p-4">
+      <div className="relative flex max-h-[94dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-line-2 bg-surface shadow-md sm:max-h-[90dvh]">
         {/* Header */}
         <div className="flex items-center justify-between gap-3 border-b border-line bg-field px-4 py-3.5 sm:px-5">
           <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-primary/30 bg-primary/12 text-accent-text">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-accent-text">
               <Sparkles size={15} />
             </div>
             <div className="min-w-0">

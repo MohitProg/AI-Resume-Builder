@@ -118,7 +118,7 @@ export const TemplateGallery: React.FC<TemplateGalleryProps> = ({
               <span
                 className={`rounded px-1 text-[10px] ${
                   active
-                    ? "bg-white/20 text-white"
+                    ? "bg-on-accent/20 text-on-accent"
                     : "bg-tint/[0.065] text-faint"
                 }`}
               >
@@ -132,7 +132,7 @@ export const TemplateGallery: React.FC<TemplateGalleryProps> = ({
       {/* Grid of Templates */}
       {filteredTemplates.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-line-2 bg-field px-4 py-14 text-center">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-primary/25 bg-primary/12 text-accent-text">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-primary/25 bg-primary/10 text-accent-text">
             <LayoutGrid size={19} />
           </div>
           <div>
@@ -159,9 +159,9 @@ export const TemplateGallery: React.FC<TemplateGalleryProps> = ({
 
       {/* Sticky proceed bar */}
       {showProceedButton && onProceed && (
-        <div className="sticky bottom-3 z-20 flex flex-col justify-between gap-3 rounded-2xl border border-primary/30 bg-elevated/95 p-3.5 shadow-2xl shadow-slate-950/40 backdrop-blur sm:flex-row sm:items-center">
+        <div className="sticky bottom-3 z-20 flex flex-col justify-between gap-3 rounded-2xl border border-line-2 bg-elevated p-3.5 shadow-md sm:flex-row sm:items-center">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-accent-text">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-accent-text">
               <CheckCircle2 size={16} />
             </div>
             <div className="min-w-0">

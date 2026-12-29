@@ -287,7 +287,7 @@ export function GenerateStep({
         {/* Selected Template Badge Card */}
         <div className="flex min-w-0 flex-col justify-between gap-3 rounded-2xl border border-line bg-surface p-3.5 min-[440px]:flex-row min-[440px]:items-center">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/12 text-accent-text">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-accent-text">
               <LayoutTemplate size={16} />
             </div>
             <div className="min-w-0">
@@ -295,7 +295,7 @@ export function GenerateStep({
                 <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-faint">
                   Resume Template
                 </span>
-                <span className="whitespace-nowrap rounded bg-emerald-500/10 px-1.5 py-0.5 text-[9px] font-medium text-success">
+                <span className="whitespace-nowrap rounded bg-success/10 px-1.5 py-0.5 text-[9px] font-medium text-success-text">
                   {currentTemplate.atsScore}% ATS
                 </span>
               </div>
@@ -319,7 +319,7 @@ export function GenerateStep({
         {/* Selected AI Model Badge Card */}
         <div className="flex min-w-0 flex-col justify-between gap-3 rounded-2xl border border-line bg-surface p-3.5 min-[440px]:flex-row min-[440px]:items-center">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/12 text-accent-text">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-accent-text">
               <Cpu size={16} />
             </div>
             <div className="min-w-0">
@@ -327,7 +327,7 @@ export function GenerateStep({
                 <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-faint">
                   AI Model
                 </span>
-                <span className="whitespace-nowrap rounded bg-emerald-500/10 px-1.5 py-0.5 text-[9px] font-medium text-success">
+                <span className="whitespace-nowrap rounded bg-success/10 px-1.5 py-0.5 text-[9px] font-medium text-success-text">
                   Verified Free
                 </span>
               </div>
@@ -376,7 +376,7 @@ export function GenerateStep({
                   onClick={() => handleSelectTemplate(tmpl)}
                   className={`min-w-0 rounded-xl border p-3 text-left transition-all ${
                     isSelected
-                      ? "border-primary/55 bg-primary/[0.12] ring-1 ring-primary/35"
+                      ? "border-primary/55 bg-primary/10 ring-1 ring-primary/35"
                       : "border-line bg-tint/[0.03] hover:border-primary/40 hover:bg-tint/[0.06]"
                   }`}
                 >
@@ -384,14 +384,14 @@ export function GenerateStep({
                     <span className="min-w-0 truncate text-[12px] font-semibold text-ink">
                       {tmpl.name}
                     </span>
-                    <span className="shrink-0 whitespace-nowrap text-[9.5px] font-medium text-success">
+                    <span className="shrink-0 whitespace-nowrap text-[9.5px] font-medium text-success-text">
                       {tmpl.atsScore}% ATS
                     </span>
                   </div>
                   <p className="mb-1.5 line-clamp-2 text-[10.5px] leading-relaxed text-muted-text">
                     {tmpl.description}
                   </p>
-                  <span className="rounded bg-primary/12 px-1.5 py-0.5 font-mono text-[9px] text-accent-text/90">
+                  <span className="rounded bg-primary/10 px-1.5 py-0.5 font-mono text-[9px] text-accent-text-soft">
                     {tmpl.badge}
                   </span>
                 </button>
@@ -446,7 +446,7 @@ export function GenerateStep({
                 onClick={() =>
                   setNewPrompt(currentTemplate.aiPromptInstructions.trim())
                 }
-                className="inline-flex shrink-0 items-center gap-1 self-start whitespace-nowrap text-[11px] text-accent-text/80 transition-colors hover:text-accent-text sm:self-auto"
+                className="inline-flex shrink-0 items-center gap-1 self-start whitespace-nowrap text-[11px] text-accent-text transition-colors hover:text-accent-text-soft hover:underline sm:self-auto"
               >
                 <RotateCcw size={10} /> Reset to template default
               </button>
@@ -482,7 +482,7 @@ export function GenerateStep({
 
       {/* Loading state */}
       {(isPending || updatepending) && (
-        <div className="flex flex-col items-center gap-2.5 rounded-2xl border border-primary/25 bg-gradient-to-b from-primary/[0.09] to-transparent px-4 py-9 text-center">
+        <div className="flex flex-col items-center gap-2.5 rounded-2xl border border-primary/25 bg-primary/[0.04] px-4 py-9 text-center">
           <CustomSpinner size="24" />
           <p className="text-[13px] font-medium text-accent-text-soft">
             {currentModel.name} is formatting your ATS-friendly resume…
@@ -496,9 +496,9 @@ export function GenerateStep({
       {/* Success & PDF Viewer Section */}
       {(isSuccess || updateSuccess || !!pdfUrl || !!newpdfUrl) && (
         <div className="flex min-w-0 flex-col gap-3">
-          <div className="flex flex-col justify-between gap-3 rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.04] p-3.5 min-[480px]:flex-row min-[480px]:items-center">
+          <div className="flex flex-col justify-between gap-3 rounded-2xl border border-success/25 bg-success/[0.04] p-3.5 min-[480px]:flex-row min-[480px]:items-center">
             <div className="flex min-w-0 items-center gap-2">
-              <CheckCircle2 size={16} className="shrink-0 text-success" />
+              <CheckCircle2 size={16} className="shrink-0 text-success-text" />
               <span className="text-[12.5px] font-semibold text-ink">
                 Resume generated & hosted on cloud
               </span>
@@ -533,7 +533,7 @@ export function GenerateStep({
           </div>
 
           {/* PDF Viewer Container */}
-          <div className="min-w-0 overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl">
+          <div className="min-w-0 overflow-hidden rounded-2xl border border-line bg-surface shadow-md">
             <div className="p-2 sm:p-3">
               {(updatepending || isPending) && (
                 <div className="flex justify-center py-14 sm:py-20">

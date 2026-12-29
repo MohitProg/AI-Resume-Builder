@@ -50,7 +50,7 @@ export default function AtsSectionsCard({ report }: { report: AtsReport }) {
               <div
                 className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border ${
                   section.present
-                    ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                    ? "border-success/25 bg-success/10 text-success-text"
                     : "border-line-2 bg-field text-faint"
                 }`}
               >
@@ -68,7 +68,7 @@ export default function AtsSectionsCard({ report }: { report: AtsReport }) {
                   <span
                     className={`text-[10.5px] font-semibold ${
                       section.present
-                        ? "text-emerald-700 dark:text-emerald-400"
+                        ? "text-success-text"
                         : "text-faint"
                     }`}
                   >
@@ -136,7 +136,7 @@ export default function AtsSectionsCard({ report }: { report: AtsReport }) {
                 <div
                   className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border ${
                     value
-                      ? "border-primary/30 bg-primary/12 text-accent-text"
+                      ? "border-primary/30 bg-primary/10 text-accent-text"
                       : "border-line-2 bg-field text-faint"
                   }`}
                 >
@@ -157,7 +157,7 @@ export default function AtsSectionsCard({ report }: { report: AtsReport }) {
                 {value ? (
                   <BadgeCheck
                     size={15}
-                    className="mt-1 shrink-0 text-emerald-600 dark:text-emerald-400"
+                    className="mt-1 shrink-0 text-success-text"
                   />
                 ) : (
                   <CircleAlert

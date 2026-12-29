@@ -97,6 +97,8 @@ export const GenerateResume = async (req, res) => {
   try {
     const userId = req.user.id;
     const parsed = resumePayloadSchema.safeParse(req.body || {});
+
+    console.log("parsed",parsed,req.body)
     if (!parsed.success) {
       return validationErrorResponse(res, parsed.error);
     }

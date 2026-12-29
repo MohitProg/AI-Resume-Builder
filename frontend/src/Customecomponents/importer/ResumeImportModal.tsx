@@ -280,12 +280,12 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
     : 0;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-2 backdrop-blur-sm dark:bg-slate-950/70 sm:p-4">
-      <div className="relative flex max-h-[94dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-line-2 bg-surface shadow-2xl sm:max-h-[90dvh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-2 sm:p-4">
+      <div className="relative flex max-h-[94dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-line-2 bg-surface shadow-md sm:max-h-[90dvh]">
         {/* Header */}
         <div className="flex items-center justify-between gap-3 border-b border-line bg-field px-4 py-3.5 sm:px-5">
           <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-primary/30 bg-primary/12 text-accent-text">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-accent-text">
               <Upload size={15} />
             </div>
             <div className="min-w-0">
@@ -358,7 +358,7 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
                 <div className="flex min-w-0 items-start gap-2 sm:items-center">
                   <CheckCircle2
                     size={16}
-                    className="mt-0.5 shrink-0 text-success sm:mt-0"
+                    className="mt-0.5 shrink-0 text-success-text sm:mt-0"
                   />
                   <div className="min-w-0">
                     <p className="text-[12.5px] font-semibold text-ink">
@@ -502,9 +502,9 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
                 }}
                 className={`flex cursor-pointer select-none flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 sm:p-9 ${
                   isDragging
-                    ? "scale-[1.01] border-primary bg-primary/12 shadow-xl shadow-black/10 ring-2 ring-primary/30"
+                    ? "scale-[1.01] border-primary bg-primary/10 shadow-sm ring-2 ring-primary/30"
                     : uploadError
-                      ? "border-red-500/50 bg-red-500/[0.04] hover:border-red-500/70"
+                      ? "border-danger/50 bg-danger/[0.04] hover:border-danger/70"
                       : "border-line-2 bg-field hover:border-primary/50 hover:bg-tint/[0.05]"
                 }`}
               >
@@ -518,8 +518,8 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
                 <div
                   className={`mb-3 flex h-12 w-12 items-center justify-center rounded-2xl transition-transform duration-200 ${
                     isDragging
-                      ? "scale-110 animate-pulse bg-primary text-on-accent shadow-lg shadow-black/10"
-                      : "border border-primary/25 bg-primary/12 text-accent-text"
+                      ? "scale-110 animate-pulse bg-primary text-on-accent"
+                      : "border border-primary/25 bg-primary/10 text-accent-text"
                   }`}
                 >
                   <Upload size={22} />
@@ -533,7 +533,7 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
                   Supports PDF (.pdf), Word (.docx), JSON resume exports
                   (.json), or plain text (.txt) up to 5 MB
                 </p>
-                <span className="inline-flex max-w-full items-center justify-center gap-1.5 rounded-full border border-primary/25 bg-primary/12 px-3 py-1 text-[10.5px] text-accent-text/90">
+                <span className="inline-flex max-w-full items-center justify-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-[10.5px] text-accent-text-soft">
                   <Cpu size={12} className="shrink-0" /> Extracted with AI when
                   available, with local parsing fallback
                 </span>
@@ -542,7 +542,7 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
               {uploadError && (
                 <p
                   role="alert"
-                  className="flex items-start gap-1.5 rounded-lg border border-red-500/25 bg-red-500/[0.06] px-2.5 py-2 text-[11.5px] font-medium text-danger-soft"
+                  className="flex items-start gap-1.5 rounded-lg border border-danger/25 bg-danger/[0.06] px-2.5 py-2 text-[11.5px] font-medium text-danger-text"
                 >
                   <AlertCircle size={13} className="mt-0.5 shrink-0" />
                   {uploadError}
@@ -576,12 +576,12 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
                 maxLength={MAX_PASTED_TEXT_LENGTH + 1000}
                 className={`min-h-[180px] w-full resize-none rounded-xl border bg-field p-3 font-mono text-[12px] text-ink-2 outline-none transition-colors placeholder:text-fainter focus:ring-2 sm:min-h-0 ${
                   pasteError
-                    ? "border-red-500/60 focus:border-red-500 focus:ring-red-500/15"
-                    : "border-line-2 focus:border-primary/70 focus:ring-primary/20"
+                    ? "border-danger/60 focus:border-danger focus:ring-danger/15"
+                    : "border-line-2 focus:border-ring focus:ring-ring/25"
                 }`}
               />
               <div className="flex items-center justify-between gap-2 text-[10.5px]">
-                <span className={pasteError ? "text-danger-soft" : "text-faint"}>
+                <span className={pasteError ? "text-danger-text" : "text-faint"}>
                   {pasteError ||
                     `At least ${MIN_PASTED_TEXT_LENGTH} characters. ${
                       pastedText.trim().length
@@ -615,7 +615,7 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
                       <span className="min-w-0 truncate text-[12px] font-semibold text-ink">
                         {sample.label}
                       </span>
-                      <span className="max-w-[50%] shrink-0 truncate rounded bg-primary/12 px-2 py-0.5 text-[10px] text-accent-text">
+                      <span className="max-w-[50%] shrink-0 truncate rounded bg-primary/10 px-2 py-0.5 text-[10px] text-accent-text">
                         {sample.role}
                       </span>
                     </div>

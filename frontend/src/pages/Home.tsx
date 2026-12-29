@@ -155,6 +155,8 @@ export default function ResumeBuilder() {
       projects,
     });
 
+   
+
     if (validation) {
       setErrors(validation.errors);
       toast.error(validation.message);
@@ -232,7 +234,7 @@ export default function ResumeBuilder() {
   return (
     <div className="flex-1 flex flex-col min-h-[100dvh] w-full max-w-full overflow-x-hidden bg-canvas text-ink">
       {/* Top Builder Control Header */}
-      <div className="relative z-20 border-b border-line bg-canvas/90 px-3 py-2.5 backdrop-blur-md sm:px-5 lg:sticky lg:top-0 lg:px-6">
+      <div className="relative z-20 border-b border-line bg-canvas px-3 py-2.5 sm:px-5 lg:sticky lg:top-0 lg:px-6">
         <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
             <button
@@ -258,7 +260,7 @@ export default function ResumeBuilder() {
               <span className="max-w-[120px] truncate font-medium text-ink-2 sm:max-w-none">
                 {currentTemplate.name}
               </span>
-              <span className="shrink-0 font-mono text-[10px] text-success">
+              <span className="shrink-0 font-mono text-[10px] text-success-text">
                 {currentTemplate.atsScore}%
               </span>
             </button>
@@ -293,7 +295,7 @@ export default function ResumeBuilder() {
               {/* Step Header */}
               <div className="mb-4 flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/12 text-accent-text">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-accent-text">
                     <ActiveStepIcon size={18} />
                   </span>
                   <div className="min-w-0">
@@ -444,7 +446,7 @@ export default function ResumeBuilder() {
                         className={cn(
                           "flex w-full min-w-0 items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-all lg:px-3 lg:py-2.5",
                           active
-                            ? "bg-primary/[0.12] text-ink ring-1 ring-inset ring-primary/30"
+                            ? "bg-primary/10 text-ink ring-1 ring-inset ring-primary/30"
                             : "text-muted-text hover:bg-tint/[0.045] hover:text-ink-2",
                         )}
                       >
@@ -454,7 +456,7 @@ export default function ResumeBuilder() {
                             active
                               ? "bg-primary text-on-accent"
                               : done
-                                ? "bg-emerald-500/10 text-success ring-1 ring-inset ring-emerald-500/25"
+                                ? "bg-success/10 text-success-text ring-1 ring-inset ring-success/25"
                                 : "bg-tint/[0.045] text-faint",
                           )}
                         >
@@ -484,8 +486,8 @@ export default function ResumeBuilder() {
               </div>
 
               {/* Helper Card */}
-              <div className="hidden space-y-2 rounded-2xl border border-primary/20 bg-gradient-to-b from-primary/[0.08] to-transparent p-4 lg:block">
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-accent-text">
+              <div className="hidden space-y-2 rounded-2xl border border-line bg-band p-4 lg:block">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-accent-text-soft">
                   <Sparkles size={13} />
                   <span>ATS Tip</span>
                 </div>
@@ -495,7 +497,7 @@ export default function ResumeBuilder() {
                   automatically in the final step.
                 </p>
                 <div className="flex items-center gap-1.5 border-t border-line pt-2.5 text-[10.5px] text-faint">
-                  <FileCheck2 size={12} className="text-success" />
+                  <FileCheck2 size={12} className="text-success-text" />
                   Template:{" "}
                   <span className="font-medium text-ink-3">
                     {currentTemplate.name}
@@ -508,7 +510,7 @@ export default function ResumeBuilder() {
 
         {isError && (
           <div className="col-span-1 flex min-h-[60vh] flex-col items-center justify-center gap-3 py-16 text-center lg:col-span-2">
-            <p className="text-sm text-danger">
+            <p className="text-sm text-danger-text">
               Failed to load resume data.
             </p>
             <Button

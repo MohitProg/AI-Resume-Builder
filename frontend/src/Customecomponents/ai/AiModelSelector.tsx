@@ -35,7 +35,7 @@ export const AiModelSelector: React.FC<AiModelSelectorProps> = ({
               Select AI Model
             </span>
           </div>
-          <span className="rounded-full border border-primary/25 bg-primary/12 px-2 py-0.5 text-[10px] text-accent-text">
+          <span className="rounded-full border border-primary/25 bg-primary/10 px-2 py-0.5 text-[10px] text-accent-text">
             All verified free
           </span>
         </div>
@@ -49,7 +49,7 @@ export const AiModelSelector: React.FC<AiModelSelectorProps> = ({
                 onClick={() => onSelectModel(model)}
                 className={`cursor-pointer rounded-xl border p-3 text-left transition-all ${
                   isSelected
-                    ? "border-primary/55 bg-primary/[0.11] ring-1 ring-primary/30"
+                    ? "border-primary/55 bg-primary/10 ring-1 ring-primary/30"
                     : "border-line bg-tint/[0.03] hover:border-primary/40 hover:bg-tint/[0.06]"
                 }`}
               >
@@ -58,7 +58,7 @@ export const AiModelSelector: React.FC<AiModelSelectorProps> = ({
                     {model.name}
                     {isSelected && <Check size={12} className="text-accent-text" />}
                   </span>
-                  <span className="rounded border border-emerald-500/20 bg-emerald-500/10 px-1.5 py-0.5 text-[9px] font-semibold text-success">
+                  <span className="rounded border border-success/25 bg-success/10 px-1.5 py-0.5 text-[9px] font-semibold text-success-text">
                     Free
                   </span>
                 </div>
@@ -83,12 +83,12 @@ export const AiModelSelector: React.FC<AiModelSelectorProps> = ({
       <DropdownMenuTrigger
         className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-xl border border-line-2 bg-tint/[0.04] px-3 text-[12px] font-medium text-ink-2 transition-colors hover:border-primary/45 hover:bg-tint/[0.08]"
       >
-        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-success" />
         <Cpu size={13} className="text-accent-text" />
         <span className="font-semibold text-ink">
           {currentModel.name}
         </span>
-        <span className="rounded border border-emerald-500/20 bg-emerald-500/10 px-1.5 py-0.5 font-sans text-[9px] text-success">
+        <span className="rounded border border-success/25 bg-success/10 px-1.5 py-0.5 font-sans text-[9px] text-success-text">
           Free
         </span>
         <ChevronDown size={12} className="text-faint" />
@@ -96,7 +96,7 @@ export const AiModelSelector: React.FC<AiModelSelectorProps> = ({
       <DropdownMenuContent
         align="end"
         sideOffset={6}
-        className="z-50 w-[320px] max-w-[calc(100vw-24px)] space-y-0.5 rounded-2xl border border-line-2 bg-elevated p-1.5 text-ink-2 shadow-2xl"
+        className="z-50 w-[320px] max-w-[calc(100vw-24px)] space-y-0.5 rounded-2xl border border-line-2 bg-elevated p-1.5 text-ink-2 shadow-md"
       >
         <div className="border-b border-line px-2.5 py-2">
           <p className="text-[11.5px] font-semibold text-ink-2">
@@ -114,7 +114,7 @@ export const AiModelSelector: React.FC<AiModelSelectorProps> = ({
               key={model.id}
               onClick={() => onSelectModel(model)}
               className={`cursor-pointer rounded-xl p-2.5 text-left transition-colors focus:bg-tint/[0.055] focus:text-ink ${
-                isSelected ? "bg-primary/[0.12] ring-1 ring-inset ring-primary/30" : ""
+                isSelected ? "bg-primary/10 ring-1 ring-inset ring-primary/30" : ""
               }`}
             >
               <div className="w-full">
@@ -123,7 +123,7 @@ export const AiModelSelector: React.FC<AiModelSelectorProps> = ({
                     {model.name}
                     {isSelected && <Check size={12} className="text-accent-text" />}
                   </span>
-                  <span className="rounded border border-emerald-500/20 bg-emerald-500/10 px-1.5 py-0.5 text-[9px] font-semibold text-success">
+                  <span className="rounded border border-success/25 bg-success/10 px-1.5 py-0.5 text-[9px] font-semibold text-success-text">
                     Free
                   </span>
                 </div>
@@ -133,7 +133,7 @@ export const AiModelSelector: React.FC<AiModelSelectorProps> = ({
                 <div className="flex items-center gap-2 text-[9.5px] text-faint">
                   <span>⚡ {model.speed}</span>
                   <span>·</span>
-                  <span className="text-accent-text/80">{model.badge}</span>
+                  <span className="text-accent-text-soft">{model.badge}</span>
                 </div>
               </div>
             </DropdownMenuItem>

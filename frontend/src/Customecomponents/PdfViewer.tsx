@@ -80,7 +80,7 @@ export function PdfPreview({ url }: { url: string }) {
             </div>
           }
           error={
-            <div className="py-20 text-[12px] text-danger">
+            <div className="py-20 text-[12px] text-danger-text">
               Failed to load PDF
             </div>
           }

@@ -27,7 +27,7 @@ const deltaText = (value: number, suffix = "") => {
 const DeltaBadge = ({ value, suffix = "" }: { value: number; suffix?: string }) => {
   if (value > 0) {
     return (
-      <span className="inline-flex items-center gap-0.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[10.5px] font-bold text-emerald-700 dark:text-emerald-400">
+      <span className="inline-flex items-center gap-0.5 rounded-full border border-success/25 bg-success/10 px-2 py-0.5 text-[10.5px] font-bold text-success-text">
         <ArrowUpRight size={11} />
         {deltaText(value, suffix)}
       </span>
@@ -35,7 +35,7 @@ const DeltaBadge = ({ value, suffix = "" }: { value: number; suffix?: string }) 
   }
   if (value < 0) {
     return (
-      <span className="inline-flex items-center gap-0.5 rounded-full border border-red-500/25 bg-red-500/10 px-2 py-0.5 text-[10.5px] font-bold text-red-700 dark:text-red-400">
+      <span className="inline-flex items-center gap-0.5 rounded-full border border-danger/25 bg-danger/10 px-2 py-0.5 text-[10.5px] font-bold text-danger-text">
         <ArrowDownRight size={11} />
         {deltaText(value, suffix)}
       </span>
@@ -216,7 +216,7 @@ export default function AtsComparePanel({
             {error && (
               <p
                 role="alert"
-                className="rounded-lg border border-red-500/25 bg-red-500/[0.06] px-2.5 py-2 text-[11.5px] font-medium text-danger-soft"
+                className="rounded-lg border border-danger/25 bg-danger/[0.06] px-2.5 py-2 text-[11.5px] font-medium text-danger-text"
               >
                 {error}
               </p>
@@ -307,7 +307,7 @@ export default function AtsComparePanel({
                   Newly matched keywords
                 </p>
                 {comparison.keywordDiff.newlyMatched.length > 0 ? (
-                  <p className="mt-1 text-[11px] leading-relaxed text-emerald-700 dark:text-emerald-400">
+                  <p className="mt-1 text-[11px] leading-relaxed text-success-text">
                     {comparison.keywordDiff.newlyMatched.join(", ")}
                   </p>
                 ) : (
@@ -317,7 +317,7 @@ export default function AtsComparePanel({
                   No longer matched
                 </p>
                 {comparison.keywordDiff.noLongerMatched.length > 0 ? (
-                  <p className="mt-1 text-[11px] leading-relaxed text-red-700 dark:text-red-400">
+                  <p className="mt-1 text-[11px] leading-relaxed text-danger-text">
                     {comparison.keywordDiff.noLongerMatched.join(", ")}
                   </p>
                 ) : (
@@ -339,7 +339,7 @@ export default function AtsComparePanel({
                   Newly matched skills
                 </p>
                 {comparison.skillDiff.newlyMatched.length > 0 ? (
-                  <p className="mt-1 text-[11px] leading-relaxed text-emerald-700 dark:text-emerald-400">
+                  <p className="mt-1 text-[11px] leading-relaxed text-success-text">
                     {comparison.skillDiff.newlyMatched.join(", ")}
                   </p>
                 ) : (

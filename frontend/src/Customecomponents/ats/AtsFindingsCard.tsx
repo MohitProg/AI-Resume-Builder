@@ -17,22 +17,22 @@ interface ColumnProps {
 
 const toneStyles = {
   critical: {
-    wrap: "border-red-500/20 bg-red-500/[0.035]",
-    head: "text-red-700 dark:text-red-400",
-    badge: "border-red-500/25 bg-red-500/10 text-red-700 dark:text-red-400",
+    wrap: "border-danger/20 bg-danger/[0.035]",
+    head: "text-danger-text",
+    badge: "border-danger/25 bg-danger/10 text-danger-text",
     icon: AlertTriangle,
   },
   improvement: {
     wrap: "border-primary/25 bg-primary/[0.06]",
     head: "text-accent-text-soft",
-    badge: "border-primary/30 bg-primary/12 text-accent-text-soft",
+    badge: "border-primary/30 bg-primary/10 text-accent-text-soft",
     icon: Lightbulb,
   },
   good: {
-    wrap: "border-emerald-500/20 bg-emerald-500/[0.035]",
-    head: "text-emerald-700 dark:text-emerald-400",
+    wrap: "border-success/20 bg-success/[0.035]",
+    head: "text-success-text",
     badge:
-      "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
+      "border-success/25 bg-success/10 text-success-text",
     icon: CheckCircle2,
   },
 } as const;
@@ -112,7 +112,7 @@ export default function AtsFindingsCard({ report }: { report: AtsReport }) {
   return (
     <section className="surface-card overflow-hidden">
       <div className="flex items-start gap-2.5 border-b border-line px-4 py-4 sm:px-5">
-        <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-primary/30 bg-primary/12 text-accent-text">
+        <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-accent-text">
           <ListChecks size={16} />
         </div>
         <div className="min-w-0">
